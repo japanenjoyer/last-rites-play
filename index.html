@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Rites</title>
+<meta name="claude:search" content="Last Rites is a top-down haunted-house game for keyboard and mouse, solo or two players on one screen. The first team already identified the ghost; you are the team sent in after, collecting evidence with recorders, lanterns and spirit boards to work out what it wants, then giving it that before its rising anger turns deadly. A dark house and a moonlit yard with your truck, seen whole from a fixed overhead camera that never moves, to avoid motion sickness. Paranormal investigation horror in the spirit of ghost-hunting games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;600&family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b10;--ink:#ece7db;--dim:#9d99a8;--gold:#f2b347;--blue:#8fd0ff;--red:#ff5d70;--panel:rgba(11,12,18,.82);--line:#2a2c39}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,#wrap,.below{max-width:1280px;margin:0 auto;padding-inline:16px}
+header{padding-block:20px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 'IM Fell English SC',Georgia,serif;margin:0;color:var(--gold)}
+header p{margin:0;color:var(--dim);font-size:17px}
+button{font:inherit;cursor:pointer}
+kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3d4c;border-bottom-width:2px;border-radius:4px;padding:0 .4em;color:var(--ink);white-space:nowrap}
+#game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+#stage{position:relative;aspect-ratio:36/25;background:#000;border-radius:12px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px #000;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#side{background:#101118;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:1.4}
+@media(max-width:980px){#game{grid-template-columns:minmax(0,1fr)}#side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}}
+#side h4{margin:0 0 6px;font:400 24px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold)}
+#side h5{margin:10px 0 6px;font:600 14px/1.2 Inter,sans-serif;color:var(--dim)}
+#case p{margin:0 0 8px;color:var(--dim)}
+#case b{color:var(--gold);font-weight:600}
+.pl{display:grid;gap:5px}
+#meters{display:grid;gap:14px}
+.pn{display:flex;align-items:center;gap:8px;font-weight:600}
+.pn em{font-weight:400;color:var(--dim)}
+.pn em.bad{color:var(--red)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none}
+.dot.p1{background:var(--blue)}
+.m{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--dim)}
+.m small{font-size:13px;min-width:5.2em;text-align:right}
+.bar{height:9px;background:#1d1e28;border-radius:99px;overflow:hidden}
+.bar.thin{height:5px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:inherit}
+.hands{display:grid;gap:4px;margin-top:2px}
+.hs{display:flex;align-items:center;gap:8px;background:#151620;border:1px solid var(--line);border-radius:7px;padding:4px 8px;min-height:32px;font-size:14px}
+.hs svg{width:20px;height:20px;flex:none}
+.hs kbd{font-size:12px}
+.hs.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.p1 .hs.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.hs.empty span{color:var(--dim)}
+.signs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sg{background:#151620;border:1px solid var(--line);border-radius:7px;padding:5px 8px;text-align:left;color:var(--ink);font-size:13px;line-height:1.25;min-height:44px}
+.sg b{display:block;font-size:14px;font-weight:600}
+.sg small{color:var(--dim)}
+.sg.yes{border-color:var(--gold);background:#2a2214}
+.sg.yes b::before{content:'\2713  ';color:var(--gold)}
+.sg.no{opacity:.5}
+.sg.no b{text-decoration:line-through}
+.sg:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.needs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.needs li{font-size:14px;line-height:1.3;padding:3px 8px;border-radius:6px;background:#151620;border:1px solid var(--line)}
+.needs li span{color:var(--dim);font-size:13px}
+.needs li.x{opacity:.38}
+.needs li.x b{text-decoration:line-through}
+.needs li.wrong b{color:var(--red)}
+.needs li.only{border-color:var(--gold)}
+#toasts{position:absolute;left:50%;top:1.2cqi;transform:translateX(-50%);width:min(50cqi,84%);display:grid;gap:.3em;text-align:center;pointer-events:none;font-size:clamp(12px,1.35cqi,15px)}
+#toasts.low{top:auto;bottom:1.2cqi}
+#toasts p{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.3em .8em}
+#toasts .danger{color:#fff;background:rgba(122,14,30,.9);border-color:#a3263a}
+#toasts .gold{color:var(--gold)}
+#rite{position:absolute;left:50%;bottom:1.6cqi;transform:translateX(-50%);width:min(70cqi,94%);background:linear-gradient(#1b1610f2,#100c08f2);border:1px solid #6a5236;border-radius:10px;padding:.7em 1.2em .8em;text-align:center;font-size:clamp(12px,1.25cqi,15px);pointer-events:none;transition:border-color .3s,box-shadow .3s}
+#rite.top{top:1.6cqi;bottom:auto}
+#riteHead{color:var(--dim);font:italic 1.1em 'IM Fell English',Georgia,serif}
+#riteLine{font:400 clamp(18px,2.7cqi,34px)/1.25 'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#6f6452;margin:.15em 0 .25em;overflow-wrap:anywhere}
+#riteLine .d{color:var(--gold)}
+#riteLine .c{color:#fff;border-bottom:2px solid var(--gold)}
+#rite.sing{border-color:var(--blue);box-shadow:0 0 34px -6px var(--blue)}
+.bad{color:var(--red);font-style:normal}
+.warn{color:var(--blue);font-style:normal}
+#ovl{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,6,10,.62);overflow:auto;padding:3cqi}
+.scr{width:min(900px,100%);text-align:center;font-size:clamp(14px,1.6cqi,17px)}
+.scr h2{font:400 clamp(30px,6cqi,58px)/1.05 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 .15em}
+.scr .lede{font:italic clamp(17px,2.1cqi,22px)/1.35 'IM Fell English',Georgia,serif;margin:0 auto .6em;max-width:44em}
+.scr p{max-width:46em;margin:.4em auto}
+.scr .kicker{font:italic 1.1em 'IM Fell English',Georgia,serif;color:var(--dim);margin:0}
+.scr .small{color:var(--dim);font-size:.9em}
+.rules{list-style:none;padding:0;margin:.8em auto;max-width:40em;display:grid;gap:.35em;text-align:left}
+.rules li{background:rgba(20,21,30,.85);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:.4em .8em}
+.path{color:var(--gold)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:.8em auto;max-width:46em;text-align:left}
+.duo div{background:rgba(20,21,30,.85);border:1px solid var(--line);border-radius:8px;padding:.5em .8em}
+.duo b{display:block}
+.c1{color:var(--gold)}.c2{color:var(--blue)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px;text-align:left;max-width:56em;margin:.6em auto 1em}
+.pk h3{margin:0 0 6px;font:600 16px/1.2 Inter,sans-serif}
+.pk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0;font-size:max(13px,.88em);line-height:1.35}
+.pk dt{white-space:nowrap}
+.pk dd{margin:0;color:var(--dim)}
+.btn{min-height:44px;padding:.5em 1.2em;margin:.3em;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:#1a1206;font-weight:600;font-size:16px}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.sm{min-height:36px;padding:.25em .8em;font-size:14px;margin:0}
+.btn:disabled{opacity:.35;cursor:default}
+.code{font:400 clamp(40px,8cqi,72px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.3em;color:var(--gold);margin:.1em 0 .3em;padding-left:.3em;user-select:all;-webkit-user-select:all}
+#joinCode{font:400 32px/1.2 'IM Fell English SC',Georgia,serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:8em;max-width:100%;padding:.2em .3em;background:#161722;color:var(--gold);border:1px solid var(--line);border-radius:8px}
+.opts.net{margin-top:.4em}
+.btn:focus-visible,.case:focus-visible,.segb:focus-visible,.slotb:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:1em 0 .8em;text-align:left}
+@container (max-width:760px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.case{min-height:44px;background:rgba(16,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:.75em .9em;color:var(--ink);display:grid;gap:.15em;align-content:start;text-align:left;font-size:max(14px,.92em)}
+.case:hover{border-color:var(--gold);background:rgba(28,24,18,.95)}
+.case b{font:400 1.45em/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold)}
+.case span{color:var(--dim)}
+.case small{color:var(--blue)}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em 1.2em}
+.opts label{display:flex;align-items:center;gap:.45em;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.opts select{font:inherit;font-size:16px;background:#161722;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3em .5em;min-height:40px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.segb{min-height:44px;padding:.4em 1em;background:#161722;color:var(--dim);border:0;font-size:16px}
+.segb.on{background:var(--gold);color:#1a1206;font-weight:600}
+.truck{text-align:left}
+.truck h2{text-align:center}
+.tk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin:.6em 0}
+@container (max-width:700px){.tk{grid-template-columns:minmax(0,1fr)}}
+.tk h3{margin:0 0 6px;font:600 15px/1.2 Inter,sans-serif;color:var(--dim)}
+.gi{display:flex;align-items:center;gap:8px;background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin-bottom:5px;font-size:15px}
+.gi svg{width:22px;height:22px;flex:none}
+.gi span{flex:1}
+.gi small{display:block;color:var(--dim);font-size:13px}
+.slotb{display:flex;align-items:center;gap:8px;width:100%;background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:5px;color:var(--ink);text-align:left;font-size:15px;min-height:40px}
+.slotb svg{width:20px;height:20px;flex:none}
+.slotb small{margin-left:auto;color:var(--gold);font-size:13px}
+.slotb.empty{color:var(--dim)}
+.jb{position:relative;width:min(94cqi,1060px);height:62cqi;background:radial-gradient(120% 90% at 30% 15%,#5e3824,#3b2014 65%,#28140b);border-radius:12px;padding:1.4cqi 4.6cqi 1.4cqi 1.4cqi;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(255,220,170,.08);text-align:left}
+.jb::before{content:'';position:absolute;inset:.6cqi;border:1.5px dashed rgba(235,200,150,.3);border-radius:9px;pointer-events:none}
+.jsp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%;border-radius:4px;box-shadow:0 2px 0 #d6c8a6,0 4px 0 #c4b590,0 9px 18px rgba(0,0,0,.5)}
+.jpg{position:relative;overflow:auto;padding:14px 22px 28px 34px;color:#1f2a44;font:500 21px/28px Caveat,'Segoe Print','Bradley Hand',cursive;background-color:#f1e7cf;background-image:linear-gradient(to right,transparent 24px,rgba(190,70,70,.38) 24px 25.5px,transparent 25.5px),repeating-linear-gradient(to bottom,transparent 0 27px,rgba(70,100,150,.17) 27px 28px);background-attachment:local;scrollbar-width:thin;scrollbar-color:#b8a67e transparent}
+.jpg.l{border-radius:4px 0 0 4px;box-shadow:inset -24px 0 26px -18px rgba(60,40,20,.5)}
+.jpg.r{border-radius:0 4px 4px 0;box-shadow:inset 24px 0 26px -18px rgba(60,40,20,.5);background-image:radial-gradient(circle at 84% 92%,transparent 30px,rgba(130,85,40,.14) 32px,rgba(130,85,40,.05) 37px,transparent 41px),repeating-linear-gradient(to bottom,transparent 0 27px,rgba(70,100,150,.17) 27px 28px)}
+.jpg h3{font:700 34px/56px Caveat,'Segoe Print',cursive;color:#5a1d1d;margin:0}
+.je2{position:relative;margin:0 0 28px;overflow:hidden}
+.je2 .tt{font-weight:700;color:#2a1e14}
+.je2 .tm{float:right;font-size:17px;color:#8a7a6a;font-weight:500}
+.ob{color:#1f2a44}
+.mn{color:#9a2b2b}
+.mn::before{content:'\2192 '}
+.newm{display:inline-block;margin-left:8px;font-size:17px;color:#c0392b;transform:rotate(-6deg);border:1.5px solid #c0392b;border-radius:40%;padding:0 6px;line-height:20px}
+.snap{float:right;width:82px;margin:10px 4px 8px 14px;padding:8px 8px 16px;background:#fbf7ee;box-shadow:0 3px 8px rgba(0,0,0,.28);transform:rotate(3deg);position:relative}
+.je2:nth-child(odd) .snap{transform:rotate(-3deg)}
+.snap svg{width:100%;height:auto;display:block}
+.snap::before{content:'';position:absolute;top:-8px;left:50%;width:44px;height:15px;margin-left:-22px;background:rgba(232,222,186,.8);transform:rotate(-5deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ico{display:inline-block;width:26px;height:26px;vertical-align:-6px;margin-right:5px}
+.ico svg{width:100%;height:100%}
+.stamp{display:inline-block;margin-left:10px;vertical-align:3px;font:700 14px/1 'Special Elite','Courier New',monospace;letter-spacing:.12em;color:rgba(170,30,40,.82);border:2.5px solid rgba(170,30,40,.75);border-radius:4px;padding:4px 7px;transform:rotate(-7deg);pointer-events:none}
+.ev{display:grid;grid-template-columns:34px 32px minmax(0,1fr);align-items:center;gap:6px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;min-height:56px;cursor:pointer}
+.ev .bx{width:26px;height:26px;border:2.5px solid #2a2a3a;border-radius:3px;transform:rotate(-4deg);display:grid;place-items:center;font:700 30px/1 Caveat,'Segoe Print',cursive;color:#1f2a44}
+.ev.no .bx{color:#a3263a}
+.ev .nm{font-weight:700;color:#2a1e14}
+.ev.no .nm{text-decoration:line-through;text-decoration-color:#a3263a;text-decoration-thickness:2px}
+.ev small{display:block;font-size:17px;line-height:20px;color:#6a5a4a}
+.ev:focus-visible{outline:2px dashed #5a1d1d;outline-offset:2px}
+.jpg .hint,.jpg .none{font-size:18px;color:#6a5a4a}
+.jpg .hint{margin:0 0 14px}
+.wc{position:relative;background:#fbf6e8;border:1px solid #d8c9a8;box-shadow:0 2px 6px rgba(0,0,0,.15);padding:4px 12px 8px;margin:0 4px 18px;transform:rotate(-.7deg)}
+.wc:nth-child(even){transform:rotate(.8deg)}
+.wc .tt{font-weight:700;font-size:26px;color:#2a1e14}
+.wc .sgs{display:flex;gap:2px 12px;flex-wrap:wrap;font-size:18px;line-height:26px}
+.wc .sgs>span{display:inline-flex;align-items:center}
+.wc .sgs .ico{width:22px;height:22px;vertical-align:0}
+.wc .sgs .y{color:#1f2a44;font-weight:700}
+.wc .sgs .y::before{content:'\2713';margin-right:3px}
+.wc .sgs .n{color:#a3263a;text-decoration:line-through}
+.wc .hw{font-size:18px;line-height:22px;color:#5a4a3a;margin-top:2px}
+.wc.x{opacity:.55}
+.wc.x::after{content:'';position:absolute;left:-3%;right:-3%;top:48%;height:3px;background:rgba(170,30,40,.85);transform:rotate(-7deg);border-radius:2px}
+.wc.only::before{content:'';position:absolute;inset:-12px -16px;border:3px solid rgba(170,30,40,.75);border-radius:50%;transform:rotate(-2deg);pointer-events:none}
+.hunch{font-size:29px;color:#9a2b2b;transform:rotate(-2deg);margin:8px 0 0}
+.memo{position:relative;background:#f8f3e6;padding:20px 20px 14px;margin:14px 4px 8px;box-shadow:0 3px 10px rgba(0,0,0,.22);font:15px/1.55 'Special Elite','Courier New',monospace;color:#2a2a2a;transform:rotate(-1deg)}
+.memo h4{font:700 17px/1.3 'Special Elite','Courier New',monospace;letter-spacing:.06em;margin:0 0 8px;color:#222}
+.memo p{margin:.4em 0}
+.memo ul{padding-left:1.1em;margin:.4em 0}
+.memo .clip{position:absolute;top:-16px;right:30px;width:20px;height:52px}
+.plan{position:relative;background:#fbf7ee;padding:8px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(1.4deg);margin:6px 6px 20px}
+.plan img{display:block;width:100%;filter:grayscale(1) invert(.9) sepia(.55) contrast(1.15) brightness(.98)}
+.plan .ring{position:absolute;border:3px solid rgba(170,30,40,.78);border-radius:50%;margin:8px}
+.plan .xm{position:absolute;margin:8px;font:700 22px/1 Caveat,'Segoe Print',cursive;color:#a3263a;transform:rotate(-8deg)}
+.jtabs{position:absolute;right:.5cqi;top:3.4cqi;bottom:3.4cqi;display:flex;flex-direction:column;gap:.8cqi}
+.jtab{writing-mode:vertical-rl;min-width:44px;width:3.6cqi;min-height:max(44px,11cqi);border:0;border-radius:0 8px 8px 0;font:700 clamp(17px,1.9cqi,23px)/1 Caveat,'Segoe Print',cursive;color:#2a1e14;padding:10px 6px;box-shadow:2px 2px 6px rgba(0,0,0,.4);cursor:pointer;opacity:.8}
+.jtab.t0{background:#d2ad62}.jtab.t1{background:#b87a5e}.jtab.t2{background:#8d9aab}
+.jtab.on{opacity:1;transform:translateX(5px)}
+.jtab.tc{margin-top:auto;background:#ddd4c2;min-height:max(44px,9cqi)}
+.jtab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@container (max-width:720px){.jb{height:auto;padding:1.6cqi}.jsp{grid-template-columns:minmax(0,1fr)}.jpg.l,.jpg.r{border-radius:4px;box-shadow:none}.jtabs{position:static;flex-direction:row;flex-wrap:wrap;margin-top:8px}.jtab{writing-mode:horizontal-tb;width:auto;min-height:44px;border-radius:8px}.jtab.tc{margin-top:0}}
+.jh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.jh h4{margin:0!important}
+.jh .who{margin-left:6px}
+.paper{background:#e6dcc4;color:#2a1e14;border-radius:4px;padding:1.4em 1.6em;max-width:34em;box-shadow:0 20px 60px -10px #000;text-align:left}
+.paper p{font:italic clamp(18px,2.2cqi,23px)/1.45 'IM Fell English',Georgia,serif;margin:0 0 .6em}
+.paper .small{font:14px/1.5 Inter,sans-serif;color:#5a4a3a}
+.paper b{color:#7a1d1d;font-style:normal}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em;margin:1em 0}
+.stats div{background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px;padding:.5em 1em;min-width:7.5em}
+.stats b{display:block;font:400 1.8em/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold)}
+.stats span{color:var(--dim);font-size:.85em}
+.below{padding-block:28px 56px}
+.below h2{font:400 32px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 14px}
+.below h3{font:400 24px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 10px}
+.flow{list-style:none;padding:0;margin:0 0 32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.flow li{background:#12131b;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.flow li b{font-weight:600}
+.flow li span{color:var(--dim);font-size:15px}
+@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 40px;margin-bottom:28px}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;align-items:baseline}
+.keys dt{white-space:nowrap}
+.keys dd{margin:0;color:var(--dim)}
+.comfort{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.comfort li::marker{color:var(--gold)}
+.ents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:28px}
+.ents div{background:#12131b;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.ents b{font:400 21px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);display:block}
+.ents span{color:var(--dim);font-size:14px;display:block;margin-bottom:6px}
+.ents ul{margin:0;padding-left:1.1em;font-size:15px;display:grid;gap:3px}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td.y{color:var(--gold);text-align:center}
+td.n{color:#3a3d4c;text-align:center}
+.below p{max-width:72ch;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Last Rites</h1>
+  <p>The first team found out what haunts the house. You find out what it wants.</p>
+</header>
+<div id="wrap">
+  <div id="game">
+    <div id="stage">
+      <canvas id="cv" aria-label="The haunted house and its yard, seen from above"></canvas>
+      <div id="toasts" aria-live="polite"></div>
+      <div id="rite" hidden>
+        <div id="riteHead"></div>
+        <div id="riteLine"></div>
+        <div id="riteFoot"></div>
+      </div>
+      <div id="ovl"></div>
+    </div>
+    <aside id="side">
+      <div id="case"></div>
+      <div id="meters" hidden></div>
+      <div id="journal" hidden></div>
+    </aside>
+  </div>
+</div>
+<section class="below">
+  <h2>How a job goes</h2>
+  <ol class="flow">
+    <li><b>Read the report</b><span>The first team tells you what the ghost is and how it hunts. Nobody knows what it wants.</span></li>
+    <li><b>Gear up at the truck</b><span>Three hands' worth of tools. Come back to restock or swap whenever you like.</span></li>
+    <li><b>Gather evidence</b><span>Find the room where your breath fogs. Leave a recorder and a spirit board there, hold up the lantern, and listen.</span></li>
+    <li><b>Search the house</b><span>Letters, keepsakes, sheet music and worse are scattered through every room.</span></li>
+    <li><b>Give it what it wants</b><span>Bring the right thing to the right place and speak the farewell. Guess wrong and it comes for you.</span></li>
+  </ol>
+  <h3>What it might want</h3>
+  <p>Every ghost shows exactly three signs. The journal beside the game crosses off needs as you find or rule out signs. Click a sign there to mark it yourself.</p>
+  <div class="table" id="needTable"></div>
+  <div class="cols" style="margin-top:28px">
+    <div>
+      <h3>Player 1</h3>
+      <dl class="keys">
+        <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Hold <kbd>Shift</kbd> to run</dd>
+        <dt>Mouse</dt><dd>Aim your torch and your throws</dd>
+        <dt><kbd>1</kbd> to <kbd>3</kbd></dt><dd>Choose a hand (or scroll)</dd>
+        <dt>Click or <kbd>Space</kbd></dt><dd>Use what's in that hand: throw, pour, place, set down</dd>
+        <dt><kbd>E</kbd></dt><dd>Pick up, open the truck, lights, wardrobes, the farewell</dd>
+        <dt><kbd>G</kbd></dt><dd>Drop what's in that hand</dd>
+        <dt><kbd>J</kbd></dt><dd>Open the journal: every clue you have found, explained</dd>
+        <dt><kbd>F</kbd></dt><dd>Torch on or off</dd>
+        <dt><kbd>Enter</kbd></dt><dd>Mid-farewell: relight a snuffed candle</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Pause, or step away from the farewell</dd>
+        <dt><kbd>M</kbd></dt><dd>Sound on or off</dd>
+      </dl>
+    </div>
+    <div>
+      <h3>Player 2</h3>
+      <dl class="keys">
+        <dt><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd></dt><dd>Walk. Hold right <kbd>Shift</kbd> to run</dd>
+        <dt><kbd>.</kbd></dt><dd>Interact, like Player 1's <kbd>E</kbd></dd>
+        <dt><kbd>/</kbd></dt><dd>Use what's in your hand, thrown the way you face</dd>
+        <dt><kbd>,</kbd></dt><dd>Switch hands</dd>
+        <dt><kbd>;</kbd></dt><dd>Drop</dd>
+        <dt><kbd>'</kbd></dt><dd>Torch on or off</dd>
+        <dt>Controller</dt><dd>Left stick walks, right stick aims, A interacts, X or RT uses, bumpers switch hands, B drops, Y torch, LT runs, Back opens the journal</dd>
+      </dl>
+      <p>Player 1 speaks the farewell, because it is typed on their side of the keyboard. Player 2 guards. If one of you is taken, the other can pray over them to bring them back.</p>
+      <h3 style="margin-top:22px">Online with a friend</h3>
+      <p>One of you picks <b>Host online</b> on the case board and reads out the five-letter room code. The other picks <b>Join a friend</b> and types it. Each of you then plays on your own screen with the Player 1 controls. The house runs on the host's computer, so the host keeps the game open.</p>
+    </div>
+    <div>
+      <h3>Danger</h3>
+      <p>Its unrest only ever rises. Calm becomes restless, then angry, then furious, and at the top it never stops hunting. Guessing wrong makes it jump. Darkness drains your resolve; lit rooms and the truck restore it. When it hunts, run, hide in a wardrobe, or hit it with holy water. The truck is always safe.</p>
+      <h3 style="margin-top:22px">Easy on the stomach</h3>
+      <ul class="comfort">
+        <li>The whole house and yard fit on one screen. The camera never moves.</li>
+        <li>No head-bob, screen shake, zoom or field-of-view changes.</li>
+        <li>Two players share one steady view.</li>
+        <li>Flicker can be set to Soft or Off on the case board.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>What the first team might report</h3>
+  <div class="ents" id="ents"></div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const T=32,MW=36,MH=25,W=MW*T,H=MH*T;
+const row=(...s)=>s.join('');
+const MAP=[
+  '#'.repeat(36),
+  row('#','.cc....t.','#','..tbbbbt...','#','....kkkkkkkk','#'),
+  row('#','.cc......','#','...bbbb....','#','............','#'),
+  row('#','.........','#','...bbbb....','#','.ttt........','#'),
+  row('#','.........','#','..........W','#','............','#'),
+  row('#','........W','#','...........','#','............','#'),
+  row('#','.........','#','...........','#','............','#'),
+  row('#####','.','#'.repeat(10),'.','#'.repeat(11),'.','#'.repeat(7)),
+  row('#','t','.'.repeat(32),'W','#'),
+  row('#','.'.repeat(34),'#'),
+  row('#'.repeat(6),'.','#'.repeat(11),'.','#'.repeat(11),'.','#'.repeat(5)),
+  row('#','nnnnn......','#','........ff..','#','n....uuuu','#'),
+  row('#','n..........','#','............','#','.....uuuu','#'),
+  row('#','n..........','#','....tt......','#','.........','#'),
+  row('#','...........','#','............','#','.........','#'),
+  row('#','....ttt....','#','...ssss.....','#','#########','#'),
+  row('#','....ttt....','.','............','#','.....ppp.','#'),
+  row('#','...........','#','............','#','.........','#'),
+  row('#','...........','#','............','.','.........','#'),
+  row('#','...........','#','............','#','..t......','#'),
+  row('#','.........W.','#','............','#','........W','#'),
+  row('#'.repeat(18),'D','#'.repeat(17)),
+  row('g'.repeat(12),'h','g'.repeat(5),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
+  row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','VVVVV','g'.repeat(7)),
+  row('g'.repeat(18),',','g'.repeat(17)),
+];
+if(MAP.length!==MH||MAP.some(r=>r.length!==MW)) console.error('Map size is off',MAP.map(r=>r.length));
+const ROOMS=[
+  {id:'nursery',name:'nursery',x:1,y:1,w:9,h:6,fl:'carpet',fc:'#47566a',sw:[6,6,'d']},
+  {id:'master',name:'master bedroom',x:11,y:1,w:11,h:6,fl:'carpet',fc:'#5a3942',sw:[17,6,'d']},
+  {id:'study',name:'study',x:23,y:1,w:12,h:6,fl:'wood',sw:[29,6,'d']},
+  {id:'hall',name:'hallway',x:1,y:8,w:34,h:2,fl:'wood',sw:[17,9,'d']},
+  {id:'kitchen',name:'kitchen',x:1,y:11,w:11,h:10,fl:'tile',fc:'#6d6f73',fc2:'#5c5e62',sw:[7,11,'u']},
+  {id:'living',name:'living room',x:13,y:11,w:12,h:10,fl:'wood',sw:[19,11,'u']},
+  {id:'bath',name:'bathroom',x:26,y:11,w:9,h:4,fl:'tile',fc:'#7c858c',fc2:'#6b747b',sw:[29,11,'u']},
+  {id:'parlor',name:'parlor',x:26,y:16,w:9,h:5,fl:'carpet',fc:'#2e474a',sw:[26,17,'l']},
+];
+const RUGS=[[2.6,2.8,5,2.8,'#7d6680'],[12.6,4.2,7.6,1.6,'#4a3352'],[24.2,4,7.4,2,'#39405a'],[14.4,12.2,7.2,5.6,'#6a2b2b'],[27,17,5.6,2.7,'#5a3b2a']];
+const PHOTOS=[[4,8,'u'],[24,8,'u'],[10,9,'d'],[15,20,'d'],[13,13,'l'],[12,6,'d'],[34,2,'r'],[11,18,'r'],[34,18,'r'],[1,3,'l']];
+const FIRE={x:22,y:12.15},TRUCK={x:23.3,y:22.9},GRAVE={x:12.5,y:23.5},PIANO={x:32,y:17.2};
+const inZone=(x,y)=>x>=21&&x<30&&y>=22;
+const TYPES={
+  widow:{name:'The Widow',kind:'Grieving spirit',speed:2.05,huntMult:1,eye:[205,230,255],eyeY:-.32,tag:'Sings before she strikes.',
+    story:'A woman who waited at the window for a ship that never came home.',
+    rules:['Slow on her feet and easy to outwalk, but mid-hunt she can vanish and reappear close to you. Listen for the rush of air.','Holy water ends her hunts at once.','While you speak the farewell she sings. When the hum rises, stop typing until she falls silent.'],
+    names:['AGNES MARROW','ODILE FENN','CLARA VOSKE','ROSE HALLORAN']},
+  rattler:{name:'The Rattler',kind:'Poltergeist',speed:2.6,huntMult:1,eye:[255,255,255],eyeY:-.17,tag:'Throws whatever is not nailed down.',
+    story:'A restless child who never left the house after the fever.',
+    rules:['Hunts at an ordinary, steady pace. No tricks, just persistence.','It hurls cups, books and plates at you.','A salt ring around you catches what it throws, but every hit wears the ring away.','A hit on whoever speaks the farewell scatters the word they were on.'],
+    names:['WILLEM ASHE','MERCY DOVE','EZRA HOLT','PIP CALLOWAY']},
+  umbral:{name:'The Umbral',kind:'Shadow',speed:3.25,huntMult:1,eye:[190,165,255],eyeY:-.05,tag:'Eats the light.',
+    story:'Someone who died alone in the dark, and became the dark.',
+    rules:['It snuffs candles and switches lights off.','It will not hunt anyone standing in a lit room.','Fast in the dark, slow in the light: lit rooms, candles and a torch beam on it all cut its speed in half.','You need light to read the farewell by: a lit room or a candle.'],
+    names:['TOBIAS GREER','MAUD ELLERY','CASPAR NYE','LENORE BLIGH']},
+  keeper:{name:'The Keeper',kind:'Territorial spirit',speed:2.1,huntMult:1.5,early:true,eye:[255,80,60],eyeY:-.38,tag:'Hunts early and often.',
+    story:'An old man who never wanted anyone in his house, and still doesn\'t.',
+    rules:['It starts each hunt slow, then speeds up the longer the hunt lasts. Break its line of sight early.','It hunts sooner and more often than the others.','A crucifix stops one hunt from starting near it.','While you speak the farewell it hunts after every line, unless a crucifix near you holds it back.'],
+    names:['ELIAS THORNE','JONAS WREN','MORTIMER GALE','AMOS PRICE']},
+};
+const TIPS={
+  widow:'Holy water ends her hunts outright. Keep a vial on you.',
+  rattler:'Speak the farewell from inside a salt ring, and carry spare salt.',
+  umbral:'It cannot hunt you in a lit room. Shine your torch on it to slow it down.',
+  keeper:'Set crucifixes near where you will speak the farewell, just before you start.',
+};
+const SIGNS={
+  whisper:{n:'Whispers',how:'A recorder left where it lingers'},
+  echo:{n:'Echoes',how:'A lantern held where it lingers'},
+  board:{n:'Board answers',how:'A spirit board left where it lingers'},
+  music:{n:'Music',how:'The parlor piano plays by itself'},
+  scratch:{n:'Scratching',how:'Under the floor or in the walls'},
+  photo:{n:'Fallen photos',how:'Framed photos knocked face down'},
+};
+const SIGN_KEYS=Object.keys(SIGNS);
+const NEEDS={
+  burial:{n:'A burial',want:'Its remains found and laid to rest',signs:['scratch','echo','whisper'],how:'Pry up the loose floorboard with the crowbar, then carry the remains to the grave by the truck.',
+    whisper:['so cold down here','under the boards','let me out'],echo:'a figure kneeling, clawing at the floorboards'},
+  keepsake:{n:'Its keepsake',want:'A lost locket brought back to it',signs:['echo','photo','board'],how:'Find the locket and bring it to the cold spot where your breath fogs.',
+    echo:'a figure pulling out drawers, over and over',words:['MINE','LOCKET','LOST']},
+  letter:{n:'Its letter',want:'Its last letter read aloud',signs:['whisper','board','music'],how:'Find all three letter pages and read them aloud at the cold spot.',
+    whisper:['tell them','i never said it','read it to me'],words:['READ','WORDS','TELL']},
+  song:{n:'Its song',want:'Its song played once more',signs:['music','photo','whisper'],how:'Find the sheet music and play it on the parlor piano.',
+    whisper:['sing for me','play it again','that tune']},
+  truth:{n:'The truth',want:'Its killer named out loud',signs:['board','scratch','photo'],how:'Find the confession and speak the killer\'s name at the cold spot.',
+    words:['WHO','KILLED','LIES']},
+  vigil:{n:'A vigil',want:'A vigil kept by candlelight',signs:['music','echo','scratch'],how:'Light four candles at the cold spot and keep the vigil there.',
+    echo:'a figure waiting beside a candle'},
+};
+const NEED_KEYS=Object.keys(NEEDS);
+const NEED_ITEM={burial:'remains',keepsake:'locket',letter:'page',song:'music',truth:'confession',vigil:null};
+const LETTERS=[
+  ['I KEPT THE LAMP BURNING','EVERY NIGHT UNTIL THE END','YOURS ALWAYS {N}'],
+  ['I WAS NEVER ANGRY WITH YOU','I ONLY WANTED YOU HOME','YOURS ALWAYS {N}'],
+  ['FORGIVE ME FOR STAYING AWAY','I LOVED THIS HOUSE AND YOU','YOURS ALWAYS {N}'],
+];
+const KILLERS=['ARTHUR VALE','EDITH CROWE','SILAS MOORE','HELENA PIKE'];
+const NOTE={C:261.6,D:293.7,E:329.6,F:349.2,G:392,A:440,B:493.9};
+const STAGES=['Calm','Restless','Angry','Furious','Raging'];
+const STAGE_MSG=['','It is growing restless.','It is angry now.','It is furious. Hurry.','It will not stop hunting now.'];
+const IT={
+  water:{n:'Holy water',st:2},salt:{n:'Salt',st:2},candle:{n:'Candles',st:4},cross:{n:'Crucifix',st:1},
+  recorder:{n:'Recorder'},lantern:{n:'Lantern'},board:{n:'Spirit board'},crowbar:{n:'Crowbar'},
+  page:{n:'Letter pages',found:1},locket:{n:'Locket',found:1},music:{n:'Sheet music',found:1},confession:{n:'Confession',found:1},remains:{n:'Remains',found:1,heavy:1},
+};
+const CONS=new Set(['water','salt','candle']);
+const GEAR=['recorder','lantern','board','crowbar','water','salt','candle','cross'];
+const GEAR_NOTE={recorder:'Catches whispers',lantern:'Shows echoes',board:'It may answer',crowbar:'Pries up boards',water:'Stuns and calms it',salt:'A ring it cannot cross',candle:'Light, and for a vigil',cross:'Stops one hunt'};
+const ICON={
+  water:'<svg viewBox="0 0 24 24"><path d="M9 2h6v2.5l-1 1V9l4 5a5 5 0 0 1-4 8h-4a5 5 0 0 1-4-8l4-5V5.5l-1-1z" fill="#8fd0ff"/><path d="M7.5 15h9" stroke="#e8f6ff" stroke-width="1.5"/></svg>',
+  salt:'<svg viewBox="0 0 24 24"><path d="M8 3h8l1 4.5V19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7.5z" fill="#ece8de"/><circle cx="10.5" cy="5.4" r=".9" fill="#555"/><circle cx="13.5" cy="5.4" r=".9" fill="#555"/></svg>',
+  candle:'<svg viewBox="0 0 24 24"><path d="M12 1.5c2.2 3 2.2 5.2 0 6.4-2.2-1.2-2.2-3.4 0-6.4z" fill="#f2b347"/><rect x="9" y="9" width="6" height="13" rx="1" fill="#efe5cf"/></svg>',
+  cross:'<svg viewBox="0 0 24 24"><path d="M10.5 2h3v6h5v3h-5v11h-3V11h-5V8h5z" fill="#d8b25a"/></svg>',
+  recorder:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" fill="#2a2a30" stroke="#777" stroke-width="1"/><circle cx="12" cy="9" r="3" fill="#555"/><circle cx="15.5" cy="17" r="1.4" fill="#ff5d70"/></svg>',
+  lantern:'<svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8z" fill="#8a7a5a"/><rect x="7.5" y="7" width="9" height="12" rx="2" fill="#a0e0e6" stroke="#8a7a5a" stroke-width="1.5"/><path d="M10 2h4" stroke="#8a7a5a" stroke-width="2"/></svg>',
+  board:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="#7a5a3a"/><path d="M5 10h14M5 13h14" stroke="#e8d8b0" stroke-width="1" stroke-dasharray="1.5 1.5"/><path d="M12 13l3 4h-6z" fill="#e8d8b0"/></svg>',
+  crowbar:'<svg viewBox="0 0 24 24"><path d="M5 20L18 6c1-1 3-1 3 1" stroke="#c0392b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  page:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="#e6dcc4"/><path d="M8.5 10h8M8.5 13h8M8.5 16h5" stroke="#6a5a4a" stroke-width="1"/></svg>',
+  locket:'<svg viewBox="0 0 24 24"><path d="M8 3c0 4 8 4 8 0" stroke="#c9a24a" stroke-width="1.4" fill="none"/><circle cx="12" cy="14" r="6" fill="#d8b25a"/><circle cx="12" cy="14" r="3.5" fill="#b08a3a"/></svg>',
+  music:'<svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z" fill="#e6dcc4"/><path d="M7 8h10M7 10h10M7 14h10M7 16h10" stroke="#6a5a4a" stroke-width=".8"/><circle cx="10" cy="10" r="1.3" fill="#222"/><circle cx="14" cy="15" r="1.3" fill="#222"/></svg>',
+  confession:'<svg viewBox="0 0 24 24"><path d="M4 6h16v13H4z" fill="#e6dcc4"/><path d="M4 6l8 7 8-7" stroke="#8a7a6a" fill="none"/><circle cx="12" cy="14" r="2.4" fill="#a3263a"/></svg>',
+  remains:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="8" ry="5" fill="#8a7a62"/><circle cx="4" cy="12" r="1.8" fill="#ece4d0"/><circle cx="20" cy="14" r="1.8" fill="#ece4d0"/></svg>',
+};
+const SKIN=[{coat:'#1d1b24',stole:'#6f3fa8',ring:'242,179,71'},{coat:'#2d241a',stole:'#2f8f8a',ring:'143,208,255'}];
+const D8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const P2CODES=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftRight','Period','Slash','Comma','Quote','Semicolon']);
+const GAMEKEYS=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Slash','Quote']);
+const OPT={coop:false,gentle:false,flicker:matchMedia('(prefers-reduced-motion: reduce)').matches?'soft':'full',mute:false};
+const BEST={};
+const K={},mouse={x:18,y:10,on:false},cache={},PADS=[null,null],padPrev=[[],[]],padUsed=[false,false];
+let G=null,mapCv=null,hbT=0,hudT=0,last=performance.now(),errShown=false;
+let ME=0; // the player this screen belongs to: 0, or 1 for a friend who joined online
+const NET={on:false,host:false,link:null,peer:null,code:'',status:'',typed:'',live:false,in:null,q:[],acts:[],snd:[],loc:[],rp:null,tp:0,ph:'',acc:0,stepD:0,noFwd:false,tg:null,th:'',rxAt:0,nag:0};
+const OVL=new Set(['journal','truck','note','pause']); // screens that cover only your own view: online, the house carries on behind them
+const guest=()=>NET.on&&!NET.host;
+const simOn=()=>G.mode==='play'||(NET.on&&NET.host&&OVL.has(G.mode));
+const atTitle=()=>!G||['title','online','join','wait'].includes(G.mode);
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const cv=$('cv'),ctx=cv.getContext('2d');
+cv.width=W*DPR;cv.height=H*DPR;
+const dk=document.createElement('canvas');dk.width=W/2;dk.height=H/2;
+const dc=dk.getContext('2d');
+let X=ctx;
+
+/* ---------- small helpers ---------- */
+const tile=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?'#':MAP[y][x];
+const opaque=(x,y)=>tile(x,y)==='#';
+const FLOOR=new Set(['.','D','g',',','r']);
+const walkP=(x,y)=>FLOOR.has(tile(x,y));
+const walkE=(x,y)=>FLOOR.has(tile(x,y))&&!inZone(x+.5,y+.5); // it walks around desks, beds and tables like you do
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const roomAt=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y);return ROOMS.find(r=>tx>=r.x&&tx<r.x+r.w&&ty>=r.y&&ty<r.y+r.h)||null;};
+const roomById=id=>ROOMS.find(r=>r.id===id);
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const FK=()=>({full:1,soft:.35,off:0})[(G&&G.flicker)||OPT.flicker];
+const live=()=>G.ps.filter(p=>!p.down);
+const huntOn=()=>G.ent.state==='hunt'||G.ent.state==='warn';
+const reader=()=>G.ps[G.rite.reader];
+const avgRes=()=>{const l=live();return l.length?l.reduce((s,p)=>s+p.res,0)/l.length:0;};
+const nearestLive=(x,y)=>{let b=null,bd=1e9;for(const p of live()){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=p;}}return b;};
+const anySees=(x,y,r)=>live().some(p=>!p.hidden&&Math.hypot(p.x-x,p.y-y)<r&&los(p.x,p.y,x,y));
+const pname=p=>`Player ${p.i+1}`;
+const has=s=>NEEDS[G.need].signs.includes(s);
+const stageOf=u=>u<25?0:u<50?1:u<75?2:u<100?3:4;
+const label=s=>s.k==='page'?`Letter pages, ${s.pages.length} of 3`:(IT[s.k].st||1)>1?`${IT[s.k].n} \u00d7${s.n}`:IT[s.k].n;
+function hash(a,b){let h=(a*374761393+b*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296;}
+function R(x,y,w,h,c){X.fillStyle=c;X.fillRect(x,y,w,h);}
+function circ(x,y,r){X.beginPath();X.arc(x,y,r,0,Math.PI*2);X.fill();}
+function ell(x,y,rx,ry){X.beginPath();X.ellipse(x,y,rx,ry,0,0,Math.PI*2);X.fill();}
+function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath();}
+function flickOn(t){return Math.sin(t*.031)+Math.sin(t*.077+1.7)+Math.sin(t*.013)>-.6;}
+function say(s,c='',t=3.5){if(guest())NET.loc.push({s,c,until:performance.now()+t*1000});G.msgs.push({s,c,t});if(G.msgs.length>3)G.msgs.shift();}
+
+function ray(x,y,dx,dy,max){
+  if(Math.abs(dx)<1e-9)dx=1e-9;if(Math.abs(dy)<1e-9)dy=1e-9;
+  let mx=Math.floor(x),my=Math.floor(y);
+  const sx=dx>0?1:-1,sy=dy>0?1:-1,tdx=Math.abs(1/dx),tdy=Math.abs(1/dy);
+  let tx=(dx>0?mx+1-x:x-mx)*tdx,ty=(dy>0?my+1-y:y-my)*tdy,t=0;
+  for(let i=0;i<80;i++){
+    if(tx<ty){t=tx;tx+=tdx;mx+=sx;}else{t=ty;ty+=tdy;my+=sy;}
+    if(t>=max)return max;
+    if(opaque(mx,my))return t;
+  }
+  return max;
+}
+function los(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0);if(d<.01)return true;return ray(x0,y0,(x1-x0)/d,(y1-y0)/d,d)>=d-.01;}
+function poly(cx,cy,a0,a1,n,range){
+  const pts=[];
+  for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,dx=Math.cos(a),dy=Math.sin(a),h=ray(cx,cy,dx,dy,range),d=h<range?Math.min(range,h+.35):range;pts.push([cx+dx*d,cy+dy*d]);}
+  return pts;
+}
+function bfs(sx,sy,tx,ty){
+  if(!walkE(tx,ty))return null;
+  const S=sx+sy*MW,E=tx+ty*MW;if(S===E)return [];
+  const prev=new Int16Array(MW*MH).fill(-1);prev[S]=S;const q=[S];
+  for(let h=0;h<q.length;h++){
+    const c=q[h];if(c===E)break;const cx=c%MW,cy=(c/MW)|0;
+    for(const [dx,dy] of D8){
+      const nx=cx+dx,ny=cy+dy;if(!walkE(nx,ny))continue;
+      if(dx&&dy&&(!walkE(cx+dx,cy)||!walkE(cx,cy+dy)))continue;
+      const n=nx+ny*MW;if(prev[n]!==-1)continue;prev[n]=c;q.push(n);
+    }
+  }
+  if(prev[E]===-1)return null;
+  const out=[];for(let c=E;c!==S;c=prev[c])out.push([c%MW,(c/MW)|0]);return out.reverse();
+}
+function freeSpot(r,m){
+  const c=[];
+  for(let y=r.y+m;y<r.y+r.h-m;y++)for(let x=r.x+m;x<r.x+r.w-m;x++){
+    let ok=true;for(let dy=-m;dy<=m&&ok;dy++)for(let dx=-m;dx<=m;dx++)if(tile(x+dx,y+dy)!=='.'){ok=false;break;}
+    if(ok)c.push({x,y});
+  }
+  return c.length?pick(c):null;
+}
+function farSpot(minD,rooms){ // a floor tile at least minD from every player still standing
+  let best=null,bd=-1;
+  for(let i=0;i<40;i++){
+    const s=freeSpot(pick(rooms||ROOMS),0);if(!s)continue;
+    const d=Math.min(...live().map(p=>Math.hypot(s.x+.5-p.x,s.y+.5-p.y)),99);
+    if(d>=minD)return s;if(d>bd){bd=d;best=s;}
+  }
+  return best;
+}
+function swPos(r){const [sx,sy,sd]=r.sw;let x=(sx+.5)*T,y=(sy+.5)*T;if(sd==='u')y=sy*T+4;else if(sd==='d')y=(sy+1)*T-4;else if(sd==='l')x=sx*T+4;else x=(sx+1)*T-4;return [x,y];}
+function wallPos(x,y,s,off){let px=(x+.5)*T,py=(y+.5)*T;if(s==='u')py=y*T+off;else if(s==='d')py=(y+1)*T-off;else if(s==='l')px=x*T+off;else px=(x+1)*T-off;return [px,py];}
+
+/* ---------- a new case ---------- */
+function mkPlayer(i,x,y){return {i,x,y,a:-Math.PI/2,hidden:false,hx:0,hy:0,st:100,tired:false,light:true,res:100,down:false,sel:0,slots:[null,null,null],carry:null,chan:null,step:0,breath:0,lq:0};}
+function newGame(type,mode='brief'){
+  const ty=TYPES[type],coop=(OPT.coop||NET.on)&&mode!=='title',need=pick(NEED_KEYS);
+  const lair=pick(ROOMS.filter(r=>r.id!=='hall'));
+  const hs=freeSpot(lair,1)||freeSpot(lair,0);
+  const used=[hs];
+  const spotIn=r=>{let s=null;for(let i=0;i<40;i++){s=freeSpot(r,0);if(s&&used.every(u=>Math.hypot(u.x-s.x,u.y-s.y)>=2.2))break;}used.push(s);return s;};
+  const items=[];let nid=1;
+  const add=(k,s,extra)=>items.push(Object.assign({id:nid++,k,x:s.x+.5,y:s.y+.5},extra||{}));
+  shuffle(ROOMS).slice(0,3).forEach((r,i)=>add('page',spotIn(r),{pages:[i]}));
+  add('locket',spotIn(pick(ROOMS)));
+  add('music',spotIn(pick(ROOMS.filter(r=>r.id!=='parlor'))));
+  add('confession',spotIn(pick(ROOMS)));
+  const fb=spotIn(pick(ROOMS.filter(r=>r.id!==lair.id)));
+  let scratch;
+  if(need==='burial')scratch={x:fb.x+.5,y:fb.y+.5,floor:true};
+  else{
+    const c=[];for(let y=lair.y;y<lair.y+lair.h;y++)for(let x=lair.x;x<lair.x+lair.w;x++)if(tile(x,y)==='.'&&D8.slice(0,4).some(([dx,dy])=>tile(x+dx,y+dy)==='#'))c.push({x,y});
+    const s=pick(c)||hs;scratch={x:s.x+.5,y:s.y+.5,floor:false};
+  }
+  const heart={x:hs.x+.5,y:hs.y+.5};
+  const e2=freeSpot(lair,0)||hs;
+  const echoes=[{x:heart.x+rand(-.6,.6),y:heart.y+rand(-.6,.6),vis:0},need==='burial'?{x:fb.x+.5,y:fb.y+.5,vis:0}:need==='keepsake'?{x:items[3].x,y:items[3].y,vis:0}:{x:e2.x+.5,y:e2.y+.5,vis:0}];
+  const notes=[5,5,6].map(n=>Array.from({length:n},()=>pick('CDEFGAB'.split(''))).join(' '));
+  const g={v:5,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
+    name:pick(ty.names),killer:pick(KILLERS),letter:Math.floor(Math.random()*LETTERS.length),notes,
+    unrest:0,stage:0,peace:false,lair:lair.id,lairKnown:false,heart,scratch,echoes,
+    floorboard:{x:fb.x,y:fb.y,open:false},items,nid,
+    photos:PHOTOS.map(([x,y,s])=>({x,y,s,fallen:false,seen:false})),
+    truck:{recorder:2,lantern:2,board:1,crowbar:1,cross:2,stash:[]},
+    ev:Object.fromEntries(SIGN_KEYS.map(k=>[k,0])),wrong:[],read:{},log:[],unread:0,seen:{},
+    sched:{music:rand(20,32),scratch:rand(14,26),photo:rand(22,36)},
+    ps:coop?[mkPlayer(0,22.6,23.5),mkPlayer(1,21.5,23.5)]:[mkPlayer(0,22.6,23.5)],
+    ent:{x:heart.x,y:heart.y,state:'roam',path:[],wait:2,t:0,vis:0,stun:0,hunt:0,cd:ty.early?30:45,ev:7,hc:1,lx:0,ly:0,see:0,rp:0},
+    candles:[],circles:[],crosses:[],proj:[],fx:[],shards:[],offer:null,
+    lights:{},flick:{},fOff:{},
+    rite:{on:false,started:false,verse:0,pos:0,relight:0,reader:0,need:null,lines:[]},
+    sing:{next:8,warn:0,t:0},throwT:4,snuffT:6,pendHunt:0,
+    msgs:[],hurt:0,flash:0,paper:'',leaveArm:false,
+    stats:{time:0,hunts:0,falters:0,revives:0,wrong:0}};
+  if(g.gentle)g.ent.cd+=25;
+  ROOMS.forEach(r=>{g.lights[r.id]=false;g.flick[r.id]=0;g.fOff[r.id]=false;});
+  if(mode==='title')g.ps[0].a=-2.2;
+  return g;
+}
+
+/* ---------- controllers (gamepads) ---------- */
+function readPads(){
+  let list=[];
+  try{list=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(g=>g&&g.connected);}catch(err){list=[];}
+  const map=G.online?(ME?[null,list[0]]:[list[0],null]):G.coop?[list[1],list[0]]:[list[0],null];
+  for(let i=0;i<2;i++){
+    const gp=map[i];
+    if(!gp||i>=G.ps.length){PADS[i]=null;continue;}
+    const b=n=>!!(gp.buttons[n]&&gp.buttons[n].pressed),dz=v=>Math.abs(v)>.25?v:0;
+    let mx=dz(gp.axes[0]||0),my=dz(gp.axes[1]||0);
+    if(b(14))mx=-1;if(b(15))mx=1;if(b(12))my=-1;if(b(13))my=1;
+    const rx=gp.axes[2]||0,ry=gp.axes[3]||0,aimHeld=Math.hypot(rx,ry)>.4;
+    PADS[i]={mx,my,run:b(6)||b(10),aim:aimHeld?Math.atan2(ry,rx):null};
+    const prev=padPrev[i],press=n=>b(n)&&!prev[n];
+    if(gp.buttons.some(x=>x&&x.pressed)||mx||my)padUsed[i]=true;
+    if(G.mode==='play'){
+      if(G.piano===i){if(press(1))standUp(i);}
+      else if(G.rite.on&&G.rite.reader===i){if(press(1))stepAway();if(press(0)||press(2))relight();}
+      else{if(press(0))interact(i);if(press(2)||press(7))useItem(i);if(press(5))cycle(i,1);if(press(4))cycle(i,-1);if(press(3))torch(i);if(press(1))drop(i);}
+      if(press(9))pause();if(press(8))openJournal();
+    }else if((G.mode==='pause'&&press(9))||(G.mode==='note'&&(press(0)||press(1)))||(G.mode==='truck'&&press(1))||(G.mode==='journal'&&(press(8)||press(1)))){G.mode='play';screen(null);}
+    if(G.mode==='journal'){if(press(5))jtab(1);if(press(4))jtab(-1);}
+    for(let n=0;n<gp.buttons.length;n++)prev[n]=b(n);
+  }
+}
+
+/* ---------- players ---------- */
+const PR=.28;
+const blocked=(x,y)=>!walkP(Math.floor(x-PR),Math.floor(y-PR))||!walkP(Math.floor(x+PR),Math.floor(y-PR))||!walkP(Math.floor(x-PR),Math.floor(y+PR))||!walkP(Math.floor(x+PR),Math.floor(y+PR));
+function move(p,dx,dy){
+  if(dx){if(!blocked(p.x+dx,p.y))p.x+=dx;else if(!dy)nudge(p,'y',dx);}
+  if(dy){if(!blocked(p.x,p.y+dy))p.y+=dy;else if(!dx)nudge(p,'x',dy);}
+}
+function nudge(p,axis,d){ // slide toward an open doorway when brushing its frame
+  const s=Math.abs(d)*.9;
+  if(axis==='x'){const ty=Math.floor(p.y+Math.sign(d)*(PR+.05));for(const tx of [Math.floor(p.x),Math.floor(p.x-PR),Math.floor(p.x+PR)])if(walkP(tx,ty)){const nx=p.x+clamp(tx+.5-p.x,-s,s);if(!blocked(nx,p.y))p.x=nx;return;}}
+  else{const tx=Math.floor(p.x+Math.sign(d)*(PR+.05));for(const ty of [Math.floor(p.y),Math.floor(p.y-PR),Math.floor(p.y+PR)])if(walkP(tx,ty)){const ny=p.y+clamp(ty+.5-p.y,-s,s);if(!blocked(p.x,ny))p.y=ny;return;}}
+}
+function keysFor(i){
+  const solo=!G.coop||G.online;
+  if(i===ME)return {mx:(K.KeyD||(solo&&K.ArrowRight)?1:0)-(K.KeyA||(solo&&K.ArrowLeft)?1:0),my:(K.KeyS||(solo&&K.ArrowDown)?1:0)-(K.KeyW||(solo&&K.ArrowUp)?1:0),run:!!(K.ShiftLeft||(solo&&K.ShiftRight))};
+  return {mx:(K.ArrowRight?1:0)-(K.ArrowLeft?1:0),my:(K.ArrowDown?1:0)-(K.ArrowUp?1:0),run:!!K.ShiftRight};
+}
+const heavy=p=>p.carry==='remains';
+const holding=(p,k)=>{const s=p.slots[p.sel];return !!s&&s.k===k;};
+function updPlayer(p,dt){
+  if(p.down)return;
+  const i=p.i,far=G.online&&i!==ME,pad=far?null:PADS[i],reading=G.rite.on&&G.rite.reader===i; // far: the friend's player, walked from their own screen
+  const mouseAim=!far&&i===ME&&mouse.on&&!(pad&&padUsed[i]&&pad.aim!==null);
+  if(!far&&!p.hidden){if(mouseAim)p.a=Math.atan2(mouse.y-p.y,mouse.x-p.x);else if(pad&&pad.aim!==null)p.a=pad.aim;}
+  let mx=0,my=0,runKey=false;
+  if(!(far||p.hidden||reading||p.chan||G.piano===i)){
+    const k=keysFor(i);mx=k.mx;my=k.my;runKey=k.run;
+    if(pad&&(pad.mx||pad.my)){mx=pad.mx;my=pad.my;}
+    if(pad&&pad.run)runKey=true;
+  }
+  let len=Math.hypot(mx,my);
+  if(len>1){mx/=len;my/=len;len=1;}
+  if(p.st<=0)p.tired=true;if(p.st>30)p.tired=false;
+  const hv=heavy(p),run=len>0&&runKey&&!p.tired&&!hv;
+  if(len){
+    const sp=(run?4.3:2.8)*(hv?.7:1)*Math.max(.35,len);
+    move(p,mx/len*sp*dt,my/len*sp*dt);
+    if(!mouseAim&&!(pad&&pad.aim!==null))p.a=Math.atan2(my,mx);
+    p.step+=sp*dt;if(p.step>(run?.8:.62)){p.step=0;sfx.step(run,p);}
+  }
+  if(!far){p.run=run;p.st=run?Math.max(0,p.st-32*dt):Math.min(100,p.st+(len?12:20)*dt);}
+  if(guest())return; // what follows is the house's business, and the host's game runs the house
+  const fb=G.floorboard;
+  if(!fb.open&&!G.seen.fb&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.6){G.seen.fb=1;jlog('clue:floorboard');}
+  const rm=roomAt(p.x,p.y);
+  if(rm&&rm.id===G.lair&&!p.hidden&&!G.peace){
+    if(!G.lairKnown){G.lairKnown=true;jlog('clue:lair');say(`Your breath fogs. It lingers in the ${rm.name}. (in your journal)`,'gold',6);}
+    p.breath-=dt;if(p.breath<=0){p.breath=1.6;G.fx.push({k:'breath',x:p.x+Math.cos(p.a)*.35,y:p.y+Math.sin(p.a)*.35,vx:Math.cos(p.a)*.3,vy:Math.sin(p.a)*.3,t:1.4,m:1.4});}
+  }
+}
+function updChan(p,dt){
+  const c=p.chan;if(!c)return;c.t+=dt;if(c.t<c.dur)return;
+  p.chan=null;
+  if(c.k==='salt')pourSalt(p);
+  else if(c.k==='pry'){
+    const fb=G.floorboard;fb.open=true;
+    G.items.push({id:G.nid++,k:'remains',x:fb.x+.5,y:fb.y+.5});
+    G.unrest=Math.min(100,G.unrest+5);sfx.crash(fb.x+.5,fb.y+.5);
+    G.seen.fb=1;jlog('clue:remains');say('Under the board, wrapped in old cloth: human remains. (in your journal)','gold',5);
+  }else if(c.k==='pray'){
+    const q=G.ps[c.o];
+    if(q&&q.down){
+      q.down=false;q.res=35;q.st=100;G.stats.revives++;sfx.chord(1);
+      say(`${pname(q)} is back on their feet.`,'gold');
+      if(q.i===0&&G.rite.on&&G.rite.reader!==0){G.rite.on=false;say('Player 1 takes over the farewell again.');}
+    }
+  }
+}
+function pourSalt(p){
+  const ex=G.circles.find(c=>dist(c,p)<1);
+  if(ex){ex.hp=3;ex.x=p.x;ex.y=p.y;}else G.circles.push({x:p.x,y:p.y,r:1.6,hp:3});
+  say('A ring of salt. It cannot cross it unless it is hunting.');
+}
+function spot(p){const x=p.x+Math.cos(p.a)*.5,y=p.y+Math.sin(p.a)*.5;return walkP(Math.floor(x),Math.floor(y))?{x,y}:{x:p.x,y:p.y};}
+function cycle(i,d){const p=G.ps[i];if(p)p.sel=(p.sel+d+3)%3;}
+function torch(i){const p=G.ps[i];if(p&&!p.down){p.light=!p.light;sfx.click(p.x,p.y);}}
+function clean(it){const o={k:it.k};if(it.n!=null)o.n=it.n;if(it.pages)o.pages=it.pages.slice();return o;}
+function give(p,it){
+  if(it.k==='page'){const s=p.slots.find(s=>s&&s.k==='page');if(s){for(const n of it.pages)if(!s.pages.includes(n))s.pages.push(n);s.pages.sort();return true;}}
+  const st=IT[it.k].st||1;
+  if(st>1&&it.n!=null){for(const s of p.slots)if(s&&s.k===it.k&&s.n<st){const a=Math.min(st-s.n,it.n);s.n+=a;it.n-=a;}if(it.n<=0)return true;}
+  const j=p.slots[p.sel]===null?p.sel:p.slots.indexOf(null);
+  if(j<0)return false;
+  p.slots[j]=clean(it);return true;
+}
+function aimAt(p){ // where a throw is headed: at the mouse for whoever holds it, otherwise straight ahead
+  const i=p.i,useMouse=i===ME&&mouse.on&&!(PADS[i]&&padUsed[i]&&PADS[i].aim!==null),rch=4.5;
+  return useMouse?{x:mouse.x,y:mouse.y}:{x:p.x+Math.cos(p.a)*rch,y:p.y+Math.sin(p.a)*rch};
+}
+function useItem(i,aim){
+  if(guest()){if(i===ME)NET.acts.push(['use',aimAt(G.ps[ME])]);return;}
+  const p=G.ps[i];if(!p||p.down||p.hidden||p.chan||G.piano===i)return;
+  if(G.rite.on&&G.rite.reader===i)return;
+  const s=p.slots[p.sel];
+  if(!s){say('That hand is empty. Pick something up, or take gear from the truck.');return;}
+  const k=s.k;
+  if(k==='water'){
+    const t=aim||aimAt(p),dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy)||1;
+    G.proj.push({k:'water',x:p.x,y:p.y,vx:dx/d*10,vy:dy/d*10,d:clamp(d,1,6),r:0});
+    s.n--;sfx.whoosh(p.x,p.y,.5);
+  }else if(k==='salt'){p.chan={k:'salt',t:0,dur:1.3};s.n--;sfx.pour();}
+  else if(k==='candle'){const c=spot(p);G.candles.push({x:c.x,y:c.y,lit:true});s.n--;sfx.match(c.x,c.y);}
+  else if(k==='cross'){const c=spot(p);G.crosses.push({x:c.x,y:c.y,ch:1});s.n=0;sfx.bell();say('A crucifix is set down. It stops one hunt starting near it.');}
+  else if(k==='lantern'){say('Hold the lantern where it lingers. It shows echoes of the past.');return;}
+  else if(k==='crowbar'){pry(p);return;}
+  else{drop(i);return;}
+  if(s.n<=0)p.slots[p.sel]=null;
+}
+function pry(p){
+  const fb=G.floorboard;
+  if(!fb.open&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.4){p.chan={k:'pry',t:0,dur:1.6};sfx.creak(p.x,p.y);}
+  else say('Nothing to pry open here.');
+}
+function drop(i){
+  if(guest()){if(i===ME)NET.acts.push(['drop']);return;}
+  const p=G.ps[i];if(!p||p.down||p.hidden||p.chan)return;
+  if(G.rite.on&&G.rite.reader===i)return;
+  if(p.carry){setDown(p);return;}
+  const s=p.slots[p.sel];if(!s)return;
+  p.slots[p.sel]=null;const c=spot(p);
+  G.items.push(Object.assign(clean(s),{id:G.nid++,x:c.x,y:c.y}));sfx.click(c.x,c.y);
+  if(s.k==='recorder')say('The recorder is running. Leave it where it lingers.');
+  else if(s.k==='board')say('The spirit board is set down. Give it time.');
+}
+function setDown(p){const c=spot(p);G.items.push({id:G.nid++,k:p.carry,x:c.x,y:c.y});p.carry=null;sfx.click(c.x,c.y);say('You set the remains down.');}
+function showNote(it){G.paper=paperText(it)+'<p class="small">This is in your journal now. Press <b>J</b> to read it again.</p>';G.mode='note';screen('note');}
+function pickUp(i,it){
+  const p=G.ps[i];
+  if(it.k==='remains'){
+    if(p.carry){say('Your arms are already full.');return;}
+    p.carry='remains';G.items=G.items.filter(x=>x!==it);sfx.click(p.x,p.y);
+    say('You lift the remains. They are heavy: you cannot run while you carry them.','',5);return;
+  }
+  if(IT[it.k].found){ // clues go in the shared satchel and never take a hand
+    if(it.k==='page'){for(const n of it.pages)if(!G.bag.page.includes(n))G.bag.page.push(n);G.bag.page.sort();}
+    else G.bag[it.k]=1;
+  }else if(!give(p,it)){say('Your hands are full. Drop something, or put it back in the truck.');return;}
+  G.items=G.items.filter(x=>x!==it);sfx.click(p.x,p.y);
+  const key=it.k==='page'?'page'+it.pages[0]:it.k;
+  if(!G.read[key]&&IT[it.k].found&&it.k!=='remains'){G.read[key]=1;jlog('clue:'+(it.k==='page'?'letter':it.k));if(G.online&&i!==ME){if(NET.on)NET.link.send({t:'note',it:{k:it.k,pages:it.pages||null}});}else showNote(it);} // whoever picked it up reads it
+}
+function paperText(it){
+  const n=G.name;
+  if(it.k==='page'){const i=it.pages[0];return `<p>Page ${i+1} of 3, in a careful hand:</p><p>"${LETTERS[G.letter][i].replace('{N}',n)}"</p><p class="small">A letter that was never sent. The other pages must be somewhere in the house.</p>`;}
+  if(it.k==='confession')return `<p>A folded confession, never posted:</p><p>"I put the powder in the tea. I watched until it was over. May God forgive me."</p><p class="small">Signed <b>${G.killer}</b>.</p>`;
+  if(it.k==='locket')return `<p>A silver locket. Inside is a tiny photograph of <b>${n}</b>, and a lock of hair.</p><p class="small">Someone kept this close for a long time.</p>`;
+  if(it.k==='music')return `<p>Handwritten sheet music. At the top: "For <b>${n}</b>, to be played at the parlor piano."</p><p class="small">${G.notes.join(' / ')}</p>`;
+  return '';
+}
+function nearby(p){
+  if(p.down)return null;
+  if(p.hidden)return {k:'unhide',label:'Step out of the wardrobe'};
+  const fallen=G.ps.find(q=>q!==p&&q.down&&dist(q,p)<1.4);
+  if(fallen)return {k:'pray',label:`Pray over ${pname(fallen)}`,o:fallen};
+  if(dist(p,TRUCK)<1.5)return {k:'truck',label:'Open the truck'};
+  if(!G.peace){
+    if(G.rite.started){if(dist(p,spotFor(G.rite.need))<1.7)return farewellAsk(p,{k:'finale',label:'Resume the farewell',need:G.rite.need});}
+    else for(const n of NEED_KEYS)if(dist(p,spotFor(n))<1.7&&canOffer(n))return farewellAsk(p,{k:'finale',label:OFFER_LABEL[n],need:n});
+  }
+  const it=G.items.filter(x=>dist(x,p)<1.15).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+  if(it)return {k:'pick',label:`Pick up the ${it.k==='page'?'letter page':IT[it.k].n.toLowerCase()}`,o:it};
+  const fb=G.floorboard;
+  if(!fb.open&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.3)return {k:'floor',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry up the loose board':'A loose board. It needs a crowbar'};
+  const c=G.candles.find(c=>!c.lit&&dist(c,p)<1.2);if(c)return {k:'candle',label:'Relight the candle',o:c};
+  for(let y=Math.floor(p.y)-1;y<=Math.floor(p.y)+1;y++)for(let x=Math.floor(p.x)-1;x<=Math.floor(p.x)+1;x++)
+    if(tile(x,y)==='W'&&Math.hypot(x+.5-p.x,y+.5-p.y)<1.3)return {k:'hide',label:'Hide in the wardrobe',o:{x:x+.5,y:y+.5}};
+  for(const r of ROOMS){const [sx,sy]=r.sw;if(Math.hypot(sx+.5-p.x,sy+.5-p.y)<1.1)return {k:'switch',label:G.lights[r.id]?'Switch the light off':'Switch the light on',o:r};}
+  if(!G.rite.on&&G.piano<0&&dist(p,PIANO)<1.6)return {k:'piano',label:'Play the piano'};
+  return null;
+}
+const OFFER_LABEL={burial:'Lay the remains in the grave',keepsake:'Give back the locket',letter:'Read the letter aloud',song:'Play its song',truth:'Name the killer',vigil:'Keep the vigil'};
+function farewellAsk(p,n){if(G.coop&&p.i===1&&!G.ps[0].down)return {k:'riteNo',label:'Player 1 speaks the farewell'};return n;}
+function spotFor(need){return need==='burial'?GRAVE:need==='song'?PIANO:G.heart;}
+function canOffer(need){
+  const sp=spotFor(need),k=NEED_ITEM[need];
+  if(!k)return G.candles.filter(c=>c.lit&&dist(c,sp)<3.2).length>=4;
+  if(k==='remains')return live().some(q=>dist(q,sp)<3&&q.carry==='remains');
+  return k==='page'?G.bag.page.length===3:!!G.bag[k];
+}
+function interact(i){
+  if(guest()){ // the truck opens on your own screen; everything else is asked of the host's game
+    const nb=i===ME?nearby(G.ps[ME]):null;
+    if(nb&&nb.k==='truck'){G.mode='truck';G.leaveArm=false;screen('truck');}else if(nb)NET.acts.push(['interact']);
+    return;
+  }
+  const p=G.ps[i];if(!p||p.down||p.chan||G.piano===i)return;
+  if(G.rite.on&&G.rite.reader===i)return;
+  const n=nearby(p);if(!n)return;
+  if(n.k==='unhide'){p.hidden=false;p.x=p.hx;p.y=p.hy;sfx.creak(p.x,p.y);}
+  else if(n.k==='pray'){if(huntOn()){say('Not while it hunts.','danger');return;}p.chan={k:'pray',t:0,dur:2.5,o:n.o.i};sfx.hum();}
+  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.leaveArm=false;screen('truck');}
+  else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
+  else if(n.k==='finale')beginFinale(i,n.need);
+  else if(n.k==='pick')pickUp(i,n.o);
+  else if(n.k==='floor'){if(p.slots.some(s=>s&&s.k==='crowbar'))pry(p);else say('It will not budge. There is a crowbar in the truck.');}
+  else if(n.k==='candle'){n.o.lit=true;sfx.match(n.o.x,n.o.y);}
+  else if(n.k==='hide'){
+    if(G.ps.some(q=>q.hidden&&q.x===n.o.x&&q.y===n.o.y)){say('Someone is already hiding there.');return;}
+    p.hidden=true;p.hx=p.x;p.hy=p.y;p.x=n.o.x;p.y=n.o.y;sfx.creak(p.x,p.y);say('Hidden. Hold your breath.');
+  }
+  else if(n.k==='switch')setLight(n.o.id,!G.lights[n.o.id]);
+  else if(n.k==='piano'){G.piano=i;p.x=PIANO.x;p.y=PIANO.y+.1;p.a=-Math.PI/2;say(`You sit at the piano. Letters A to G play notes; hold Shift to play higher. ${i===0||G.online?'Esc':'Period'} to stand up.`,'',6);}
+}
+function setLight(id,on){G.lights[id]=on;G.flick[id]=0;G.fOff[id]=false;const [x,y]=swPos(roomById(id));sfx.click(x/T,y/T);}
+
+/* ---------- the truck ---------- */
+function takeGear(k,pi){
+  if(guest()){NET.acts.push(['take',k]);return;}
+  const p=G.ps[pi];if(!p||p.down)return;
+  if(!CONS.has(k)&&!(G.truck[k]>0))return;
+  const it=CONS.has(k)?{k,n:IT[k].st}:k==='cross'?{k,n:1}:{k};
+  if(!give(p,it)){say('Those hands are full. Put something back first.');return;}
+  if(!CONS.has(k))G.truck[k]--;
+  sfx.click(p.x,p.y);
+}
+function stow(pi,j){
+  if(guest()){NET.acts.push(['stow',j]);return;}
+  const p=G.ps[pi],s=p.slots[j];if(!s)return;p.slots[j]=null;
+  if(IT[s.k].found)G.truck.stash.push(s);
+  else if(!CONS.has(s.k))G.truck[s.k]=(G.truck[s.k]||0)+1;
+  sfx.click(p.x,p.y);
+}
+function unstash(idx,pi){if(guest()){NET.acts.push(['unstash',idx]);return;}const p=G.ps[pi],s=G.truck.stash[idx];if(!s)return;if(give(p,s))G.truck.stash.splice(idx,1);else say('Those hands are full.');}
+
+/* ---------- the entity ---------- */
+function lairRoom(){return roomById(G.lair);}
+function step(e,d,hunting){
+  while(d>0&&e.path.length){
+    const [tx,ty]=e.path[0],cx=tx+.5,cy=ty+.5,ddx=cx-e.x,ddy=cy-e.y,l=Math.hypot(ddx,ddy),arrive=l<=d;
+    const nx=arrive?cx:e.x+ddx/l*d,ny=arrive?cy:e.y+ddy/l*d;
+    const c=G.circles.find(c=>c.hp>0&&Math.hypot(nx-c.x,ny-c.y)<c.r&&Math.hypot(e.x-c.x,e.y-c.y)>=c.r);
+    if(c){
+      if(hunting){c.hp=0;e.stun=1.6;say('The salt flares and breaks!','gold');sfx.sizzle(c.x,c.y);G.fx.push({k:'flare',x:c.x,y:c.y,t:.6,m:.6});}
+      e.path=[];return;
+    }
+    e.x=nx;e.y=ny;
+    if(arrive){e.path.shift();d-=l;}else d=0;
+  }
+}
+function updUnrest(dt){
+  if(G.peace)return;
+  G.unrest=Math.min(100,G.unrest+dt*(G.gentle?.11:.16));
+  const s=stageOf(G.unrest);
+  if(s>G.stage){G.stage=s;say(STAGE_MSG[s],s>=3?'danger':'',5);if(s===4)sfx.sting();}
+}
+function updEntity(dt){
+  const e=G.ent,ty=TYPES[G.type];
+  e.vis=Math.max(0,e.vis-dt);
+  if(e.state==='gone')return;
+  if(e.stun>0){e.stun-=dt;if(e.state==='hunt'){e.hunt-=dt;if(e.hunt<=0)endHunt();}return;}
+  if(e.state==='warn'){e.t-=dt;if(e.t<=0){const p=nearestLive(e.x,e.y)||G.ps[0];e.state='hunt';e.hunt=(G.gentle?12:16)+rand(0,5);e.lx=p.x;e.ly=p.y;e.rp=0;e.see=0;e.ht=0;e.blink=rand(3.5,5);e.bw=0;}return;}
+  if(e.state==='hunt')return hunt(dt);
+  const rage=1+G.stage*.25+(G.rite.started?.3:0);
+  if(e.wait>0)e.wait-=dt;
+  else if(!e.path.length){
+    const q=Math.random();let path=null;
+    if(G.rite.on&&q<.5){const r=reader();path=bfs(Math.floor(e.x),Math.floor(e.y),Math.floor(r.x+rand(-3,3)),Math.floor(r.y+rand(-3,3)));}
+    else{const r=q>.72?pick(ROOMS):lairRoom(),s=freeSpot(r,0);if(s)path=bfs(Math.floor(e.x),Math.floor(e.y),s.x,s.y);}
+    e.path=path||[];if(!e.path.length)e.wait=1;
+  }else{step(e,1.05*dt,false);if(!e.path.length)e.wait=rand(1,4)/rage;}
+  e.ev-=dt*rage;if(e.ev<=0){e.ev=rand(6,11)*(G.gentle?1.3:1)/(G.coop?1.15:1);doEvent();}
+  e.cd-=dt;e.hc-=dt;
+  if(e.hc<=0){
+    e.hc=1;
+    if(G.pendHunt<=0&&e.cd<=0&&live().some(p=>!inZone(p.x,p.y))){
+      let pr=[0,.02,.035,.06,.3][G.stage];if(ty.early&&G.stage===0)pr=.01;
+      pr*=ty.huntMult*(avgRes()<40?1.5:1)*(G.gentle?.6:1)*(G.rite.on?1.2:1);
+      if(Math.random()<pr)tryHunt(false);
+    }
+  }
+}
+function doEvent(){
+  const e=G.ent,t=G.type,p=nearestLive(e.x,e.y);if(!p)return;
+  const d=dist(e,p),er=roomAt(e.x,e.y),pr=roomAt(p.x,p.y);
+  const see=!p.hidden&&d<8&&los(e.x,e.y,p.x,p.y);
+  const o=[],add=(w,f)=>{if(w>0)o.push([w,f]);};
+  add(3,()=>sfx.knock(e.x,e.y));
+  add(t==='widow'?3:1.5,()=>{sfx.whisper(e.x,e.y);if(d<6)p.res-=2;});
+  if(er&&G.lights[er.id])add(t==='umbral'?6:3,()=>{G.flick[er.id]=1.4;G.fOff[er.id]=Math.random()<(t==='umbral'?.8:.35);});
+  if(pr&&G.lights[pr.id]&&d<10)add(t==='umbral'?5:.8,()=>{setLight(pr.id,false);say('The light goes out.');});
+  const lc=G.candles.filter(c=>c.lit&&dist(c,e)<6);
+  if(lc.length)add(t==='umbral'?7:1.2,()=>snuff(pick(lc)));
+  if(see)add(t==='rattler'?7:.5,()=>throwAt(e.x,e.y,p));
+  else if(t==='rattler')add(3,()=>{sfx.crash(e.x,e.y);G.shards.push({x:e.x,y:e.y,o:pick(['cup','plate','book']),r:rand(0,6)});if(G.shards.length>40)G.shards.shift();});
+  if(see&&d<7)add(2+G.stage,()=>{e.vis=1.8;for(const q of live())if(!q.hidden&&dist(q,e)<8&&los(q.x,q.y,e.x,e.y))q.res-=6;sfx.breathe(e.x,e.y);});
+  let q=Math.random()*o.reduce((s,x)=>s+x[0],0);
+  for(const [w,f] of o){if((q-=w)<=0){f();break;}}
+  for(const x of G.ps)x.res=Math.max(0,x.res);
+}
+function snuff(c){c.lit=false;sfx.snuff(c.x,c.y);G.fx.push({k:'smoke',x:c.x,y:c.y,t:1.2,m:1.2});}
+function throwAt(ox,oy,p){
+  const dx=p.x-ox,dy=p.y-oy,l=Math.hypot(dx,dy)||1;
+  G.proj.push({k:'obj',o:pick(['cup','book','plate']),x:ox,y:oy,vx:dx/l*7.5,vy:dy/l*7.5,life:2,r:0});
+  sfx.whoosh(ox,oy,1);
+}
+function tryHunt(forced){
+  const e=G.ent;
+  if(G.type==='umbral'){const lit=live().map(p=>roomAt(p.x,p.y)).find(r=>r&&G.lights[r.id]);if(lit){setLight(lit.id,false);say('The lights die. It wants the dark.');e.cd=6;return;}}
+  const near=forced&&G.rite.on?reader():null;
+  const cr=G.crosses.find(c=>c.ch>0&&(dist(c,e)<5||(near&&dist(c,near)<5)));
+  if(cr){cr.ch=0;e.cd=20;sfx.sizzle(cr.x,cr.y);G.fx.push({k:'flare',x:cr.x,y:cr.y,t:1,m:1});say('The crucifix burns black. The hunt is turned aside.','gold');return;}
+  if(live().some(p=>dist(e,p)<6)){const s=farSpot(7);if(s){e.x=s.x+.5;e.y=s.y+.5;}} // never start a hunt on top of anyone
+  e.state='warn';e.t=2.6;e.path=[];G.stats.hunts++;G.piano=-1;
+  G.rite.on=false;
+  for(const p of G.ps)p.chan=null;
+  say('It is hunting. Hide, run, or get to the truck!','danger',4);
+  sfx.sting();
+}
+function inBeam(e){
+  return live().some(p=>{
+    if(!p.light||p.hidden)return false;
+    const d=dist(e,p);if(d>8.5)return false;
+    let da=Math.atan2(e.y-p.y,e.x-p.x)-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));
+    return Math.abs(da)<.5&&los(p.x,p.y,e.x,e.y);
+  });
+}
+function hunt(dt){
+  const e=G.ent,ty=TYPES[G.type];
+  e.hunt-=dt;if(e.hunt<=0)return endHunt();
+  let seen=null,bd=14;
+  for(const p of live()){if(p.hidden||inZone(p.x,p.y))continue;const d=dist(e,p);if(d<bd&&los(e.x,e.y,p.x,p.y)){bd=d;seen=p;}}
+  if(seen){e.lx=seen.x;e.ly=seen.y;e.see+=dt;}else e.see=Math.max(0,e.see-dt*.5);
+  e.rp-=dt;
+  if(e.rp<=0){
+    e.rp=.3;
+    const path=bfs(Math.floor(e.x),Math.floor(e.y),Math.floor(e.lx),Math.floor(e.ly));
+    if((!path||!path.length)&&!seen){const s=freeSpot(roomAt(e.x,e.y)||lairRoom(),0);if(s){e.lx=s.x+.5;e.ly=s.y+.5;}}
+    e.path=path||[];
+  }
+  e.ht=(e.ht||0)+dt;
+  if(G.type==='widow'&&widowBlink(dt,seen))return;
+  let sp=ty.speed+G.stage*.1+Math.min(.5,e.see*.12)-(G.gentle?.35:0);
+  if(G.type==='keeper')sp+=Math.min(1.5,e.ht*.1);
+  if(G.type==='umbral'&&(inBeam(e)||litAt(e.x,e.y)))sp*=.5;
+  step(e,sp*dt,true);
+  if(!e.path.length&&seen){const l=dist(e,seen);if(l>.01){const m=Math.min(l,sp*dt);e.x+=(seen.x-e.x)/l*m;e.y+=(seen.y-e.y)/l*m;}}
+  const caught=live().find(p=>!p.hidden&&!inZone(p.x,p.y)&&dist(e,p)<.55);
+  if(caught)take(caught);
+}
+function litAt(x,y){const r=roomAt(x,y);return (r&&G.lights[r.id]&&!(G.flick[r.id]>0))||G.candles.some(c=>c.lit&&Math.hypot(c.x-x,c.y-y)<3)||Math.hypot(FIRE.x-x,FIRE.y-y)<3.5;}
+function widowBlink(dt,seen){ // she is slow, so now and then she vanishes and steps out of the dark close to you
+  const e=G.ent;
+  if(e.bw>0){
+    e.bw-=dt;if(e.bw>0)return true;
+    const t=seen||nearestLive(e.x,e.y);
+    if(t&&!t.hidden&&!inZone(t.x,t.y)){
+      for(let i=0;i<24;i++){const a=rand(0,Math.PI*2),d=rand(3.5,5),x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;
+        if(walkE(Math.floor(x),Math.floor(y))&&bfs(Math.floor(x),Math.floor(y),Math.floor(t.x),Math.floor(t.y))){e.x=Math.floor(x)+.5;e.y=Math.floor(y)+.5;e.path=[];e.rp=0;e.lx=t.x;e.ly=t.y;G.fx.push({k:'blink',x:e.x,y:e.y,t:.8,m:.8});sfx.whisper(e.x,e.y);break;}}
+    }
+    return false;
+  }
+  e.blink-=dt;
+  const t=seen||nearestLive(e.x,e.y);
+  if(e.blink<=0&&t&&dist(e,t)>4){e.bw=.7;e.blink=rand(5,7.5);G.fx.push({k:'blink',x:e.x,y:e.y,t:.8,m:.8});sfx.whoosh(e.x,e.y,1.4);return true;}
+  return false;
+}
+function take(p){
+  if(p.carry){G.items.push({id:G.nid++,k:p.carry,x:p.x,y:p.y});p.carry=null;}
+  p.down=true;p.chan=null;p.hidden=false;
+  if(G.rite.on&&G.rite.reader===p.i)G.rite.on=false;
+  if(!live().length)return lose();
+  sfx.shriek(G.ent.x,G.ent.y);G.hurt=.8;
+  say(`${pname(p)} was taken! Pray over them to bring them back.`,'danger',6);
+  endHunt();
+}
+function endHunt(){
+  const e=G.ent;e.state='roam';e.cd=G.stage===4?6:(G.gentle?35:25);e.path=[];e.wait=3;e.see=0;
+  const s=farSpot(3,[lairRoom()]);if(s){e.x=s.x+.5;e.y=s.y+.5;}
+  if(G.stage<4)say('The house goes still.');
+}
+function lose(){
+  G.mode='lose';G.hurt=1;G.rite.on=false;sfx.shriek(G.ent.x,G.ent.y);
+  setTimeout(()=>{if(G.mode==='lose')screen('lose');},1000);
+}
+
+/* ---------- evidence ---------- */
+function jlog(k){const e=G.log.find(x=>x.k===k);if(e)e.t=G.stats.time;else G.log.push({k,t:G.stats.time});G.unread++;}
+const where=(x,y)=>{const r=roomAt(x,y);return r?`the ${r.name}`:'the yard';};
+function found(s,msg,detail){if(G.seen[s+'+'])return;G.ev[s]=1;G.seen[s+'+']=1;G.seen[s]=detail||msg;jlog('sign:'+s);say(msg+' (in your journal)','gold',6);sfx.chime();}
+function rule(s,msg,detail){if(G.seen[s+'-']||G.seen[s+'+'])return;G.ev[s]=-1;G.seen[s+'-']=1;G.seen[s]=detail||msg;jlog('sign:'+s);say(msg+' (in your journal)','',5);}
+function updEvidence(dt){
+  if(G.peace)return;
+  const e=G.ent,N=NEEDS[G.need],calm=e.state==='roam';
+  for(const it of G.items){
+    if(it.done||(it.k!=='recorder'&&it.k!=='board'))continue;
+    const near=calm&&dist(e,it)<(it.k==='recorder'?4.5:3.5);
+    if(!near)continue;
+    if(it.k==='recorder'){
+      if(has('whisper')){it.t=(it.t||0)+dt;if(it.t>=4){it.done=1;it.res=1;const w=pick(N.whisper);found('whisper',`The recorder caught a whisper: "...${w}..."`,`The recorder in ${where(it.x,it.y)} caught a whisper, close to the microphone: "...${w}..."`);sfx.whisper(it.x,it.y);}}
+      else{it.q=(it.q||0)+dt;if(it.q>=20){it.done=1;it.res=-1;rule('whisper','The recorder caught nothing but static.',`The recorder in ${where(it.x,it.y)} ran while it was close by and caught nothing but static.`);}}
+    }else{
+      if(has('board')){it.t=(it.t||0)+dt;if(it.t>=3){it.done=1;it.res=1;it.word=pick(N.words);it.show=7;found('board',`The planchette moves on its own: ${it.word}`,`The spirit board in ${where(it.x,it.y)} answered. The planchette slid on its own and spelled ${it.word}.`);sfx.slide(it.x,it.y);G.unrest=Math.min(100,G.unrest+3);for(const p of live())if(dist(p,it)<6)p.res=Math.max(0,p.res-8);}}
+      else{it.q=(it.q||0)+dt;if(it.q>=20){it.done=1;it.res=-1;rule('board','The spirit board stays still.',`The spirit board in ${where(it.x,it.y)} never moved, even with it close by.`);}}
+    }
+  }
+  for(const p of live()){
+    if(p.hidden||!holding(p,'lantern'))continue;
+    if(has('echo')){for(const s of G.echoes)if(dist(p,s)<3.5&&los(p.x,p.y,s.x,s.y)){s.vis=1;found('echo',`Through the lantern: ${N.echo}.`,`Through the lantern in ${where(s.x,s.y)} you saw ${N.echo}. It played out, faded, and began again.`);}}
+    else if(dist(p,G.heart)<3.5){p.lq+=dt;if(p.lq>=8)rule('echo','The lantern shows no echoes, even here.','You held the lantern up at the cold spot for a long while. No echoes, only the room.');}
+  }
+  for(const s of G.echoes)s.vis=Math.max(0,s.vis-dt*1.5);
+  const sp=1+G.stage*.2;
+  if(has('music')){G.sched.music-=dt*sp;if(G.sched.music<=0){G.sched.music=rand(26,40);sfx.piano(PIANO.x,PIANO.y-.6);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});if(live().some(p=>dist(p,PIANO)<15))found('music','The parlor piano plays a few notes by itself.',`The parlor piano played by itself: ${G.notes[0]}. The lid was open and nobody was there.`);}}
+  if(has('scratch')){G.sched.scratch-=dt*sp;if(G.sched.scratch<=0){const s=G.scratch;G.sched.scratch=rand(22,36);sfx.scratch(s.x,s.y);G.fx.push({k:'scratch',x:s.x,y:s.y,t:1.6,m:1.6});if(live().some(p=>dist(p,s)<8))found('scratch',s.floor?'Scratching, from under the floorboards.':'Scratching, from inside the walls.',`Scratching ${s.floor?'from under the floorboards':'from inside the walls'} in ${where(s.x,s.y)}, slow and patient, like fingernails.`);}}
+  if(has('photo')){G.sched.photo-=dt*sp;if(G.sched.photo<=0){G.sched.photo=rand(28,44);const up=G.photos.filter(f=>!f.fallen);if(up.length){const f=pick(up);f.fallen=true;const [x,y]=wallPos(f.x,f.y,f.s,5);sfx.crash(x/T,y/T);}}}
+  for(const f of G.photos)if(f.fallen&&!f.seen&&anySees(f.x+.5,f.y+.5,3.5)){f.seen=true;found('photo','A framed photo lies face down on the floor.',`A framed photo of ${G.name} lay face down in ${where(f.x+.5,f.y+.5)}. The glass was cracked from the inside out.`);}
+  for(const it of G.items)if(it.show>0)it.show-=dt;
+}
+
+/* ---------- projectiles & holy water ---------- */
+function splash(x,y){
+  G.fx.push({k:'splash',x,y,t:.9,m:.9});sfx.splash(x,y);
+  const e=G.ent;
+  if(e.state!=='gone'&&Math.hypot(e.x-x,e.y-y)<1.5){
+    sfx.shriek(e.x,e.y);
+    if(huntOn()){
+      if(G.type==='widow'){endHunt();say('She shrieks and is gone. The hunt ends.','gold');}
+      else{e.stun=3;say('It recoils from the holy water.','gold');}
+    }else{
+      const s=farSpot(3,[lairRoom()]);if(s){e.x=s.x+.5;e.y=s.y+.5;}
+      e.path=[];e.ev+=8;e.cd=Math.max(e.cd,15);G.unrest=Math.max(0,G.unrest-5);
+      say('Something shrieks and flees. It is calmer, for now.','gold');
+    }
+  }
+}
+function hitPlayer(p){
+  p.res=Math.max(0,p.res-6);G.hurt=.6;
+  const r=G.rite;
+  if(r.on&&r.reader===p.i){r.pos=wordStart(r.lines[r.verse],r.pos);say('It strikes the speaker. The word slips away.','danger');}
+  else say(G.coop?`Something strikes ${pname(p)}!`:'Something strikes you!','danger');
+}
+function updProj(dt){
+  for(let i=G.proj.length-1;i>=0;i--){
+    const q=G.proj[i],nx=q.x+q.vx*dt,ny=q.y+q.vy*dt;q.r+=dt*12;
+    if(q.k==='water'){
+      q.d-=Math.hypot(q.vx,q.vy)*dt;
+      if(opaque(Math.floor(nx),Math.floor(ny))||q.d<=0){splash(q.x,q.y);G.proj.splice(i,1);continue;}
+      q.x=nx;q.y=ny;continue;
+    }
+    q.life-=dt;
+    if(opaque(Math.floor(nx),Math.floor(ny))||q.life<=0){shatter(q);G.proj.splice(i,1);continue;}
+    let blockedBy=null;
+    for(const c of G.circles){
+      if(c.hp<=0||!live().some(p=>dist(c,p)<c.r))continue;
+      if(Math.hypot(q.x-c.x,q.y-c.y)>=c.r&&Math.hypot(nx-c.x,ny-c.y)<c.r){blockedBy=c;break;}
+    }
+    if(blockedBy){
+      blockedBy.hp--;G.fx.push({k:'spark',x:nx,y:ny,t:.5,m:.5});sfx.clink(nx,ny);
+      say(blockedBy.hp>0?'The salt catches it.':'The salt ring breaks!',blockedBy.hp>0?'':'danger');
+      shatter(q);G.proj.splice(i,1);continue;
+    }
+    q.x=nx;q.y=ny;
+    const hit=live().find(p=>!p.hidden&&dist(q,p)<.45);
+    if(hit){hitPlayer(hit);shatter(q);G.proj.splice(i,1);}
+  }
+}
+function shatter(q){sfx.crash(q.x,q.y);G.shards.push({x:q.x,y:q.y,o:q.o,r:rand(0,6)});if(G.shards.length>40)G.shards.shift();}
+
+/* ---------- the farewell ---------- */
+const wordStart=(L,pos)=>{let i=pos;while(i>0&&L[i-1]!==' ')i--;return i;};
+function finaleLines(need){
+  const n=G.name;
+  if(need==='burial')return ['REST NOW IN QUIET GROUND','NOTHING KEEPS YOU HERE','GO IN PEACE '+n];
+  if(need==='keepsake')return ['IT IS FOUND AND IT IS HOME','NOTHING IS LOST NOW','GO IN PEACE '+n];
+  if(need==='letter')return LETTERS[G.letter].map(l=>l.replace('{N}',n));
+  if(need==='song')return G.notes.slice();
+  if(need==='truth')return ['IT WAS '+G.killer,'WE KNOW WHAT WAS DONE TO YOU','GO IN PEACE '+n];
+  return ['THIS LIGHT IS KEPT FOR YOU','YOU ARE REMEMBERED','GO IN PEACE '+n];
+}
+function missing(){
+  const m=[],r=G.rite,rd=reader();
+  if(r.need==='vigil'){const lit=G.candles.filter(c=>c.lit&&dist(c,G.heart)<3.2).length;if(lit<4)m.push(`keep four candles lit (${lit} of 4)`);}
+  if(G.type==='umbral'){const rm=roomAt(rd.x,rd.y),ok=(rm&&G.lights[rm.id]&&!(G.flick[rm.id]>0))||G.candles.some(c=>c.lit&&dist(c,rd)<3);if(!ok)m.push('light to read by: a lit room or a candle');}
+  return m;
+}
+function beginFinale(i,need){
+  if(huntOn()){say('Not while it hunts.','danger');return;}
+  const p=G.ps[i],sp=spotFor(need);
+  if(!G.rite.started){
+    if(need!==G.need){
+      if(!G.wrong.includes(need))G.wrong.push(need);
+      jlog('wrong:'+need);
+      G.stats.wrong++;G.unrest=Math.min(100,G.unrest+25);
+      sfx.shriek(G.ent.x,G.ent.y);
+      say('That is not what it wants, and now it is furious.','danger',6);
+      tryHunt(true);return;
+    }
+    const k=NEED_ITEM[need];
+    if(k){if(k==='remains'){const q=live().find(q=>dist(q,sp)<3&&q.carry==='remains');if(q)q.carry=null;}else if(k==='page')G.bag.page=[];else G.bag[k]=0;G.offer={k,x:sp.x,y:sp.y};}
+    G.piano=-1;
+    G.rite={on:false,started:true,verse:0,pos:0,relight:0,reader:i,need,lines:finaleLines(need)};
+    G.sing.next=7;G.throwT=3.5;G.snuffT=5;
+    say(need==='song'?'You sit at the piano. Type the notes.':(G.coop?'Player 1 speaks the farewell. Player 2, keep them safe.':'Speak the farewell. Type the words. Esc steps away.'),'gold',5);
+    sfx.chord(0);
+  }
+  const ang=Math.atan2(p.y-sp.y,p.x-sp.x),sx=sp.x+Math.cos(ang)*.75,sy=sp.y+Math.sin(ang)*.75;
+  if(need!=='song'&&!blocked(sx,sy)){p.x=sx;p.y=sy;}
+  p.a=ang+Math.PI;
+  G.rite.on=true;G.rite.reader=i;
+  riteUI();
+}
+function standUp(i){if(guest()){NET.acts.push(['stand']);return;}if(G.piano===i)G.piano=-1;}
+function playNote(ch,hi){ // a note at the piano, for the fun of it
+  sfx.note(ch,hi);
+  if(guest())NET.acts.push(['note',ch,!!hi]);else G.fx.push({k:'notes',x:PIANO.x+rand(-.6,.6),y:PIANO.y-1,t:1.4,m:1.4});
+}
+function stepAway(){if(guest()){NET.acts.push(['away']);return;}G.rite.on=false;riteUI();say('You step away. Come back to the same spot to carry on.');}
+function relight(){
+  if(guest()){NET.acts.push(['relight']);return;}
+  const r=G.rite;if(r.relight>0)return;
+  if(!G.candles.some(c=>!c.lit&&dist(c,reader())<3.5)){sfx.buzz();return;}
+  r.relight=1.1;const p=reader();sfx.match(p.x,p.y);riteUI();
+}
+function typeKey(ch){
+  if(guest()){NET.acts.push(['type',ch]);return;}
+  const r=G.rite,L=r.lines[r.verse],p=reader();
+  if(r.relight>0)return;
+  const m=missing();
+  if(m.length){sfx.buzz();say('You cannot go on. You need '+m[0]+'.','danger');return;}
+  if(G.type==='widow'&&G.sing.t>0){r.pos=wordStart(L,r.pos);p.res=Math.max(0,p.res-8);G.hurt=.5;sfx.buzz();say('She heard you. The word slips away.','danger');riteUI();return;}
+  if(ch===L[r.pos]){
+    if(r.need==='song')sfx.note(ch);else sfx.quill();
+    r.pos++;while(L[r.pos]===' ')r.pos++;
+    if(r.pos>=L.length){lineDone();return;}
+  }else{G.stats.falters++;p.res=Math.max(0,p.res-1);G.hurt=.25;sfx.buzz();}
+  riteUI();
+}
+function lineDone(){
+  const r=G.rite;r.verse++;r.pos=0;
+  if(r.verse>=r.lines.length)return peace();
+  sfx.chord(r.verse);
+  say('It shudders. Keep going.','gold');
+  for(const p of live())p.res=Math.max(0,p.res-4);
+  G.ent.vis=1.2;
+  if(G.type==='keeper')G.pendHunt=1.6;
+  riteUI();
+}
+function riteThrow(){
+  const p=reader(),e=G.ent;let ox=null,oy=null;
+  for(let i=0;i<16;i++){const a=rand(0,Math.PI*2),d=Math.min(4.5,ray(p.x,p.y,Math.cos(a),Math.sin(a),4.5)-.6),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;if(d>2&&walkE(Math.floor(x),Math.floor(y))){ox=x;oy=y;break;}}
+  if(ox===null)return;
+  e.x=ox;e.y=oy;e.path=[];e.vis=.7;
+  throwAt(ox,oy,p);
+}
+function updRite(dt){
+  const r=G.rite,t=G.type;
+  if(G.pendHunt>0){G.pendHunt-=dt;if(G.pendHunt<=0)tryHunt(true);}
+  if(!r.started)return;
+  if(r.relight>0){
+    r.relight-=dt;
+    if(r.relight<=0){const p=reader(),c=G.candles.filter(c=>!c.lit&&dist(c,p)<3.5).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(c){c.lit=true;sfx.match(c.x,c.y);}}
+  }
+  if(!r.on)return;
+  if(t==='widow'){
+    const s=G.sing;
+    if(s.t>0){s.t-=dt;if(s.t<=0)s.next=rand(10,15);}
+    else if(s.warn>0){s.warn-=dt;if(s.warn<=0){s.t=3.2;sfx.song(false);}}
+    else{s.next-=dt;if(s.next<=0){s.warn=1.6;sfx.hum();}}
+  }
+  if(t==='rattler'){G.throwT-=dt;if(G.throwT<=0){G.throwT=rand(4.2,6.5)/(G.coop?1.2:1);riteThrow();}}
+  if(t==='umbral'){G.snuffT-=dt;if(G.snuffT<=0){G.snuffT=rand(4.5,7.5)/(G.coop?1.2:1);const rd=reader(),lc=G.candles.filter(c=>c.lit&&dist(c,rd)<4),rm=roomAt(rd.x,rd.y);if(rm&&G.lights[rm.id]&&(Math.random()<.5||!lc.length)){setLight(rm.id,false);say('The light goes out.');}else if(lc.length)snuff(pick(lc));}}
+}
+function peace(){
+  G.peace=true;G.rite.on=false;G.ent.state='gone';G.flash=1;G.pendHunt=0;
+  ROOMS.forEach(r=>{G.lights[r.id]=true;G.flick[r.id]=0;});
+  sfx.win();
+  say(`${G.name} is at peace. Go back to the truck.`,'gold',10);
+}
+function winJob(){
+  if(!simOn())return;
+  G.mode='win';
+  const k=G.type+(G.coop?'-2':''),s=Math.round(G.stats.time);if(!BEST[k]||s<BEST[k])BEST[k]=s;
+  setTimeout(()=>{if(G.mode==='win')screen('win');},600);
+}
+
+/* ---------- per-frame update ---------- */
+function updRes(p,dt){
+  if(p.down)return;
+  const r=roomAt(p.x,p.y);
+  const lit=r&&G.lights[r.id]&&!(G.flick[r.id]>0);
+  const warm=G.candles.some(c=>c.lit&&dist(c,p)<3)||Math.hypot(FIRE.x-p.x,FIRE.y-p.y)<3.5;
+  let d=inZone(p.x,p.y)?1:p.hidden?-.12:lit?.35:warm?0:p.y>=22?-.1:-.28;
+  if(G.ent.state==='hunt')d-=.7;
+  if(d<0&&G.gentle)d*=.6;
+  p.res=clamp(p.res+d*dt,0,100);
+}
+function updFx(dt){for(const x of G.fx){x.t-=dt;if(x.vx){x.x+=x.vx*dt;x.y+=x.vy*dt;}}G.fx=G.fx.filter(x=>x.t>0);}
+function update(dt){
+  G.stats.time+=dt;
+  for(const id in G.flick)if(G.flick[id]>0){G.flick[id]-=dt;if(G.flick[id]<=0&&G.fOff[id]){G.fOff[id]=false;setLight(id,false);}}
+  for(const p of G.ps)updPlayer(p,dt);
+  for(const p of G.ps)updChan(p,dt);
+  if(!simOn())return;
+  updUnrest(dt);updEntity(dt);if(!simOn())return;
+  updEvidence(dt);updProj(dt);updRite(dt);updFx(dt);
+  for(const p of G.ps)updRes(p,dt);
+  if(G.peace&&live().some(p=>inZone(p.x,p.y)))winJob();
+  G.msgs=G.msgs.filter(m=>(m.t-=dt)>0);
+  G.hurt=Math.max(0,G.hurt-dt*1.5);
+  aupdate(dt);
+}
+
+/* ---------- the house, drawn once ---------- */
+function floorTile(x,y,r){
+  const px=x*T,py=y*T,c=MAP[y][x];
+  if(y>=22){
+    if(c===','){R(px,py,T,T,'#3a3731');for(let i=0;i<6;i++)R(px+hash(x*5+i,y)*28,py+hash(y*7+i,x)*28,3,3,i%2?'#4a463e':'#2e2b26');return;}
+    R(px,py,T,T,'#1c2618');for(let i=0;i<10;i++){const h=hash(x*9+i,y*3+i),k=hash(y*11+i,x*5+i);R(px+h*30,py+k*28,1,4,h>.5?'#2b3a24':'#141c12');}
+    if(c==='r'){X.fillStyle='#3a2a1c';ell(px+T/2,py+T/2,13,9);X.fillStyle='#2a1d12';ell(px+T/2,py+T/2+2,11,6);}
+    return;
+  }
+  const fl=r?r.fl:'wood';
+  if(fl==='wood'){for(let i=0;i<4;i++){const h=hash(x+i*31,y*7+i*3);R(px,py+i*8,T,8,`hsl(24,${32+h*10}%,${21+h*7}%)`);R(px,py+i*8+7,T,1,'rgba(0,0,0,.35)');R(px+Math.floor(hash(x*3+i,y)*T),py+i*8,1,8,'rgba(0,0,0,.3)');}}
+  else if(fl==='tile'){for(let i=0;i<2;i++)for(let j=0;j<2;j++)R(px+i*16,py+j*16,16,16,(i+j)%2?r.fc:r.fc2);R(px,py,T,1,'rgba(0,0,0,.25)');R(px,py,1,T,'rgba(0,0,0,.25)');R(px+16,py,1,T,'rgba(0,0,0,.15)');R(px,py+16,T,1,'rgba(0,0,0,.15)');}
+  else{R(px,py,T,T,r.fc);for(let i=0;i<8;i++){const h=hash(x*7+i,y*13+i*5),k=hash(y*3+i,x*11+i);R(px+h*30,py+k*30,2,2,h>.5?'rgba(255,255,255,.04)':'rgba(0,0,0,.12)');}}
+  if(!r){if(opaque(x-1,y)&&opaque(x+1,y))R(px+2,py+T/2-3,T-4,6,'#2a1c14');else if(opaque(x,y-1)&&opaque(x,y+1))R(px+T/2-3,py+2,6,T-4,'#2a1c14');}
+  if(c==='D'){R(px,py,4,T,'#3d2a1c');R(px+T-4,py,4,T,'#3d2a1c');R(px+4,py+2,6,T-4,'#5a3b26');}
+}
+function wallTile(x,y){
+  const px=x*T,py=y*T;R(px,py,T,T,'#17151c');X.fillStyle='#302c38';
+  if(!opaque(x,y+1))X.fillRect(px,py+T-3,T,3);
+  if(!opaque(x,y-1)&&y>0)X.fillRect(px,py,T,2);
+  if(!opaque(x+1,y))X.fillRect(px+T-2,py,2,T);
+  if(!opaque(x-1,y))X.fillRect(px,py,2,T);
+}
+function furn(c,x,y,w,h,tiles){
+  if(c!=='n'&&c!=='f'&&c!=='V')R(x+3,y+5,w-2,h-2,'rgba(0,0,0,.35)');
+  switch(c){
+    case 'b':R(x+2,y+1,w-4,h-3,'#4a2c20');R(x+5,y+6,w-10,h-11,'#d8cfbf');R(x+5,y+h*.42,w-10,h*.58-5,'#7a2e3c');R(x+5,y+h*.42,w-10,3,'#9a4555');R(x+9,y+9,(w-26)/2,13,'#eee7da');R(x+w/2+4,y+9,(w-26)/2,13,'#eee7da');R(x+2,y+1,w-4,5,'#3a2218');break;
+    case 'c':R(x+3,y+3,w-6,h-6,'#7b5a3c');R(x+6,y+6,w-12,h-12,'#d9d3e6');R(x+8,y+h/2,w-16,h/2-8,'#c99fb4');for(let i=x+6;i<x+w-6;i+=5){R(i,y+3,2,3,'#5e432c');R(i,y+h-6,2,3,'#5e432c');}break;
+    case 't':R(x+3,y+3,w-6,h-6,'#6e4b33');R(x+3,y+3,w-6,3,'#8a6242');R(x+3,y+h-5,w-6,2,'#4e3423');
+      if(w>=3*T&&h<=T){R(x+10,y+9,13,10,'#ddd5c0');R(x+27,y+12,10,8,'#cfc6ae');X.fillStyle='#c9b07a';circ(x+w-14,y+h/2,5);}
+      else if(w*h<=T*T){X.fillStyle='#c9b07a';circ(x+w/2,y+h/2,5);X.fillStyle='#f3e2b0';circ(x+w/2,y+h/2,2.5);}
+      else{X.fillStyle='#e8e2d4';circ(x+w*.3,y+h*.35,5);circ(x+w*.7,y+h*.65,5);}
+      break;
+    case 'k':R(x,y+1,w,h-3,'#3a2418');for(let i=0;x+3+i*4<x+w-4;i++){const hh=hash(i,7);R(x+3+i*4,y+4+hh*5,3,h-12-hh*5,['#6a2a2a','#2f4a5a','#7a6a3a','#3a4a2a','#5a3a5a','#8a7a6a'][Math.floor(hash(i,3)*6)]);}break;
+    case 'n':for(const [a,b] of tiles){R(a*T,b*T+1,T,T-2,'#7c766a');R(a*T,b*T+T-4,T,3,'#5c564c');}
+      if(tiles.length===1){X.fillStyle='#cfd6da';ell(x+w/2,y+h/2,10,8);X.fillStyle='#93aeb8';ell(x+w/2,y+h/2,7,5);}
+      else{X.fillStyle='#2b2b2e';for(const [a,b] of [[3,11],[4,11]]){circ(a*T+10,b*T+10,5);circ(a*T+22,b*T+20,5);}}
+      break;
+    case 's':R(x+2,y+3,w-4,h-6,'#3e5566');R(x+2,y+h-11,w-4,8,'#2e4252');R(x+2,y+3,7,h-6,'#2e4252');R(x+w-9,y+3,7,h-6,'#2e4252');for(let i=1;i<4;i++)R(x+9+i*(w-18)/4,y+5,1,h-16,'rgba(0,0,0,.3)');break;
+    case 'u':X.fillStyle='#d7dadd';rr(x+2,y+3,w-4,h-6,12);X.fill();X.fillStyle='#9fc0cc';rr(x+7,y+8,w-14,h-16,9);X.fill();X.fillStyle='#8d969c';circ(x+w-10,y+h/2,3);break;
+    case 'p':R(x+1,y+2,w-2,h-8,'#141118');R(x+3,y+h-11,w-6,9,'#e8e4da');for(let i=0;x+6+i*5<x+w-6;i++)if(i%7!==2&&i%7!==6)R(x+6+i*5,y+h-11,3,5,'#141118');break;
+    case 'f':R(x,y,w,h,'#5a2b22');for(let j=0;j<4;j++)for(let i=0;i<8-(j%2);i++)R(x+i*8+(j%2)*4,y+j*8,7,7,'#6a3428');R(x-3,y,w+6,5,'#3d2a22');R(x+8,y+10,w-16,h-10,'#120707');break;
+    case 'W':R(x+2,y+1,w-4,h-2,'#4b3222');R(x+w/2-.5,y+3,1,h-6,'#2a1b12');R(x+4,y+3,w-8,2,'#5e4030');X.fillStyle='#c9a86a';circ(x+w/2-4,y+h/2,1.6);circ(x+w/2+4,y+h/2,1.6);break;
+    case 'h':X.fillStyle='rgba(0,0,0,.4)';rr(x+9,y+8,18,22,8);X.fill();X.fillStyle='#6d6e74';rr(x+7,y+5,18,24,8);X.fill();R(x+15,y+10,2,12,'#4a4b50');R(x+11,y+14,10,2,'#4a4b50');break;
+    case 'V':
+      X.fillStyle='rgba(0,0,0,.45)';rr(x+4,y+6,w,h-4,10);X.fill();
+      for(const wx of [x+18,x+w-44])for(const wy of [y-1,y+h-5])R(wx,wy,22,6,'#0d0d10');
+      X.fillStyle='#2c3a4a';rr(x+2,y+2,w-4,h-4,10);X.fill();
+      X.fillStyle='#3a4b5e';rr(x+16,y+8,w-52,h-16,6);X.fill();
+      X.fillStyle='#16202b';rr(x+w-32,y+8,22,h-16,5);X.fill();
+      R(x+2,y+10,7,h-20,'#f2c27a');R(x-6,y+4,9,4,'#33414f');R(x-6,y+h-8,9,4,'#33414f');
+      R(x+30,y+h/2-1,w-70,2,'#4a5c70');
+      break;
+  }
+}
+function buildMap(){
+  mapCv=document.createElement('canvas');mapCv.width=W*DPR;mapCv.height=H*DPR;
+  const m=mapCv.getContext('2d');m.scale(DPR,DPR);X=m;
+  R(0,0,W,H,'#0c0b10');
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]!=='#')floorTile(x,y,roomAt(x,y));
+  for(const [x,y,w,h,c] of RUGS){m.fillStyle=c;rr(x*T,y*T,w*T,h*T,8);m.fill();m.strokeStyle='rgba(255,230,190,.18)';m.lineWidth=2;rr(x*T+5,y*T+5,w*T-10,h*T-10,5);m.stroke();}
+  for(let y=0;y<MH-1;y++)for(let x=0;x<MW;x++)if(opaque(x,y)&&!opaque(x,y+1)){const g=m.createLinearGradient(0,(y+1)*T,0,(y+1)*T+8);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x*T,(y+1)*T,T,8);}
+  const seen=new Set();
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    const c=MAP[y][x];if('.#Dg,r'.includes(c)||seen.has(x+y*MW))continue;
+    const tiles=[],st=[[x,y]];seen.add(x+y*MW);
+    while(st.length){const [a,b]=st.pop();tiles.push([a,b]);for(const [dx,dy] of D8.slice(0,4)){const nx=a+dx,ny=b+dy;if(tile(nx,ny)===c&&!seen.has(nx+ny*MW)){seen.add(nx+ny*MW);st.push([nx,ny]);}}}
+    let x0=MW,y0=MH,x1=0,y1=0;for(const [a,b] of tiles){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
+    furn(c,x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T,tiles);
+  }
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='#')wallTile(x,y);
+  X=ctx;
+}
+
+/* ---------- drawing each frame ---------- */
+function drawFire(now){const x=21*T+8,yb=11*T+30,w=2*T-16;for(let i=0;i<5;i++){const h=Math.max(2,7+4*Math.sin(now*.012+i*1.7)+3*Math.sin(now*.031+i));X.fillStyle=i%2?'#ff8a2a':'#ffc35a';ell(x+6+i*(w-12)/4,yb-h/2,3,h/2);}}
+function drawSwitches(){for(const r of ROOMS){const [x,y]=swPos(r);R(x-3,y-4,6,8,'#cfc6b2');R(x-1.5,y-2,3,4,G.lights[r.id]?'#f2b347':'#5a5246');}}
+function drawPhotos(){
+  for(const f of G.photos){
+    if(!f.fallen){const [x,y]=wallPos(f.x,f.y,f.s,5);R(x-7,y-6,14,12,'#5a4030');R(x-5,y-4,10,8,'#b09a7a');X.fillStyle='#4a3a2a';circ(x,y-1,2.2);R(x-3,y+1.5,6,2.5,'#4a3a2a');}
+    else{const [x,y]=wallPos(f.x,f.y,f.s,14);R(x-7,y-5,14,10,'#2a1d14');R(x-7,y-5,14,2,'#5a4030');X.fillStyle='rgba(220,230,240,.7)';for(let i=0;i<3;i++)circ(x-8+i*8+hash(i,f.x)*3,y+7,1);}
+  }
+}
+function drawGround(now){
+  const g=G;
+  const fb=g.floorboard,fx=fb.x*T,fy=fb.y*T;
+  if(fb.open){R(fx+6,fy+8,20,16,'#0d0806');R(fx+4,fy+6,24,2,'#5a3b26');}
+  else{R(fx+3,fy+8,26,7,'rgba(0,0,0,.25)');R(fx+3,fy+9,26,1,'#2a1a10');R(fx+3,fy+15,26,1,'#2a1a10');X.fillStyle='#1a1008';circ(fx+5,fy+12,1);circ(fx+27,fy+12,1);}
+  if(!g.peace){const h=g.heart;X.strokeStyle='rgba(200,225,255,.22)';X.lineWidth=1;for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;X.beginPath();X.moveTo(h.x*T,h.y*T);X.lineTo(h.x*T+Math.cos(a)*14,h.y*T+Math.sin(a)*14);X.stroke();}}
+  for(const c of g.circles){
+    for(let i=0;i<40;i++){
+      const a=i/40*Math.PI*2,gap=c.hp<=0?hash(i,7)<.6:c.hp===1?hash(i,3)<.35:c.hp===2?hash(i,5)<.15:false;
+      if(gap)continue;
+      const jr=c.r+(hash(i,11)-.5)*.12;
+      X.fillStyle=c.hp>0?'rgba(236,232,222,.85)':'rgba(170,166,158,.5)';
+      circ((c.x+Math.cos(a)*jr)*T,(c.y+Math.sin(a)*jr)*T,c.hp>0?2.2:1.5);
+    }
+  }
+  for(const s of g.shards){X.fillStyle=s.o==='book'?'#6a2a2a':'#e8e2d6';for(let i=0;i<4;i++){const a=s.r+i*1.7,d=3+i*2;X.fillRect(s.x*T+Math.cos(a)*d-1.5,s.y*T+Math.sin(a)*d-1.5,3,3);}}
+  for(const it of g.items)drawThing(it.k,it.x*T,it.y*T,now,it);
+  if(g.offer)drawThing(g.offer.k,g.offer.x*T,g.offer.y*T,now,null);
+  for(const c of g.crosses){const x=c.x*T,y=c.y*T,col=c.ch?'#d8b25a':'#1c1612';R(x-1.5,y-8,3,16,col);R(x-6,y-4,12,3,col);}
+  for(const c of g.candles){const x=c.x*T,y=c.y*T;X.fillStyle='#4a3a2c';circ(x,y+1,5.5);X.fillStyle='#efe5cf';circ(x,y,3.6);X.fillStyle=c.lit?'#ffcf7a':'#222';circ(x,y-.5,1.1);}
+}
+function drawThing(k,x,y,now,it){
+  X.save();X.translate(x,y);
+  if(k==='page'){X.rotate(.25);R(-6,-8,12,15,'#e4dcc6');for(let i=0;i<4;i++)R(-4,-5+i*3.2,i===3?5:8,1,'rgba(60,40,30,.6)');}
+  else if(k==='confession'){X.rotate(-.2);R(-7,-5,14,10,'#e4dcc6');X.strokeStyle='rgba(90,70,60,.7)';X.lineWidth=1;X.beginPath();X.moveTo(-7,-5);X.lineTo(0,1);X.lineTo(7,-5);X.stroke();X.fillStyle='#a3263a';circ(0,1.5,2.2);}
+  else if(k==='music'){X.rotate(.15);R(-7,-9,14,17,'#e4dcc6');for(let i=0;i<5;i++)R(-5,-6+i*2,10,.6,'#5a4a3a');X.fillStyle='#222';circ(-2,-4,1.2);circ(2,-1,1.2);circ(-1,3,1.2);}
+  else if(k==='locket'){X.strokeStyle='#c9a24a';X.lineWidth=1;X.beginPath();X.arc(0,-5,4,Math.PI,0);X.stroke();X.fillStyle='#d8b25a';circ(0,1,4.5);X.fillStyle='#a8823a';circ(0,1,2.5);}
+  else if(k==='remains'){X.fillStyle='#8a7a62';ell(0,0,11,6);X.fillStyle='#6a5a44';ell(0,1,9,3);X.fillStyle='#ece4d0';circ(-10,-1,2.2);circ(10,1,2);R(-3,-5,6,2,'#ece4d0');}
+  else if(k==='recorder'){R(-4,-6,8,12,'#26262c');R(-4,-6,8,1,'#555');X.fillStyle=it&&it.res===1?'#7dff9a':it&&it.res===-1?'#666':(Math.floor(now/500)%2?'#ff4b5c':'#5a1820');circ(0,3,1.6);}
+  else if(k==='board'){R(-11,-7,22,14,'#7a5a3a');R(-9,-5,18,1,'#e8d8b0');R(-9,-2,18,1,'#e8d8b0');const t=it&&it.show>0?now*.004:0;X.fillStyle='#e8d8b0';X.beginPath();const px=Math.sin(t)*5,py=2+Math.cos(t*1.3)*2;X.moveTo(px,py-3);X.lineTo(px+3,py+3);X.lineTo(px-3,py+3);X.closePath();X.fill();}
+  else if(k==='lantern'){R(-4,-7,8,2,'#8a7a5a');X.fillStyle='#a0e0e6';rr(-4,-5,8,10,2);X.fill();}
+  else if(k==='crowbar'){X.strokeStyle='#c0392b';X.lineWidth=2.5;X.lineCap='round';X.beginPath();X.moveTo(-8,6);X.lineTo(6,-6);X.quadraticCurveTo(9,-9,10,-5);X.stroke();}
+  else if(k==='water'){X.fillStyle='#8fd0ff';ell(0,0,4,5.5);}
+  else if(k==='salt'){R(-3,-5,6,10,'#ece8de');}
+  else if(k==='candle'){X.fillStyle='#efe5cf';for(let i=0;i<3;i++)R(-5+i*4,-5,3,10,'#efe5cf');}
+  else if(k==='cross'){R(-1.5,-8,3,16,'#d8b25a');R(-6,-4,12,3,'#d8b25a');}
+  X.restore();
+}
+function drawEnt(now){
+  const e=G.ent;if(e.state==='gone')return 0;
+  const f=FK();let a=0;
+  if(e.state==='hunt')a=f?(flickOn(now)?.95:.95-.8*f):.85;
+  else if(e.state==='warn')a=.3;
+  else if(e.vis>0)a=Math.min(1,e.vis)*.85;
+  if(e.stun>0)a*=.55;
+  if(e.bw>0)a*=e.bw/.7;
+  if(a<.02)return 0;
+  X.save();X.translate(e.x*T,e.y*T);X.globalAlpha=a;
+  if(G.type==='widow'){
+    const sw=Math.sin(now*.004)*2;
+    X.fillStyle='rgba(205,215,235,.8)';X.beginPath();X.moveTo(0,-16);X.bezierCurveTo(13,-8,12+sw,12,4+sw,20);X.lineTo(-4+sw,20);X.bezierCurveTo(-12+sw,12,-13,-8,0,-16);X.fill();
+    X.fillStyle='rgba(235,240,250,.9)';circ(0,-11,6);X.fillStyle='rgba(20,24,36,.85)';ell(0,-10,3.5,4.2);
+  }else if(G.type==='rattler'){
+    const j=()=>(Math.random()-.5)*3;
+    X.strokeStyle='#2a2522';X.lineWidth=2.2;X.lineCap='round';
+    for(const [ax,ay,bx,by] of [[-4,0,-12,6],[4,0,12,6],[-3,6,-8,14],[3,6,8,14]]){X.beginPath();X.moveTo(ax,ay);X.lineTo((ax+bx)/2+j(),(ay+by)/2+j());X.lineTo(bx+j(),by+j());X.stroke();}
+    X.fillStyle='#3a332e';ell(0,3,6,8);X.fillStyle='#ece4d8';circ(0,-5,5.5);X.fillStyle='#000';circ(-2,-5.5,1.4);circ(2,-5.5,1.4);
+  }else if(G.type==='umbral'){
+    const gr=X.createRadialGradient(0,0,2,0,0,22);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(.6,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');
+    X.fillStyle=gr;circ(0,0,22);X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=3;X.lineCap='round';
+    for(let i=0;i<6;i++){const an=i/6*Math.PI*2+now*.0006,wv=Math.sin(now*.003+i)*6;X.beginPath();X.moveTo(Math.cos(an)*10,Math.sin(an)*10);X.quadraticCurveTo(Math.cos(an+.4)*20+wv,Math.sin(an+.4)*20,Math.cos(an+.1)*30,Math.sin(an+.1)*30);X.stroke();}
+  }else{
+    X.fillStyle='#1a0f0c';X.beginPath();X.moveTo(-9,-6);X.lineTo(9,-6);X.lineTo(12,18);X.lineTo(-12,18);X.closePath();X.fill();
+    X.fillStyle='#0c0706';ell(0,-12,12,5);X.fillStyle='#160d0a';circ(0,-13,6);
+    X.strokeStyle='#5a4636';X.lineWidth=2;X.beginPath();X.moveTo(11,-2);X.lineTo(15,19);X.stroke();
+  }
+  X.restore();
+  return a;
+}
+function drawPlayer(p){
+  if(p.hidden)return;
+  const s=SKIN[p.i];
+  X.save();X.translate(p.x*T,p.y*T);
+  if(G.coop){X.strokeStyle=`rgba(${s.ring},.55)`;X.lineWidth=2;X.beginPath();X.arc(0,2,14,0,Math.PI*2);X.stroke();}
+  if(p.down){X.rotate(p.a+1.3);X.fillStyle='rgba(0,0,0,.4)';ell(2,2,15,8);X.fillStyle=s.coat;ell(0,0,13,7);R(-4,-6,4,3,s.stole);X.fillStyle='#3b2b22';circ(12,0,5.5);X.restore();return;}
+  X.rotate(p.a);
+  X.fillStyle='rgba(0,0,0,.4)';ell(2,3,10,12);
+  X.fillStyle=s.coat;ell(0,0,8,11);
+  R(4,3,8,4,'#2a2731');R(10,3,6,4,'#9a9aa2');
+  const held=p.slots[p.sel];
+  if(p.carry){X.save();X.translate(9,0);X.rotate(-p.a);X.scale(.8,.8);drawThing(p.carry,0,0,0,null);X.restore();}
+  else if(held){X.save();X.translate(8,-7);X.rotate(-p.a);X.scale(.7,.7);drawThing(held.k,0,0,0,null);X.restore();}
+  R(-3,-10,4,3,s.stole);R(-3,7,4,3,s.stole);
+  X.fillStyle=p.i?'#4a3020':'#3b2b22';circ(0,0,6.2);X.fillStyle='#e2c3a4';ell(3,0,2.6,4);
+  R(4.5,-1.5,2,3,'#f1efe8');
+  X.restore();
+}
+function drawProj(){
+  for(const q of G.proj){
+    X.save();X.translate(q.x*T,q.y*T);X.rotate(q.r);
+    if(q.k==='water'){X.fillStyle='#8fd0ff';ell(0,0,4,5.5);R(-1,-8,2,3,'#e8f6ff');}
+    else if(q.o==='book'){R(-6,-4,12,8,'#6a2a2a');R(-6,-4,2,8,'#3a1414');}
+    else if(q.o==='plate'){X.fillStyle='#e8e4da';circ(0,0,6);X.strokeStyle='#b8b2a4';X.lineWidth=1;X.beginPath();X.arc(0,0,3.8,0,Math.PI*2);X.stroke();}
+    else{X.fillStyle='#eae6dc';circ(0,0,4);X.strokeStyle='#eae6dc';X.lineWidth=1.6;X.beginPath();X.arc(5,0,2.2,0,Math.PI*2);X.stroke();}
+    X.restore();
+  }
+}
+function cut(cx,cy,pts,range,alpha,cone){
+  const s=T/2,gr=dc.createRadialGradient(cx*s,cy*s,0,cx*s,cy*s,range*s);
+  gr.addColorStop(0,`rgba(0,0,0,${alpha})`);gr.addColorStop(cone?.55:.45,`rgba(0,0,0,${alpha*.85})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+  dc.fillStyle=gr;dc.beginPath();
+  if(cone)dc.moveTo(cx*s,cy*s);else dc.moveTo(pts[0][0]*s,pts[0][1]*s);
+  for(const [x,y] of pts)dc.lineTo(x*s,y*s);
+  dc.closePath();dc.fill();
+}
+function drawDark(now){
+  const g=G,s=T/2,f=FK(),hunting=huntOn();
+  dc.globalCompositeOperation='source-over';dc.clearRect(0,0,dk.width,dk.height);
+  dc.fillStyle=g.peace?'rgba(2,3,8,.3)':'rgba(2,3,8,.955)';dc.fillRect(0,0,dk.width,dk.height);
+  dc.globalCompositeOperation='destination-out';
+  dc.fillStyle='rgba(0,0,0,.42)';dc.fillRect(0,22*s-2,dk.width,3*s+2);
+  cut(25.5,23,poly(25.5,23,0,Math.PI*2,40,4.5),4.5,.9);
+  for(const r of ROOMS){
+    if(!g.lights[r.id])continue;
+    let a=.88;
+    if(g.flick[r.id]>0||hunting)a*=f?(flickOn(now+r.x*97)?1:1-.85*f):.55;
+    dc.fillStyle=`rgba(0,0,0,${a})`;dc.fillRect((r.x-.35)*s,(r.y-.35)*s,(r.w+.7)*s,(r.h+.7)*s);
+  }
+  const ff=.75+.1*Math.sin(now*.011)+.06*Math.sin(now*.037);
+  cut(FIRE.x,FIRE.y,poly(FIRE.x,FIRE.y,0,Math.PI*2,48,3.8),3.8,.85*ff);
+  for(const c of g.candles)if(c.lit){const fl=.92+.06*Math.sin(now*.02+c.x*3)+.03*Math.sin(now*.053+c.y);cut(c.x,c.y,poly(c.x,c.y,0,Math.PI*2,40,3.2*fl),3.2*fl,.92);}
+  for(const p of g.ps){
+    if(p.hidden)continue;
+    cut(p.x,p.y,poly(p.x,p.y,0,Math.PI*2,28,p.down?1:1.5),p.down?1:1.5,p.down?.35:.55);
+    if(!p.down&&holding(p,'lantern'))cut(p.x,p.y,poly(p.x,p.y,0,Math.PI*2,36,3.4),3.4,.7);
+    if(p.light&&!p.down){
+      let m=1;
+      if(f&&(hunting||(g.ent.state!=='gone'&&dist(g.ent,p)<3.5)))m=flickOn(now*1.7+5+p.i*300)?1:1-.9*f;
+      cut(p.x,p.y,poly(p.x,p.y,p.a-.48,p.a+.48,70,8.5),8.5,m,true);
+    }
+  }
+  for(const x of g.fx)if(x.k==='splash'||x.k==='flare'){const k=x.t/x.m;cut(x.x,x.y,poly(x.x,x.y,0,Math.PI*2,32,2.2),2.2,.8*k);}
+  dc.globalCompositeOperation='source-over';
+  ctx.drawImage(dk,0,0,W,H);
+}
+function glow(x,y,r,c,a){if(a<=.002)return;const gr=ctx.createRadialGradient(x*T,y*T,0,x*T,y*T,r*T);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gr;ctx.fillRect(x*T-r*T,y*T-r*T,2*r*T,2*r*T);}
+function drawGlows(now,ea){
+  const g=G;
+  ctx.globalCompositeOperation='lighter';
+  glow(FIRE.x,FIRE.y-.2,2.4,[255,110,40],.16*(.8+.2*Math.sin(now*.011)));
+  glow(24.3,23,2.6,[255,190,110],.16);
+  for(const c of g.candles)if(c.lit){const fl=.8+.2*Math.sin(now*.03+c.x*5);glow(c.x,c.y,1.3,[255,140,60],.1*fl);glow(c.x,c.y-.1,.35,[255,190,90],.6*fl);glow(c.x,c.y-.1,.12,[255,240,200],.9);}
+  for(const c of g.crosses)if(c.ch>0)glow(c.x,c.y,.6,[255,210,120],.12);
+  for(const p of g.ps)if(!p.down&&!p.hidden&&holding(p,'lantern'))glow(p.x,p.y,2.2,[150,220,230],.12);
+  if(!g.peace&&g.lairKnown&&anySees(g.heart.x,g.heart.y,8))glow(g.heart.x,g.heart.y,.9,[180,210,255],.1+.05*Math.sin(now*.003));
+  for(const it of g.items)if(IT[it.k].found&&anySees(it.x,it.y,5))glow(it.x,it.y,.28,[255,250,230],.22+.18*Math.sin(now*.006+it.id));
+  for(const r of ROOMS)if(!g.lights[r.id]){const [x,y]=swPos(r);glow(x/T,y/T,.13,[242,179,71],.55);}
+  for(const p of g.ps)if(p.down)glow(p.x,p.y,1,[170,120,255],.22+.1*Math.sin(now*.005));
+  for(const s of g.echoes)if(s.vis>0){
+    const a=s.vis*.45,bob=Math.sin(now*.003)*3;
+    ctx.fillStyle=`rgba(190,230,240,${a})`;X=ctx;ell(s.x*T,s.y*T+bob*.3,7,11);circ(s.x*T,s.y*T-13+bob,5);
+    glow(s.x,s.y,1,[160,220,235],.2*s.vis);
+  }
+  for(const x of g.fx){const k=x.t/x.m;if(x.k==='splash')glow(x.x,x.y,1.6,[120,200,255],.35*k);else if(x.k==='flare')glow(x.x,x.y,1.8,[255,225,170],.45*k);else if(x.k==='spark')glow(x.x,x.y,.5,[255,255,255],.6*k);}
+  if(ea>.3&&anySees(g.ent.x,g.ent.y,99)){const e=g.ent,ty=TYPES[g.type],ey=e.y+ty.eyeY;glow(e.x-.09,ey,.14,ty.eye,.9*ea);glow(e.x+.09,ey,.14,ty.eye,.9*ea);}
+  ctx.globalCompositeOperation='source-over';
+}
+function drawFx(){
+  for(const x of G.fx){
+    const k=x.t/x.m;
+    if(x.k==='breath'){X.fillStyle=`rgba(230,240,255,${.16*k})`;circ(x.x*T,x.y*T,(1-k)*8+3);}
+    else if(x.k==='smoke'){X.fillStyle=`rgba(160,160,170,${.35*k})`;circ(x.x*T+Math.sin(k*9)*3,(x.y-(1-k)*.8)*T,3+(1-k)*4);}
+    else if(x.k==='blink'){X.strokeStyle=`rgba(205,225,255,${.6*k})`;X.lineWidth=2;X.beginPath();X.arc(x.x*T,x.y*T,4+(1-k)*22,0,Math.PI*2);X.stroke();}
+    else if(x.k==='scratch'){X.strokeStyle=`rgba(230,220,200,${.5*k})`;X.lineWidth=1.2;for(let i=0;i<3;i++){X.beginPath();X.arc(x.x*T,x.y*T,6+(1-k)*14+i*5,0,Math.PI*2);X.stroke();}}
+    else if(x.k==='notes'){ctx.font='16px Georgia,serif';ctx.fillStyle=`rgba(242,179,71,${k})`;ctx.fillText('\u266a',x.x*T-10,(x.y-(1-k)*.8)*T);ctx.fillText('\u266b',x.x*T+6,(x.y-.3-(1-k)*.6)*T);}
+  }
+  for(const it of G.items)if(it.k==='board'&&it.show>0&&it.word){
+    ctx.font='600 16px Georgia,serif';const w=ctx.measureText(it.word).width+16,x=it.x*T-w/2,y=it.y*T-36;
+    ctx.fillStyle=`rgba(11,12,18,${Math.min(.85,it.show)})`;X=ctx;rr(x,y,w,22,5);ctx.fill();
+    ctx.fillStyle=`rgba(242,179,71,${Math.min(1,it.show)})`;ctx.fillText(it.word,x+8,y+16);
+  }
+}
+function vignette(c,a){const gr=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(1,`rgba(${c},${a})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
+function drawTint(now){
+  const g=G,r=avgRes(),red=huntOn()?.32+.08*Math.sin(now*.006):0,dark=r<35?(35-r)/35*.55:0;
+  if(red)vignette('120,8,18',red);else if(dark)vignette('0,0,0',dark);
+  if(g.type==='widow'&&g.sing.t>0&&g.rite.on)vignette('40,90,160',.38);
+  if(g.hurt>0){ctx.fillStyle=`rgba(150,10,25,${g.hurt*.35})`;ctx.fillRect(0,0,W,H);}
+  if(g.flash>0){ctx.fillStyle=`rgba(255,250,235,${g.flash*(FK()?.7:.3)})`;ctx.fillRect(0,0,W,H);g.flash=Math.max(0,g.flash-.012);}
+}
+function drawHints(){ // prompts float beside each player, so no panel ever covers a room
+  if(G.mode!=='play')return;
+  for(const p of G.ps){
+    if(p.down||(G.rite.on&&G.rite.reader===p.i)||(G.online&&p.i!==ME))continue;
+    let txt='';
+    if(G.piano===p.i)txt=`A to G play notes. ${p.i===0||G.online?'Esc':'Period'} to stand`;
+    else if(p.chan)txt={salt:'Pouring salt...',pray:'Praying...',pry:'Prying up the board...'}[p.chan.k];else{const n=nearby(p);if(n)txt=n.label;}
+    if(p.chan){ctx.strokeStyle=p.chan.k==='pray'?'rgba(190,150,255,.9)':'rgba(236,232,222,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(p.x*T,p.y*T,15,-Math.PI/2,-Math.PI/2+Math.PI*2*p.chan.t/p.chan.dur);ctx.stroke();}
+    if(!txt)continue;
+    ctx.font='600 15px Inter,system-ui,sans-serif';
+    const key=(p.chan||G.piano===p.i)?'':(p.i===0||G.online?(PADS[p.i]&&padUsed[p.i]?'A':'E'):(PADS[1]&&padUsed[1]?'A':'.')),kw=key?22:0,w=ctx.measureText(txt).width+kw+18,h=26;
+    let x=clamp(p.x*T-w/2,6,W-w-6),y=p.i===1?p.y*T+22:p.y*T-46;
+    if(y<6)y=p.y*T+22;if(y+h>H-6)y=p.y*T-46;
+    ctx.fillStyle='rgba(11,12,18,.86)';X=ctx;rr(x,y,w,h,6);ctx.fill();ctx.strokeStyle=G.coop?`rgba(${SKIN[p.i].ring},.7)`:'#3a3d4c';ctx.lineWidth=1;ctx.stroke();
+    if(key){ctx.fillStyle=p.i?'#8fd0ff':'#f2b347';rr(x+6,y+4,18,18,4);ctx.fill();ctx.fillStyle='#1a1206';ctx.fillText(key,x+(key==='.'?13:10.5),y+18.5);}
+    ctx.fillStyle='#ece7db';ctx.fillText(txt,x+9+kw,y+18.5);
+  }
+}
+function render(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;X=ctx;
+  ctx.drawImage(mapCv,0,0,W,H);
+  drawFire(now);drawSwitches();drawPhotos();drawGround(now);
+  const ea=drawEnt(now);
+  for(const p of G.ps)drawPlayer(p);
+  drawProj();
+  drawDark(now);drawGlows(now,ea);drawFx();drawTint(now);drawHints();
+}
+
+/* ---------- sidebar & screens ---------- */
+function set(id,html){if(cache[id]!==html){cache[id]=html;$(id).innerHTML=html;}}
+function possible(n){
+  if(G.wrong.includes(n))return false;
+  const s=NEEDS[n].signs;
+  return SIGN_KEYS.every(k=>G.ev[k]===1?s.includes(k):G.ev[k]===-1?!s.includes(k):true);
+}
+function riteUI(){
+  const on=!!G&&G.mode==='play'&&G.rite.on;
+  $('rite').hidden=!on;if(!on)return;
+  const r=G.rite,L=r.lines[r.verse];
+  set('riteHead',`${r.need==='song'?'Phrase':'Line'} ${r.verse+1} of ${r.lines.length}${G.coop?`, ${pname(reader())}`:''}`);
+  set('riteLine',`<span class="d">${L.slice(0,r.pos)}</span><span class="c">${L[r.pos]||''}</span><span>${L.slice(r.pos+1)}</span>`);
+  const m=missing();let foot=r.need==='song'?'Type the notes to play them. Esc steps away.':'Type the words. Esc steps away.';
+  if(m.length)foot=`<em class="bad">You cannot go on: ${m[0]}.</em>`;
+  else if(r.relight>0)foot='Relighting a candle...';
+  else if(G.type==='widow'&&G.sing.t>0)foot='<em class="bad">She is singing. Be silent.</em>';
+  else if(G.type==='widow'&&G.sing.warn>0)foot='<em class="warn">A hum rises. Stop typing.</em>';
+  if(G.candles.some(c=>!c.lit&&dist(c,reader())<3.5)&&r.relight<=0)foot+=' <kbd>Enter</kbd> relights a candle.';
+  set('riteFoot',foot);
+  $('rite').classList.toggle('sing',G.type==='widow'&&(G.sing.t>0||G.sing.warn>0));
+  $('rite').classList.toggle('top',reader().y>11);
+}
+function satchel(){ // clues never take a hand: they go in one bag the whole team shares
+  const b=G.bag,l=[];
+  if(b.page.length)l.push(`${ICON.page}Letter pages, ${b.page.length} of 3`);
+  for(const k of ['locket','music','confession'])if(b[k])l.push(`${ICON[k]}${IT[k].n}`);
+  const c=G.ps.find(p=>p.carry);if(c)l.push(`${ICON.remains}Remains, in ${G.coop?pname(c)+'\'s':'your'} arms`);
+  return `<h5>Satchel</h5>${l.length?`<div class="hands">${l.map(x=>`<div class="hs">${x.replace(/<\/svg>/,'</svg><span>')}</span></div>`).join('')}</div>`:'<p>Clues you find go here. They never take a hand.</p>'}`;
+}
+function hud(){
+  const play=!atTitle();
+  riteUI();
+  $('meters').hidden=$('journal').hidden=!play;
+  $('toasts').classList.toggle('low',!!G&&G.rite.on&&reader().y>11);
+  if(!play){
+    set('case',`<h4>No case open</h4><p>Pick a case on the board. The first team's report tells you what haunts the house. What it wants is up to you.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.'}</p>`);
+    set('toasts','');return;
+  }
+  const ty=TYPES[G.type],u=G.unrest,col=u>=75?'var(--red)':u>=50?'#ff9a4a':u>=25?'var(--gold)':'var(--blue)';
+  set('case',`<h4>${ty.name}</h4><p>The house of <b>${G.name}</b>${G.lairKnown?`. It lingers in the ${lairRoom().name}`:''}.</p><div class="m"><span>Unrest</span><div class="bar"><i style="width:${Math.round(u)}%;background:${G.peace?'var(--blue)':col}"></i></div><small>${G.peace?'At peace':STAGES[G.stage]}</small></div>${satchel()}`);
+  set('meters',G.ps.map(p=>{
+    const c=p.res<35?'var(--red)':p.res<60?'var(--gold)':'var(--blue)';
+    const tag=p.down?' <em class="bad">taken</em>':p.carry?' <em>carrying the remains</em>':p.hidden?' <em>hiding</em>':G.rite.on&&G.rite.reader===p.i?' <em>speaking</em>':inZone(p.x,p.y)?' <em>at the truck</em>':'';
+    const hands=p.slots.map((s,j)=>`<div class="hs${p.sel===j?' on':''}${s?'':' empty'}">${(G.online?p.i===ME:p.i===0)?`<kbd>${j+1}</kbd>`:''}${s?ICON[s.k]:''}<span>${s?label(s):'Empty hand'}</span></div>`).join('');
+    return `<div class="pl p${p.i}">${G.coop?`<div class="pn"><i class="dot p${p.i}"></i>${pname(p)}${G.online&&p.i===ME?' <em>you</em>':''}${tag}</div>`:''}<div class="m"><span>Resolve</span><div class="bar"><i style="width:${Math.round(p.res)}%;background:${c}"></i></div><small></small></div><div class="m"><span>Breath</span><div class="bar thin"><i style="width:${Math.round(p.st)}%"></i></div><small></small></div><div class="hands">${hands}</div></div>`;
+  }).join(''));
+  const left=NEED_KEYS.filter(possible);
+  set('journal',`<div class="jh"><h4>Journal</h4><button class="btn sm" data-act="journal">Read it <kbd>J</kbd>${G.unread?`<i class="who">${G.unread} new</i>`:''}</button></div><div class="signs">${SIGN_KEYS.map(k=>`<button class="sg ${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}" data-sign="${k}" title="Click to mark it yourself"><b>${SIGNS[k].n}</b><small>${SIGNS[k].how}</small></button>`).join('')}</div><h5>What it might want${left.length===1?': only one left':''}</h5><ul class="needs">${NEED_KEYS.map(n=>`<li class="${possible(n)?(left.length===1?'only':''):'x'}${G.wrong.includes(n)?' wrong':''}"><b>${NEEDS[n].n}</b> <span>${NEEDS[n].signs.map(s=>SIGNS[s].n).join(', ')}</span></li>`).join('')}</ul>`);
+  set('toasts',G.mode==='play'?G.msgs.map(m=>`<p class="${m.c}">${m.s}</p>`).join(''):'');
+}
+const DUO='<div class="duo"><div><b class="c1">Player 1 speaks the farewell</b>WASD walks, mouse aims, <kbd>E</kbd> interacts, <kbd>Space</kbd> or click uses, <kbd>1</kbd> to <kbd>3</kbd> picks a hand, <kbd>G</kbd> drops.</div><div><b class="c2">Player 2 keeps them safe</b>Arrows walk, right <kbd>Shift</kbd> runs, <kbd>.</kbd> interacts, <kbd>/</kbd> uses, <kbd>,</kbd> switches hands, <kbd>;</kbd> drops, <kbd>\'</kbd> torch. Or a controller.</div></div>';
+/* ---------- the journal: everything you have found, explained ---------- */
+const SIGN_MEANING={
+  whisper:'A voice on tape means it is still trying to say something to the living.',
+  echo:'An echo is a moment from its life, replaying where it happened. Echoes often point at whatever still holds it here.',
+  board:'When the board answers, it wants to be asked. The word it spells is a hint, not an order.',
+  music:'Music means a tune still matters to it, or the hands that played it.',
+  scratch:'Scratching means something is shut in, under the floor or behind a wall.',
+  photo:'Knocking photos down means the people in this house trouble it, or the way it is remembered does.',
+};
+const listNeeds=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+const SIGN_TOOL={whisper:'recorder',echo:'lantern',board:'board',music:'note',scratch:'claw',photo:'frame'};
+const SKETCH={ // little drawings taped into the journal
+  note:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="#2a1e14" stroke-width="1.8"/><circle cx="6.5" cy="18" r="2.8" fill="#2a1e14"/><circle cx="17.5" cy="16" r="2.8" fill="#2a1e14"/></svg>',
+  claw:'<svg viewBox="0 0 24 24"><path d="M5 4l5 16M10 3l4 17M15 4l4 15" stroke="#5a1d1d" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>',
+  frame:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1" fill="#6a4a30"/><rect x="6.5" y="5.5" width="11" height="13" fill="#c8b08a"/><circle cx="12" cy="10" r="2.6" fill="#5a4a3a"/><path d="M8 17c1-3 7-3 8 0" fill="#5a4a3a"/></svg>',
+  frost:'<svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="#5a7aa8" stroke-width="1.6" stroke-linecap="round"/><path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2" stroke="#5a7aa8" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  boards:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="5" fill="#8a6242"/><rect x="2" y="10" width="20" height="5" fill="#6e4b33" transform="rotate(-5 12 12)"/><rect x="2" y="16" width="20" height="5" fill="#8a6242"/></svg>',
+};
+const CLIP='<svg class="clip" viewBox="0 0 20 52"><path d="M6 46V10a4 4 0 0 1 8 0v32a6 6 0 0 1-12 0V14" fill="none" stroke="#8a8f98" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const pic=k=>SKETCH[k]||ICON[k]||'';
+let planURL='';
+function plan(){ // the floor plan, as if the first team sketched it
+  if(!planURL){try{const c=document.createElement('canvas');c.width=576;c.height=400;c.getContext('2d').drawImage(mapCv,0,0,576,400);planURL=c.toDataURL('image/jpeg',.82);}catch(err){}}
+  return planURL;
+}
+function entryData(k){
+  const [kind,key]=k.split(':'),n=G.name,fb=G.floorboard,at=where(fb.x+.5,fb.y+.5);
+  if(kind==='sign'){
+    const yes=!!G.seen[key+'+'],needs=NEED_KEYS.filter(x=>NEEDS[x].signs.includes(key)).map(x=>NEEDS[x].n.toLowerCase());
+    return {icon:pic(SIGN_TOOL[key]),title:SIGNS[key].n,obs:[G.seen[key]||''],mean:yes?`${SIGN_MEANING[key]} Points to ${listNeeds(needs)}.`:`So it is not ${listNeeds(needs)}.`,stamp:yes?'':'RULED OUT'};
+  }
+  if(kind==='wrong')return {title:`${NEEDS[key].n}?`,obs:[`We offered it ${NEEDS[key].n.toLowerCase()}. It was not what it wanted, and its anger jumped.`],mean:'Crossed off. Look again at the signs.',stamp:'WRONG'};
+  switch(key){
+    case 'lair':return {snap:pic('frost'),title:'Where it lingers',obs:[`Breath fogs in the ${lairRoom().name}. Colder still by a faint frost on the floor: the cold spot.`],mean:'Leave the recorder and the board there, and hold the lantern up there. A keepsake, a letter, the truth or a vigil all happen at the cold spot.'};
+    case 'letter':{const got=[0,1,2].filter(i=>G.read['page'+i]),miss=[0,1,2].filter(i=>!got.includes(i)).map(i=>i+1);return {snap:pic('page'),title:`Its letter, ${got.length} of 3 pages`,obs:[...got.map(i=>`Page ${i+1}: "${LETTERS[G.letter][i].replace('{N}',n)}"`),miss.length?`Still missing: page ${miss.join(' and ')}.`:'All three pages found.'],mean:'If it wants its letter read: all three pages, read aloud at the cold spot.'};}
+    case 'locket':return {snap:pic('locket'),title:'A silver locket',obs:[`A tiny photograph of ${n} inside, and a curl of hair tied with thread. The clasp is worn smooth.`],mean:'If it wants its keepsake: bring the locket to the cold spot.'};
+    case 'music':return {snap:pic('music'),title:'Sheet music',obs:[`"For ${n}." Soft at the folds, played often. In the margin: "the parlor piano, Sundays."`,`The notes: ${G.notes.join(' / ')}`],mean:'If it wants its song: play it at the parlor piano. When the piano plays by itself, it plays the first phrase.'};
+    case 'confession':return {snap:pic('confession'),title:'A confession',obs:['"I put the powder in the tea. I watched until it was over." A shaky hand, and the ink has run.',`Signed: ${G.killer}.`],mean:'If it wants the truth: say that name aloud at the cold spot.'};
+    case 'floorboard':return {snap:pic('boards'),title:'A loose floorboard',obs:[`In ${at}, one board sits proud of the rest. The nails are gone.`],mean:'Something is under it. The crowbar is in the truck.'};
+    case 'remains':return {snap:pic('remains'),title:'Remains under the floor',obs:[`Under the board in ${at}: bones wrapped in old cloth. Heavy to carry.`],mean:'If it wants a burial: carry them to the grave by the truck. No running with them.'};
+  }
+  return {title:k,obs:[]};
+}
+function satchelList(){
+  const b=G.bag,l=[];
+  if(b.page.length)l.push(['page',`Letter pages, ${b.page.length} of 3`]);
+  for(const k of ['locket','music','confession'])if(b[k])l.push([k,IT[k].n]);
+  if(G.ps.some(p=>p.carry))l.push(['remains','The remains, carried in arms']);
+  return l.length?l.map(([k,s])=>`<div class="ob"><span class="ico">${pic(k)}</span>${s}</div>`).join(''):'<div class="none">Empty. Clues you pick up go here.</div>';
+}
+function journalHTML(){
+  const t=TYPES[G.type],tab=G.jtab||0,since=G.jsince||0;
+  const entry=e=>{const d=entryData(e.k);return `<div class="je2">${d.snap?`<div class="snap">${d.snap}</div>`:''}<div class="tt">${d.icon?`<span class="ico">${d.icon}</span>`:''}${d.title}${d.stamp?`<span class="stamp">${d.stamp}</span>`:''}${e.t>since?'<span class="newm">new</span>':''}<span class="tm">${fmt(e.t)}</span></div>${d.obs.map(o=>`<div class="ob">${o}</div>`).join('')}${d.mean?`<div class="mn">${d.mean}</div>`:''}</div>`;};
+  let L='',R='';
+  if(tab===0){
+    const ents=G.log.slice().sort((a,b)=>b.t-a.t);
+    L=`<h3>Findings</h3>${ents.length?ents.map(entry).join(''):'<p class="none">Nothing yet. Find the room where your breath fogs. Leave a recorder and a spirit board there, and hold up the lantern.</p>'}`;
+    R=`<h3>Evidence</h3>${SIGN_KEYS.map(k=>{const st=G.ev[k];return `<button class="ev ${st===1?'yes':st===-1?'no':''}" data-act="sign" data-sign="${k}"><span class="bx">${st===1?'\u2713':st===-1?'\u2717':''}</span><span class="ico">${pic(SIGN_TOOL[k])}</span><span><span class="nm">${SIGNS[k].n}</span><small>${SIGNS[k].how}</small></span></button>`;}).join('')}<p class="hint">Tap a box to mark it yourself.</p><h3>In the satchel</h3>${satchelList()}`;
+  }else if(tab===1){
+    const left=NEED_KEYS.filter(possible);
+    const card=x=>`<div class="wc ${possible(x)?(left.length===1?'only':''):'x'}"><div class="tt">${NEEDS[x].n}</div><div class="sgs">${NEEDS[x].signs.map(s=>`<span class="${G.ev[s]===1?'y':G.ev[s]===-1?'n':''}"><span class="ico">${pic(SIGN_TOOL[s])}</span>${SIGNS[s].n}</span>`).join('')}</div><div class="hw">${NEEDS[x].how}</div></div>`;
+    L=`<h3>What it might want</h3>${NEED_KEYS.slice(0,3).map(card).join('')}`;
+    R=`<h3>&nbsp;</h3>${NEED_KEYS.slice(3).map(card).join('')}<p class="hunch">${left.length===1?`It must be ${NEEDS[left[0]].n.toLowerCase()}.`:left.length?`${left.length} still possible. Keep looking.`:'Nothing fits. Check the boxes on the Findings page.'}</p>`;
+  }else{
+    const r=G.lairKnown?lairRoom():null,pct=(v,m)=>(v/m*100).toFixed(2)+'%';
+    L=`<div class="memo">${CLIP}<h4>FIELD REPORT: ${t.name.toUpperCase()}</h4><p>${t.kind}. ${t.story}</p><ul>${t.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p>We know what it is. We could not find out what it wants. That is your job.</p></div>`;
+    R=`<h3>The house</h3><div class="plan"><img alt="Floor plan of the house" src="${plan()}">${r?`<span class="ring" style="left:${pct(r.x-.5,MW)};top:${pct(r.y-.5,MH)};width:${pct(r.w+1,MW)};height:${pct(r.h+1,MH)}"></span>`:''}<span class="xm" style="left:${pct(23.2,MW)};top:${pct(21.6,MH)}">truck</span></div><div class="ob">The house of ${G.name}.</div><div class="ob">${r?`It lingers in the ${r.name}, circled.`:'We still do not know which room it keeps to.'}</div><div class="mn">Its mood: ${G.peace?'at peace':STAGES[G.stage].toLowerCase()}. ${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far.</div>`;
+  }
+  const tabs=['Findings','Wants','Report'].map((x,i)=>`<button class="jtab t${i}${i===tab?' on':''}" data-act="jtab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
+  return `<div class="jb"><div class="jsp"><section class="jpg l">${L}</section><section class="jpg r">${R}</section></div><div class="jtabs">${tabs}<button class="jtab tc" data-act="closeJournal">Close (J)</button></div></div>`;
+}
+function openJournal(){if(G.mode!=='play')return;G.mode='journal';G.jsince=G.jlast||0;G.jlast=G.stats.time;G.unread=0;screen('journal');}
+function jtab(d,abs){G.jtab=abs?d:((G.jtab||0)+d+3)%3;screen('journal');}
+const kb=s=>s.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ');
+const KEYS_P1=solo=>[
+  [kb('W A S D')+(solo?' or arrows':''),`Walk. Hold ${kb('Shift')} to run`],
+  ['Mouse','Aim your torch and your throws'],
+  [kb('1 2 3')+' or scroll','Choose a hand'],
+  ['Click or '+kb('Space'),'Use what is in that hand: throw, pour, place, set down'],
+  [kb('E'),'Pick up, open the truck, lights, wardrobes, the farewell'],
+  [kb('G'),'Drop what is in that hand, or set down the remains'],
+  [kb('J'),'Open the journal: every clue you have found, explained. Arrow keys flip its tabs'],
+  [kb('F'),'Torch on or off'],
+  ['Letters','Type the farewell, once it has started'],
+  [kb('Enter'),'Mid-farewell: relight a snuffed candle'],
+  ['At the piano',`${kb('A')} to ${kb('G')} play notes, hold ${kb('Shift')} for higher, ${kb('Esc')} to stand up`],
+  [kb('Esc'),'Pause, or step away from the farewell'],
+  [kb('M'),'Sound on or off'],
+];
+const KEYS_P2=[
+  [kb('\u2190 \u2191 \u2193 \u2192'),`Walk. Hold right ${kb('Shift')} to run`],
+  [kb('.'),'Interact, like Player 1\'s E'],
+  [kb('/'),'Use what is in your hand, thrown the way you face'],
+  [kb(','),'Switch hands'],
+  [kb(';'),'Drop what is in your hand'],
+  [kb("'"),'Torch on or off'],
+  [kb('J'),'The journal is shared: either of you can open it'],
+  ['Controller','Left stick walks, right stick aims, A interacts, X or RT uses, bumpers switch hands, B drops, Y torch, LT runs, Back opens the journal, Start pauses'],
+];
+const keyRows=rows=>rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+function truckHTML(){
+  const here=G.ps.filter(p=>!p.down&&inZone(p.x,p.y)&&(!G.online||p.i===ME)); // online, the truck screen is your own
+  const gear=GEAR.map(k=>{
+    const n=CONS.has(k)?'Always stocked':`${G.truck[k]||0} in the truck`;
+    const can=CONS.has(k)||G.truck[k]>0;
+    return `<div class="gi">${ICON[k]}<span>${IT[k].n}<small>${GEAR_NOTE[k]}. ${n}</small></span>${here.map(p=>`<button class="btn sm${G.coop&&p.i?' ghost':''}" data-act="take" data-k="${k}" data-p="${p.i}"${can?'':' disabled'}>Take${G.coop&&!G.online?` P${p.i+1}`:''}</button>`).join('')}</div>`;
+  }).join('');
+  const hands=here.map(p=>`<h3>${G.coop&&!G.online?pname(p):'Your hands'}</h3>${p.slots.map((s,j)=>s?`<button class="slotb" data-act="stow" data-p="${p.i}" data-s="${j}">${ICON[s.k]}${label(s)}<small>Put back</small></button>`:'<div class="slotb empty">Empty hand</div>').join('')}`).join('');
+  const stash=G.truck.stash.length?`<h3>Stored in the truck</h3>${G.truck.stash.map((s,i)=>`<button class="slotb" data-act="unstash" data-i="${i}" data-p="${here[0]?here[0].i:0}">${ICON[s.k]}${label(s)}<small>Take</small></button>`).join('')}`:'';
+  return `<div class="scr truck"><h2>The truck</h2><p class="small" style="text-align:center">Each of you can carry three things. Clues you find go in your satchel and never take a hand. Anything the job needs is always here, so come back whenever you run low.</p>
+    <div class="tk"><div><h3>Gear</h3>${gear}</div><div>${hands}${stash}</div></div>
+    <p style="text-align:center"><button class="btn" data-act="closeTruck">Leave truck</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
+}
+const SCREENS={
+  title:()=>{const best=k=>[BEST[k]?`Best ${fmt(BEST[k])}`:'',BEST[k+'-2']?`co-op ${fmt(BEST[k+'-2'])}`:''].filter(Boolean).join(', ');return `<div class="scr">
+    <h2>Last Rites</h2>
+    <p class="lede">The first team found out what haunts the house. You are sent in to find out what it wants.</p>
+    <div class="cases">${Object.entries(TYPES).map(([k,t])=>`<button class="case" data-act="case" data-k="${k}"><b>${t.name}</b><span>${t.kind}</span><em>${t.tag}</em>${best(k)?`<small>${best(k)}</small>`:''}</button>`).join('')}</div>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Players"><button class="segb${OPT.coop?'':' on'}" data-act="players" data-n="1" aria-pressed="${!OPT.coop}">1 player</button><button class="segb${OPT.coop?' on':''}" data-act="players" data-n="2" aria-pressed="${OPT.coop}">2 players</button></div>
+      <label><input type="checkbox" id="optGentle"${OPT.gentle?' checked':''}> Gentle pace</label>
+      <label>Flicker <select id="optFlicker">${['full','soft','off'].map(v=>`<option value="${v}"${OPT.flicker===v?' selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>
+      <button class="btn ghost" data-act="case" data-k="random">Random case</button>
+    </div>
+    <div class="opts net">${NET.on?'<p class="path">Your friend is connected. Pick a case for the two of you.</p>':NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>'}</div>
+    <p class="small">${OPT.coop?'Two players, one screen, one keyboard: Player 1 on WASD and the mouse, Player 2 on the arrow keys or a controller. ':''}Fixed overhead view: the camera never moves, bobs, shakes or zooms. Headphones help.${matchMedia('(pointer:coarse)').matches?' This game needs a keyboard and mouse.':''}</p>
+  </div>`;},
+  brief:()=>{const t=TYPES[G.type];return `<div class="scr">
+    <p class="kicker">The first team's report${G.coop?', for two':''}</p>
+    <h2>${t.name}</h2>
+    <p class="lede">${t.kind}. ${t.story}</p>
+    <p>The house belonged to <b class="path">${G.name}</b>. We know what haunts it. Nobody knows what it wants.</p>
+    <ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <p>Find the room where your breath fogs, gather evidence, and search the house. The journal beside the game narrows down what it wants. The longer you take, the angrier it gets.</p>
+    ${G.coop?(G.online?DUO_NET:DUO):''}
+    <button class="btn" data-act="enter">Go to the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Choose another case</button>'}
+  </div>`;},
+  note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
+  truck:truckHTML,
+  journal:journalHTML,
+  pause:()=>`<div class="scr"><h2>${NET.on?'Controls':'Paused'}</h2><p class="lede">${NET.on?'Online, the house does not wait. Your partner is still in there.':'The house waits for you.'}</p>
+    <div class="pk"><div><h3 class="c1">${G.coop&&!G.online?'Player 1':'Controls'}</h3><dl>${keyRows(KEYS_P1(!G.coop||G.online))}</dl></div>${G.coop&&!G.online?`<div><h3 class="c2">Player 2</h3><dl>${keyRows(KEYS_P2)}</dl></div>`:''}</div>
+    <button class="btn" data-act="resume">Resume</button>${guest()?'':'<button class="btn ghost" data-act="title">Abandon the case</button>'}</div>`,
+  win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} wanted ${NEEDS[G.need].want.toLowerCase()}, and you gave it.</p>
+    <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
+    ${hostOnly('<button class="btn" data-act="title">Take another case</button><button class="btn ghost" data-act="retry">Same ghost, new house</button>')}</div>`;},
+  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} Wardrobes and the truck are safe places to wait out a hunt.</p>
+    ${hostOnly('<button class="btn" data-act="retry">Try this ghost again</button><button class="btn ghost" data-act="title">Choose another case</button>')}</div>`,
+  fail:()=>`<div class="scr"><h2>Job abandoned</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
+    ${hostOnly('<button class="btn" data-act="retry">Try this ghost again</button><button class="btn ghost" data-act="title">Choose another case</button>')}</div>`,
+};
+function screen(k){
+  const o=$('ovl');
+  if(!k){o.hidden=true;o.innerHTML='';if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();return;}
+  o.hidden=false;o.innerHTML=SCREENS[k]();
+  const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
+}
+function enterHouse(){G.mode='truck';screen('truck');say('The truck is safe. The house is not. Find the room where your breath fogs.','',7);}
+function toTitle(){G=newGame(pick(Object.keys(TYPES)),'title');screen('title');}
+function pause(){G.mode='pause';screen('pause');}
+function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
+$('ovl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  ainit();
+  const act=b.dataset.act,pi=+b.dataset.p||0;
+  if(guest()&&['case','retry','title','players','leave'].includes(act)){if(act==='leave')say('Only the host can abandon the job.');return;} // the host decides those
+  if(act==='players'){OPT.coop=b.dataset.n==='2';screen('title');const nb=$('ovl').querySelector(`[data-n="${b.dataset.n}"]`);if(nb)nb.focus({preventScroll:true});}
+  else if(act==='case'){
+    const gi=$('optGentle'),fi=$('optFlicker');if(gi)OPT.gentle=gi.checked;if(fi)OPT.flicker=fi.value;
+    const k=b.dataset.k==='random'?pick(Object.keys(TYPES)):b.dataset.k;
+    G=newGame(k);screen('brief');
+  }else if(act==='enter')enterHouse();
+  else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
+  else if(act==='jtab')jtab(+b.dataset.t,true);
+  else if(act==='sign'){const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';screen('journal');}
+  else if(act==='take'){takeGear(b.dataset.k,pi);screen('truck');}
+  else if(act==='stow'){stow(pi,+b.dataset.s);screen('truck');}
+  else if(act==='unstash'){unstash(+b.dataset.i,pi);screen('truck');}
+  else if(act==='leave'){if(!G.leaveArm){G.leaveArm=true;screen('truck');}else{G.mode='fail';screen('fail');}}
+  else if(act==='title')toTitle();
+  else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(G.type);screen('brief');}
+  else netClick(act);
+});
+$('ovl').addEventListener('change',e=>{if(e.target.id==='optGentle')OPT.gentle=e.target.checked;if(e.target.id==='optFlicker')OPT.flicker=e.target.value;});
+$('side').addEventListener('click',e=>{if(e.target.closest('[data-act="journal"]')){if(G)openJournal();return;}const b=e.target.closest('[data-sign]');if(!b||!G||atTitle())return;const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';hud();});
+$('ents').innerHTML=Object.values(TYPES).map(t=>`<div><b>${t.name}</b><span>${t.kind}. ${t.tag}</span><ul>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`).join('');
+$('needTable').innerHTML=`<table><thead><tr><th>What it wants</th>${SIGN_KEYS.map(k=>`<th>${SIGNS[k].n}</th>`).join('')}<th>How to give it</th></tr></thead><tbody>${NEED_KEYS.map(n=>`<tr><td><b>${NEEDS[n].n}</b></td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${NEEDS[n].how}</td></tr>`).join('')}</tbody></table>`;
+
+/* ---------- keyboard & mouse ---------- */
+addEventListener('keydown',e=>{
+  if(!G)return;
+  if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+  const code=e.code;
+  if(G.mode==='note'&&['KeyE','Escape','Enter','Space','Period'].includes(code)){e.preventDefault();G.mode='play';screen(null);return;}
+  if(G.mode==='truck'&&code==='Escape'){e.preventDefault();G.mode='play';screen(null);return;}
+  if(G.mode==='journal'){
+    if(code==='Escape'||code==='KeyJ'){e.preventDefault();G.mode='play';screen(null);}
+    else if(['ArrowRight','KeyD','KeyE'].includes(code)){e.preventDefault();jtab(1);}
+    else if(['ArrowLeft','KeyA','KeyQ'].includes(code)){e.preventDefault();jtab(-1);}
+    else if(/^Digit[123]$/.test(code)){e.preventDefault();jtab(+code.slice(5)-1,true);}
+    return;
+  }
+  if(G.mode==='pause'&&(code==='Escape'||code==='KeyP')){e.preventDefault();ainit();G.mode='play';screen(null);return;}
+  if(G.mode==='brief'&&code==='Enter'){e.preventDefault();ainit();enterHouse();return;}
+  if(G.mode!=='play')return;
+  if(G.online?G.piano===ME:G.piano>=0){ // at the piano the letters A to G are notes
+    if(G.online?code==='Escape':(G.piano===0&&code==='Escape')||(G.piano===1&&code==='Period')){e.preventDefault();standUp(G.piano);return;}
+    const ch=e.key&&e.key.length===1?e.key.toUpperCase():'';
+    if(/^[A-G]$/.test(ch)){e.preventDefault();if(!e.repeat)playNote(ch,e.shiftKey);return;}
+  }
+  const p2=G.coop&&!G.online&&P2CODES.has(code)&&!(G.rite.on&&G.rite.reader===1);
+  if(G.rite.on&&!p2&&!(G.online&&G.rite.reader!==ME)){ // the farewell takes every letter
+    e.preventDefault();if(e.repeat)return;
+    if(code==='Escape'){stepAway();return;}
+    if(code==='Enter'){relight();return;}
+    const ch=e.key&&e.key.length===1?e.key.toUpperCase():'';
+    if(/^[A-Z]$/.test(ch))typeKey(ch);
+    return;
+  }
+  if(GAMEKEYS.has(code)||p2)e.preventDefault();
+  K[code]=true;
+  if(e.repeat)return;
+  if(p2){
+    if(code==='Period')interact(1);else if(code==='Slash')useItem(1);else if(code==='Comma')cycle(1,1);else if(code==='Quote')torch(1);else if(code==='Semicolon')drop(1);
+    return;
+  }
+  switch(code){
+    case 'KeyE':interact(ME);break;
+    case 'KeyF':torch(ME);break;
+    case 'KeyG':drop(ME);break;
+    case 'KeyJ':openJournal();break;
+    case 'Digit1':case 'Digit2':case 'Digit3':G.ps[ME].sel=+code.slice(5)-1;break;
+    case 'Space':useItem(ME);break;
+    case 'KeyM':toggleMute();break;
+    case 'Escape':case 'KeyP':pause();break;
+  }
+});
+addEventListener('keyup',e=>{K[e.code]=false;});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;if(G&&G.mode==='play')pause();});
+$('stage').addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*MW;mouse.y=(e.clientY-r.top)/r.height*MH;mouse.on=true;padUsed[0]=false;});
+cv.addEventListener('mousedown',e=>{if(G&&G.mode==='play'&&e.button===0){e.preventDefault();ainit();useItem(ME);}});
+cv.addEventListener('wheel',e=>{if(G&&G.mode==='play'){e.preventDefault();cycle(ME,e.deltaY>0?1:-1);}},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- sound, all made on the fly ---------- */
+const A={c:null};
+function ainit(){
+  if(A.c){if(A.c.state==='suspended')A.c.resume().catch(()=>{});return;}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{
+    const c=A.c=new AC();
+    A.m=c.createGain();A.m.gain.value=OPT.mute?0:.9;A.m.connect(c.destination);
+    A.rv=c.createDelay(1);A.rv.delayTime.value=.19;const fb=c.createGain();fb.gain.value=.42;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;
+    A.rv.connect(lp);lp.connect(fb);fb.connect(A.rv);lp.connect(A.m);
+    const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;A.nb=b;
+    // the truck idling: a low rumble with an engine's pulse, heard only near the truck
+    const dg=A.drone=c.createGain();dg.gain.value=0;const dl=c.createBiquadFilter();dl.type='lowpass';dl.frequency.value=240;
+    const trem=c.createGain();trem.gain.value=.7;const tl=c.createOscillator(),tg=c.createGain();tl.frequency.value=11;tg.gain.value=.3;tl.connect(tg);tg.connect(trem.gain);tl.start();
+    dl.connect(trem);trem.connect(dg);dg.connect(A.m);
+    for(const [f,t,v] of [[55,'sine',.6],[55.4,'sine',.6],[82.4,'triangle',.22]]){const o=c.createOscillator(),og=c.createGain();o.type=t;o.frequency.value=f;og.gain.value=v;o.connect(og);og.connect(dl);o.start();}
+    // wind: full in the yard, faint through the walls
+    const n=c.createBufferSource();n.buffer=b;n.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.8;const wg=A.wind=c.createGain();wg.gain.value=.022;n.connect(bp);bp.connect(wg);wg.connect(A.m);n.start();
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.06;lg.gain.value=170;lfo.connect(lg);lg.connect(bp.frequency);lfo.start();
+    A.hum=c.createGain();A.hum.gain.value=0;A.hum.connect(A.m);for(const f of [146.8,147.7]){const o=c.createOscillator();o.frequency.value=f;o.connect(A.hum);o.start();}
+  }catch(err){A.c=null;}
+}
+function bus(pan,wet){
+  const c=A.c,g=c.createGain();let n=g;
+  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);n=p;}
+  n.connect(A.m);if(wet>0){const w=c.createGain();w.gain.value=wet;n.connect(w);w.connect(A.rv);}
+  return g;
+}
+function tone(f,dur,o={}){
+  if(!A.c)return;
+  const c=A.c,t=c.currentTime+(o.at||0),osc=c.createOscillator(),env=c.createGain(),g=Math.max(.0002,o.g??.1),att=o.att??.01;
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.f2)osc.frequency.exponentialRampToValueAtTime(o.f2,t+dur);
+  if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.value=o.vib;l.connect(lg);lg.connect(osc.frequency);l.start(t);l.stop(t+dur+.1);}
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(g,t+att);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  let n=osc;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;osc.connect(fl);n=fl;}
+  n.connect(env);env.connect(bus(o.pan||0,o.wet??.3));osc.start(t);osc.stop(t+dur+.05);
+}
+function noise(dur,o={}){
+  if(!A.c)return;
+  const c=A.c,t=c.currentTime+(o.at||0),src=c.createBufferSource(),fl=c.createBiquadFilter(),env=c.createGain(),g=Math.max(.0002,o.g??.1),att=o.att??.005;
+  src.buffer=A.nb;fl.type=o.ft||'bandpass';fl.frequency.setValueAtTime(o.f||1000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+dur);fl.Q.value=o.q??1;
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(g,t+att);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(fl);fl.connect(env);env.connect(bus(o.pan||0,o.wet??.3));src.start(t,Math.random()*1.5);src.stop(t+dur+.05);
+}
+function pv(x,y){ // pan and volume, heard from between the players
+  if(!G)return [0,1];
+  const l=G.online&&G.ps[ME]?[G.ps[ME]]:live().length?live():G.ps,cx=l.reduce((s,p)=>s+p.x,0)/l.length,cy=l.reduce((s,p)=>s+p.y,0)/l.length;
+  const dx=x-cx,d=Math.hypot(dx,y-cy);return [clamp(dx/10,-.9,.9),clamp(1.15-d/14,.12,1)];
+}
+const sfx={
+  step(run,p){const [pn,v]=pv(p.x,p.y);noise(.07,{g:(run?.05:.03)*v,ft:'lowpass',f:380+Math.random()*120,pan:pn,wet:.05});},
+  knock(x,y){const [p,v]=pv(x,y);for(const at of [0,.24]){tone(95,.2,{g:.32*v,f2:55,pan:p,at});noise(.12,{g:.12*v,ft:'lowpass',f:260,pan:p,at});}},
+  whisper(x,y){const [p,v]=pv(x,y);for(let i=0;i<6;i++)noise(rand(.12,.3),{g:.05*v,ft:'bandpass',f:rand(1400,3600),q:9,pan:p,at:i*.22+rand(0,.08),wet:.6});},
+  snuff(x,y){const [p,v]=pv(x,y);noise(.35,{g:.07*v,ft:'bandpass',f:2400,f2:700,q:1.2,pan:p});},
+  match(x,y){const [p,v]=pv(x,y);noise(.25,{g:.08*v,ft:'bandpass',f:4200,f2:1400,q:1.5,pan:p});tone(300,.5,{type:'triangle',g:.015*v,pan:p,at:.08});},
+  click(x,y){const [p,v]=pv(x,y);noise(.03,{g:.12*v,ft:'highpass',f:1800,pan:p,wet:.1});},
+  crash(x,y){const [p,v]=pv(x,y);noise(.45,{g:.22*v,ft:'highpass',f:1400,pan:p,wet:.5});[1900,2600,3300].forEach((f,i)=>tone(f,.35,{type:'triangle',g:.03*v,pan:p,at:i*.03}));},
+  whoosh(x,y,k=1){const [p,v]=pv(x,y);noise(.4,{g:.08*v*k,ft:'bandpass',f:350,f2:1800,q:1.6,pan:p});},
+  splash(x,y){const [p,v]=pv(x,y);noise(.6,{g:.16*v,ft:'highpass',f:900,pan:p,wet:.5});tone(2700,.25,{type:'triangle',g:.04*v,pan:p});},
+  shriek(x,y){const [p,v]=pv(x,y);tone(1150,1.1,{type:'sawtooth',g:.05*v,f2:220,pan:p,wet:.7,lp:2600});tone(1210,1.1,{type:'sawtooth',g:.04*v,f2:260,pan:p,wet:.7,lp:2600});noise(1,{g:.05*v,ft:'bandpass',f:2200,f2:500,q:2,pan:p});},
+  sizzle(x,y){const [p,v]=pv(x,y);noise(.9,{g:.07*v,ft:'highpass',f:3800,pan:p});},
+  sting(){for(const f of [110,116.5,155.6,164.8])tone(f,2.6,{type:'sawtooth',g:.035,att:.05,lp:900,wet:.5});noise(2.4,{g:.08,ft:'lowpass',f:150,f2:2200,att:1.8});},
+  heart(){tone(58,.16,{g:.35,f2:40,wet:0});tone(52,.18,{g:.25,f2:36,at:.2,wet:0});},
+  quill(){noise(.06,{g:.05,ft:'highpass',f:3200,wet:.05});},
+  buzz(){tone(72,.28,{type:'sawtooth',g:.05,lp:500,wet:.1});},
+  chord(i){const b=[196,220,247,262][i%4];[b,b*1.5,b*2].forEach((f,k)=>tone(f,2.4,{g:.045,att:.06,at:k*.05,wet:.6}));},
+  chime(){[880,1320].forEach((f,i)=>tone(f,1.2,{type:'triangle',g:.03,at:i*.12,wet:.6}));},
+  bell(){tone(660,1.4,{g:.05,wet:.6});tone(990,1,{g:.02,wet:.6});},
+  pour(){noise(1.3,{g:.04,ft:'highpass',f:5200,att:.2});},
+  creak(x,y){const [p,v]=pv(x,y);tone(160,.7,{type:'sawtooth',g:.03*v,f2:120,pan:p,lp:700,att:.15});},
+  breathe(x,y){const [p,v]=pv(x,y);noise(1.2,{g:.06*v,ft:'bandpass',f:600,f2:300,q:1,pan:p,att:.5,wet:.6});},
+  hum(){tone(220,1.6,{g:.05,att:1,f2:233,wet:.6});tone(330,1.6,{g:.02,att:1.2,wet:.6});},
+  song(faint,x,y){let p=0,v=1;if(faint){[p,v]=pv(x,y);v*=.35;}[440,523.3,493.9,440,392,440].forEach((f,i)=>tone(f,.62,{g:.05*v,at:i*.55,att:.12,pan:p,vib:6,wet:.8}));},
+  win(){[261.6,329.6,392,523.3].forEach((f,i)=>tone(f,4,{g:.05,att:.3,at:i*.15,wet:.8}));},
+  clink(x,y){const [p,v]=pv(x,y);tone(3000,.2,{type:'triangle',g:.05*v,pan:p});noise(.15,{g:.06*v,ft:'highpass',f:3000,pan:p});},
+  note(L,hi){const f=NOTE[L]*(hi?2:1);tone(f,1.1,{type:'triangle',g:.07,att:.005,wet:.5});tone(f*2,.7,{g:.015,att:.005,wet:.5});},
+  piano(x,y){const [p,v]=pv(x,y);[...G.notes[0].replace(/ /g,'')].forEach((L,i)=>tone(NOTE[L],.9,{type:'triangle',g:.06*v,at:i*.34,att:.005,pan:p,wet:.6}));},
+  scratch(x,y){const [p,v]=pv(x,y);for(let i=0;i<8;i++)noise(.09,{g:.08*v,ft:'bandpass',f:rand(1800,3200),q:3,pan:p,at:i*.13+rand(0,.04),wet:.2});},
+  slide(x,y){const [p,v]=pv(x,y);noise(1.4,{g:.06*v,ft:'lowpass',f:500,f2:900,att:.3,pan:p});tone(523,1,{type:'triangle',g:.02,at:1.2,wet:.6});},
+};
+function ambience(){ // truck engine near the truck only; inside the house it is quiet
+  if(!A.c||!A.drone||!G)return;
+  const l=G.online&&G.ps[ME]?[G.ps[ME]]:live().length?live():G.ps,out=l.some(p=>p.y>=21.6);
+  const d=Math.min(...l.map(p=>Math.hypot(p.x-26.5,p.y-23)));
+  const t=A.c.currentTime;
+  A.drone.gain.setTargetAtTime(out?clamp(1-(d-3)/7,0,1)*.05:0,t,.35);
+  A.wind.gain.setTargetAtTime(out?.022:.005,t,.6);
+}
+function aupdate(dt){
+  if(!A.c)return;
+  const me=G.online?G.ps[ME]:null,np=me||nearestLive(G.heart.x,G.heart.y),d=np?dist(np,G.heart):99,v=G.peace?0:clamp(1-d/8,0,1)**2*.05;
+  A.hum.gain.setTargetAtTime(v,A.c.currentTime,.3);
+  if(huntOn()){hbT-=dt;if(hbT<=0){const q=me||nearestLive(G.ent.x,G.ent.y);hbT=q&&dist(G.ent,q)<5?.42:.7;sfx.heart();}}
+}
+
+/* ---------- playing online: one of you hosts the house, a friend joins with a room code ---------- */
+// The host's game is the real one. Twenty times a second it sends the whole state of the house to the friend.
+// The friend's screen draws that, walks its own player itself so moving never lags, and sends back what it does.
+const DUO_NET='<div class="duo"><div><b class="c1">Player 1 hosts, and speaks the farewell</b>The house runs on their computer.</div><div><b class="c2">Player 2 joined, and keeps them safe</b>You each play on your own screen with the same controls: W A S D, the mouse and <kbd>E</kbd>.</div></div>';
+const hostOnly=h=>guest()?'<p class="small">Your friend picks what comes next.</p>':h;
+Object.assign(SCREENS,{
+  online:()=>`<div class="scr"><h2>Host a case</h2>
+    ${NET.code?`<p class="kicker">Your room code</p><p class="code">${NET.code}</p><p>Your friend opens the game, picks <b>Join a friend</b> and types this code. You are Player 1 and speak the farewell. Your friend is Player 2.</p>`:''}
+    <p class="${NET.code?'small':'lede'}">${NET.status||'Waiting for your friend...'}</p>
+    ${NET.code?'<p class="small">The house lives on your computer, so keep the game open while you play.</p><button class="btn" data-act="netPlay">Pick a case while you wait</button><button class="btn ghost" data-act="copyCode">Copy the code</button>':''}<button class="btn ghost" data-act="netBack">Cancel</button></div>`,
+  join:()=>`<div class="scr"><h2>Join a friend</h2><p class="lede">Type the room code your friend gave you.</p>
+    <p><input id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" value="${NET.typed}"></p>
+    <p class="small">${NET.status}</p>
+    <button class="btn" data-act="joinGo">Join</button><button class="btn ghost" data-act="netBack">Back</button></div>`,
+  wait:()=>`<div class="scr"><h2>Connected</h2><p class="lede">You are Player 2. Your friend is choosing a case.</p>
+    <p>You play on your own screen with the Player 1 controls: W A S D, the mouse and <kbd>E</kbd>.</p>
+    <button class="btn ghost" data-act="netBack">Leave</button></div>`,
+});
+function netStatus(s){
+  NET.status=s;if(!G||(G.mode!=='online'&&G.mode!=='join'))return;
+  screen(G.mode);const f=$('joinCode');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length);}
+}
+function netClick(act){
+  if(act==='host')hostOnline();
+  else if(act==='join'){netClose();G.mode='join';netStatus('');}
+  else if(act==='joinGo'){if(NET.typed.length!==5)netStatus('The code is five letters.');else joinOnline(NET.typed);}
+  else if(act==='netBack'){netClose();toTitle();}
+  else if(act==='netPlay'){G.mode='title';screen('title');}
+  else if(act==='copyCode'){try{navigator.clipboard.writeText(NET.code).then(()=>netStatus('Copied. Waiting for your friend...'),()=>{});}catch(err){}}
+}
+$('ovl').addEventListener('input',e=>{if(e.target.id==='joinCode')NET.typed=e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);});
+$('ovl').addEventListener('keydown',e=>{if(e.target.id==='joinCode'&&e.key==='Enter'){e.preventDefault();netClick('joinGo');}});
+
+/* making the connection */
+function loadPeer(){ // the small library that links two browsers, fetched only when someone chooses to play online
+  return new Promise((res,rej)=>{
+    if(window.Peer)return res();
+    const urls=['https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js','https://unpkg.com/peerjs@1/dist/peerjs.min.js'];
+    const next=()=>{
+      const u=urls.shift();if(!u)return rej(new Error('library'));
+      const s=document.createElement('script');s.src=u;s.onload=()=>window.Peer?res():next();s.onerror=next;document.head.appendChild(s);
+    };
+    next();
+  });
+}
+function netErr(e){ // what went wrong, in words a player can act on
+  const t=e&&e.type;
+  return t==='peer-unavailable'?'No room has that code. Check it with your friend and try again.'
+    :t==='unavailable-id'?'That room code was taken. Try hosting again.'
+    :t==='browser-incompatible'?'This browser cannot play online. Use Chrome or Edge.'
+    :'Could not reach the matchmaking service. This page may not allow online play: open the game from its own web address.';
+}
+function wire(c){ // one connection, seen from either end
+  c.on('open',()=>netUp({send:o=>c.send(o),close:()=>c.close()}));
+  c.on('data',netRx);c.on('close',netDown);c.on('error',netDown);
+}
+async function hostOnline(){
+  netClose();G.mode='online';netStatus('Opening a room...');
+  try{await loadPeer();}catch(err){netStatus(netErr());return;}
+  const code=Array.from({length:5},()=>pick('ABCDEFGHJKMNPQRSTUVWXYZ'.split(''))).join('');
+  const peer=NET.peer=new Peer('lastrites-'+code);NET.host=true;
+  peer.on('open',()=>{NET.code=code;netStatus('');});
+  peer.on('connection',c=>{if(NET.on)c.on('open',()=>c.close());else wire(c);}); // one friend at a time
+  peer.on('error',e=>{if(!NET.on&&peer===NET.peer)netStatus(netErr(e));});
+  peer.on('disconnected',()=>{try{peer.reconnect();}catch(err){}});
+}
+async function joinOnline(code){
+  netClose();G.mode='join';netStatus('Looking for the room...');
+  try{await loadPeer();}catch(err){netStatus(netErr());return;}
+  const peer=NET.peer=new Peer();
+  peer.on('open',()=>wire(peer.connect('lastrites-'+code,{reliable:true,serialization:'json'})));
+  peer.on('error',e=>{if(!NET.on&&peer===NET.peer)netStatus(netErr(e));});
+}
+function netLocal(role,room){ // two windows on the same computer, linked without the internet: for trying things out
+  const bc=new BroadcastChannel('last-rites-'+room),other=role==='host'?'join':'host';
+  const link={send:o=>bc.postMessage(JSON.stringify({to:other,o})),close:()=>bc.close()};
+  NET.host=role==='host';NET.code=room;
+  bc.onmessage=e=>{
+    let d;try{d=JSON.parse(e.data);}catch(err){return;}
+    if(!d||d.to!==role)return;
+    if(d.o&&d.o.t==='hello'){if(!NET.on){netUp(link);link.send({t:'hello'});}}
+    else netRx(d.o);
+  };
+  link.send({t:'hello'});
+}
+function netUp(link){
+  Object.assign(NET,{link,on:true,live:false,in:null,q:[],acts:[],snd:[],loc:[],rp:null,tp:0,ph:'',acc:0,tg:null,rxAt:performance.now()});
+  if(!NET.host){ME=1;G.mode='wait';screen('wait');return;}
+  ME=0;
+  if(atTitle()){G.mode='title';screen('title');return;}
+  const back=G.coop; // they walked in on a case already under way
+  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,21.5,23.5));}
+  G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are by the truck.','gold',6);
+}
+function netDown(){
+  if(!NET.on)return;
+  const hosting=NET.host;NET.on=false;NET.link=null;NET.live=false;
+  if(hosting){if(atTitle())screen(G.mode);else say('Your friend lost the connection. They can join again with the same code.','danger',8);return;}
+  netClose();toTitle();G.mode='join';netStatus('The connection to your friend was lost. You can join again with the same code.');
+}
+function netClose(){
+  const l=NET.link,p=NET.peer;
+  Object.assign(NET,{on:false,host:false,link:null,peer:null,code:'',live:false,status:''});ME=0;
+  try{if(l)l.close();}catch(err){}
+  try{if(p)p.destroy();}catch(err){}
+}
+function netRx(m){
+  if(!m||!NET.on)return;
+  if(NET.host){
+    if(m.t==='i'&&m.cid===G.cid){NET.in=m; // cid: which case this was sent for, so nothing from the last case leaks into the next
+      if(Array.isArray(m.acts))for(const a of m.acts.slice(0,20))if(Array.isArray(a))NET.q.push(a);}
+  }else if(m.t==='s')netApply(m);
+  else if(m.t==='note'&&NET.live&&m.it&&G.mode==='play'){ // the clue I just picked up, to read
+    const k=m.it.k,pages=Array.isArray(m.it.pages)?m.it.pages.filter(n=>n===0||n===1||n===2):[];
+    if(IT[k]&&IT[k].found&&k!=='remains'&&(k!=='page'||pages.length))showNote({k,pages});
+  }
+}
+for(const k of Object.keys(sfx)){ // every sound the host's game makes is also sent to the friend, who hears it from where they stand
+  const f=sfx[k];
+  sfx[k]=(...a)=>{
+    if(NET.on&&NET.host&&!NET.noFwd&&k!=='heart'&&NET.snd.length<40)NET.snd.push([k,...a.map(v=>v&&typeof v==='object'?{x:v.x,y:v.y}:v)]);
+    return f(...a);
+  };
+}
+
+/* the host's side */
+function netHostPre(){ // before each step of the house: take in what the friend's screen reported
+  const p=G.ps[1],m=NET.in&&NET.in.cid===G.cid?NET.in:null;if(!p||atTitle())return;
+  const moved=()=>{if(NET.rp&&(p.x!==NET.rp.x||p.y!==NET.rp.y))p.tp=(p.tp||0)+1;NET.rp={x:p.x,y:p.y};}; // the house moved them (hiding, sitting): their screen must follow
+  moved();
+  if(m&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.a)){
+    p.a=m.a;p.pt=Number.isFinite(m.pt)?m.pt:0;
+    if(m.tp===(p.tp||0)&&!(p.down||p.hidden||p.chan||G.piano===1||(G.rite.on&&G.rite.reader===1))){
+      if(blocked(m.x,m.y))p.tp=(p.tp||0)+1; // they cannot be there: send them back to where the house has them
+      else{
+        NET.stepD+=Math.hypot(m.x-p.x,m.y-p.y);p.x=m.x;p.y=m.y;NET.rp={x:p.x,y:p.y};
+        if(NET.stepD>(m.run?.8:.62)){NET.stepD=0;NET.noFwd=true;sfx.step(!!m.run,p);NET.noFwd=false;}
+      }
+    }
+    if(Number.isFinite(m.st))p.st=clamp(m.st,0,100);
+    p.tired=!!m.tired;p.run=!!m.run;if(m.sel===0||m.sel===1||m.sel===2)p.sel=m.sel;
+    if(p.light!==!!m.light){p.light=!!m.light;NET.noFwd=true;sfx.click(p.x,p.y);NET.noFwd=false;}
+  }
+  for(const a of NET.q.splice(0))netAct(p,a);
+  moved();
+}
+function netAct(p,a){ // one thing the friend did, checked before it touches the house
+  const k=a[0],v=a[1],reads=G.rite.on&&G.rite.reader===1,atTruck=!p.down&&inZone(p.x,p.y);
+  if(!simOn())return;
+  if(k==='interact')interact(1);
+  else if(k==='use')useItem(1,v&&Number.isFinite(v.x)&&Number.isFinite(v.y)?{x:v.x,y:v.y}:null);
+  else if(k==='drop')drop(1);
+  else if(k==='take'){if(atTruck&&GEAR.includes(v))takeGear(v,1);}
+  else if(k==='stow'){if(atTruck&&(v===0||v===1||v===2))stow(1,v);}
+  else if(k==='unstash'){if(atTruck&&Number.isInteger(v))unstash(v,1);}
+  else if(k==='type'){if(reads&&/^[A-Z]$/.test(v))typeKey(v);}
+  else if(k==='away'){if(reads)stepAway();}
+  else if(k==='relight'){if(reads)relight();}
+  else if(k==='stand'){if(G.piano===1)G.piano=-1;}
+  else if(k==='note'){if(G.piano===1&&/^[A-G]$/.test(v)){NET.noFwd=true;sfx.note(v,!!a[2]);NET.noFwd=false;G.fx.push({k:'notes',x:PIANO.x+rand(-.6,.6),y:PIANO.y-1,t:1.4,m:1.4});}}
+  else if(k==='sign'){if(SIGN_KEYS.includes(v))G.ev[v]=G.ev[v]===0?1:G.ev[v]===1?-1:0;}
+}
+function netHostTick(dt){ // after each step: twenty times a second, send the friend the state of the house
+  NET.acc+=dt;if(NET.acc<.05)return;NET.acc=0;
+  if(atTitle())NET.link.send({t:'s',ph:'title'});
+  else NET.link.send({t:'s',ph:simOn()?'play':G.mode,g:Object.assign({},G,{paper:''}),snd:NET.snd.splice(0)});
+}
+
+try{ // if the host looks at another window, the browser stops drawing the game: this keeps the house running for the friend
+  const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));
+  let t0=performance.now();
+  w.onmessage=()=>{
+    const now=performance.now(),dt=Math.min(.05,(now-t0)/1000);t0=now;
+    if(!document.hidden||!G||!NET.on||!NET.host)return;
+    try{netHostPre();if(simOn())update(dt);netHostTick(dt);}catch(err){}
+  };
+}catch(err){}
+
+/* the friend's side */
+function scrub(o){ // text from the other computer is only ever shown as text
+  for(const k in o){const v=o[k];if(typeof v==='string'){if(/[<"]/.test(v))o[k]=v.replace(/</g,'&lt;').replace(/"/g,'&quot;');}else if(v&&typeof v==='object')scrub(v);}
+}
+function guestPhase(ph){ // follow the host from the case board to the report, the house, and the ending
+  if(ph===NET.ph)return;NET.ph=ph;
+  if(ph==='title'){G=newGame(pick(Object.keys(TYPES)),'title');G.mode='wait';NET.live=false;screen('wait');}
+  else if(ph==='brief'){G.mode='brief';screen('brief');}
+  else if(ph==='play'){if(!(G.mode==='play'||G.mode==='brief'||OVL.has(G.mode))){G.mode='brief';screen('brief');}}
+  else if(ph==='lose'){G.mode='lose';G.hurt=1;setTimeout(()=>{if(G.mode==='lose')screen('lose');},1000);}
+  else if(ph==='win'||ph==='fail'){G.mode=ph;screen(ph);}
+}
+function netApply(m){ // a fresh picture of the house has arrived from the host
+  const g=m.g,now=performance.now();NET.rxAt=now;
+  if(m.ph==='title'||!g||!Array.isArray(g.ps)||!g.ps[1]||!g.ent||!Array.isArray(g.log)){guestPhase('title');return;}
+  scrub(g);
+  const old=NET.live?G:null,mine=g.ps[1],same=!!old&&old.cid===g.cid; // same: still the same case as last time
+  if(old&&old.ps[1]){
+    const was=old.ps[1],free=!(mine.down||mine.hidden||mine.chan||g.piano===1||(g.rite.on&&g.rite.reader===1));
+    if((mine.tp||0)!==NET.tp||!same)NET.tp=mine.tp||0;      // the house put me somewhere: go there
+    else if(free){mine.x=was.x;mine.y=was.y;}               // otherwise where I stand is mine to say
+    if(same)Object.assign(mine,{a:was.a,pt:was.pt,st:was.st,tired:was.tired,sel:was.sel,light:was.light,step:was.step,run:was.run});
+    const o0=old.ps[0],o1=g.ps[0],e0=old.ent,e1=g.ent;      // my partner and the ghost glide from one picture to the next
+    NET.tg={px:o1.x,py:o1.y,pa:o1.a,ex:e1.x,ey:e1.y};
+    if(same&&o0&&Math.hypot(o1.x-o0.x,o1.y-o0.y)<1.5){o1.x=o0.x;o1.y=o0.y;o1.a=o0.a;}
+    if(same&&e0&&Math.hypot(e1.x-e0.x,e1.y-e0.y)<1.5){e1.x=e0.x;e1.y=e0.y;}
+  }else{NET.tp=mine.tp||0;NET.tg=null;}
+  if(same)Object.assign(g,{mode:old.mode,jtab:old.jtab,jsince:old.jsince,jlast:old.jlast,paper:old.paper,leaveArm:old.leaveArm}); // my own screens and my own place in the journal
+  else Object.assign(g,{mode:G.mode,jtab:0,jsince:0,jlast:0,paper:'',leaveArm:false});
+  g.unread=g.log.filter(e=>e.t>(g.jlast||0)).length;
+  NET.loc=NET.loc.filter(x=>x.until>now);g.msgs=Array.isArray(g.msgs)?g.msgs:[];g.msgs=g.msgs.concat(NET.loc.filter(x=>!g.msgs.some(q=>q.s===x.s)).map(x=>({s:x.s,c:x.c,t:1}))).slice(-4); // plus anything said only on my screen
+  G=g;NET.live=true;
+  guestPhase(m.ph);
+  if(G.mode==='truck'){const h=JSON.stringify([G.truck,mine.slots]);if(h!==NET.th){NET.th=h;screen('truck');}}
+  if(Array.isArray(m.snd))for(const s of m.snd.slice(0,40))if(Array.isArray(s)&&Object.prototype.hasOwnProperty.call(sfx,s[0]))sfx[s[0]](...s.slice(1));
+}
+function guestTick(dt){ // each frame on the friend's screen
+  const now=performance.now();
+  if(now-NET.rxAt>3000&&now-NET.nag>5000){NET.nag=now;say('Waiting for the host. Their game may be in the background.','danger',4);}
+  if(!NET.live)return;
+  const p=G.ps[1],t=NET.tg,k=Math.min(1,dt*16);
+  if(G.mode==='play'||OVL.has(G.mode))updPlayer(p,dt); // my own player moves here, at once
+  if(t){const o=G.ps[0],e=G.ent;o.x+=(t.px-o.x)*k;o.y+=(t.py-o.y)*k;o.a+=Math.atan2(Math.sin(t.pa-o.a),Math.cos(t.pa-o.a))*k;e.x+=(t.ex-e.x)*k;e.y+=(t.ey-e.y)*k;}
+  for(const q of G.proj){q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=dt*12;}
+  updFx(dt);G.hurt=Math.max(0,G.hurt-dt*1.5);
+  aupdate(dt);
+  NET.acc+=dt;if(NET.acc<1/60)return;NET.acc=0;
+  NET.link.send({t:'i',cid:G.cid,x:p.x,y:p.y,a:p.a,pt:p.pt||0,st:p.st,tired:p.tired,sel:p.sel,light:p.light,run:!!p.run,tp:NET.tp,acts:NET.acts.splice(0)});
+}
+
+/* ---------- main loop & boot ---------- */
+function frame(dt,now){ // one step of everything; the loop below calls it once per screen refresh
+  readPads();
+  if(guest())guestTick(dt);
+  else{
+    if(NET.on)netHostPre();
+    if(simOn())update(dt);
+    else{if(A.c&&A.hum)A.hum.gain.setTargetAtTime(0,A.c.currentTime,.2);if(G.mode==='title'&&mouse.on)G.ps[0].a=Math.atan2(mouse.y-G.ps[0].y,mouse.x-G.ps[0].x);}
+    if(NET.on)netHostTick(dt);
+  }
+  render(now);
+  hudT-=dt;if(hudT<=0){hudT=.1;hud();ambience();}
+}
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  try{frame(dt,now);}catch(err){if(!errShown){errShown=true;console.error(err);}}
+  requestAnimationFrame(loop);
+}
+function start(d){
+  d=d||{};
+  try{if(d.OPT)Object.assign(OPT,d.OPT);if(d.BEST)Object.assign(BEST,d.BEST);}catch(err){}
+  buildMap();
+  const s=d.G;
+  if(s&&s.v===5&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','brief','truck','journal'].includes(s.mode)){G=s;if(G.mode!=='brief')G.mode='pause';screen(G.mode);}
+  else toTitle();
+  window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','brief','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
+  try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other
+  requestAnimationFrame(loop);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});}
+</script>
+</body>
+</html>
