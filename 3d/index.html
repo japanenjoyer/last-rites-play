@@ -380,8 +380,8 @@ const MAP=[
   row('#','..........C','#','............','#','........C','#'),
   row('#'.repeat(18),'D','#'.repeat(17)),
   row('g'.repeat(12),'h','g'.repeat(5),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
-  row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','VVVVV','g'.repeat(7)),
-  row('g'.repeat(18),',','g'.repeat(17)),
+  row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','TTTTV','g'.repeat(7)),
+  row('g'.repeat(18),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
 ];
 if(MAP.length!==MH||MAP.some(r=>r.length!==MW)) console.error('Map size is off',MAP.map(r=>r.length));
 const ROOMS=[
@@ -505,7 +505,7 @@ let X=ctx;
 const tile=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?'#':MAP[y][x];
 const SHUT=new Uint8Array(MW*MH); // 1 wherever a door stands shut right now
 const opaque=(x,y)=>x<0||y<0||x>=MW||y>=MH||MAP[y][x]==='#'||SHUT[x+y*MW]===1; // walls and shut doors: nothing sees or shines through them
-const FLOOR=new Set(['.','D','C','g',',','r']); // C is the floor of a closet
+const FLOOR=new Set(['.','D','C','T','g',',','r']); // C is the floor of a closet, T the aisle inside the truck
 const walkP=(x,y)=>FLOOR.has(tile(x,y))&&!SHUT[x+y*MW];
 const walkE=(x,y)=>y<21&&tile(x,y)==='.'; // it walks round furniture like you do and opens doors, but never leaves the house or steps into a closet
 const inHouse=p=>p.y<21.2;
@@ -541,6 +541,16 @@ let shutKey='';
 function syncDoors(){ // keep the map of shut doors in step with the game
   const k=G&&G.doors?G.doors.join(''):'';if(k===shutKey)return;shutKey=k;
   DOORS.forEach((d,i)=>{SHUT[d.x+d.y*MW]=k&&G.doors[i]?1:0;});
+}
+const STATIONS=[{tab:0,x0:24.4,x1:27.6,y:23,label:'Take gear from the shelves'},{tab:1,x0:24.4,x1:25.8,y:24,label:'Read the plan on the whiteboard'},{tab:2,x0:26.2,x1:27.6,y:24,label:'Look at the map on the wall'}];
+function truckStation(p){ // inside the truck: the shelves, the whiteboard or the map, whichever you are nearest to and facing
+  if(tile(Math.floor(p.x),Math.floor(p.y))!=='T')return null;
+  let b=null,bs=9;
+  for(const s of STATIONS){
+    const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,sc=d-.8*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d;
+    if(d<1.6&&sc<bs){bs=sc;b=s;}
+  }
+  return b&&{k:'truck',label:b.label,o:b.tab};
 }
 function doorNear(p){let b=-1,bd=1.5;DOORS.forEach((d,i)=>{const dd=Math.hypot(d.x+.5-p.x,d.y+.5-p.y);if(dd<bd){bd=dd;b=i;}});return b;}
 function doorAsk(p,i){ // what E does to the door beside you
@@ -665,7 +675,7 @@ function newGame(type,mode='brief'){
     truck:{recorder:2,lantern:2,board:1,crowbar:1,cross:2,stash:[]},
     ev:Object.fromEntries(SIGN_KEYS.map(k=>[k,0])),wrong:[],read:{},log:[],unread:0,seen:{},
     sched:{music:rand(20,32),scratch:rand(14,26),photo:rand(22,36)},
-    ps:coop?[mkPlayer(0,22.6,23.5),mkPlayer(1,21.5,23.5)]:[mkPlayer(0,22.6,23.5)],
+    ps:(coop?[mkPlayer(0,26.5,23.5),mkPlayer(1,25.5,23.5)]:[mkPlayer(0,26.5,23.5)]).map(q=>(q.a=Math.PI,q)), // everyone starts inside the truck, facing the open back doors
     ent:{x:heart.x,y:heart.y,state:'roam',path:[],wait:2,t:0,vis:0,stun:0,hunt:0,cd:ty.early?30:45,ev:7,hc:1,lx:0,ly:0,see:0,rp:0},
     candles:[],circles:[],crosses:[],proj:[],fx:[],shards:[],offer:null,
     lights:{},flick:{},fOff:{},
@@ -862,7 +872,7 @@ function nearby(p){
   if(p.hidden)return doorAsk(p,DOORI[Math.floor(p.x)+Math.floor(p.y)*MW]);
   const fallen=G.ps.find(q=>q!==p&&q.down&&dist(q,p)<1.4);
   if(fallen)return {k:'pray',label:`Pray over ${pname(fallen)}`,o:fallen};
-  if(dist(p,TRUCK)<1.5)return {k:'truck',label:'Step into the truck'};
+  const ts=truckStation(p);if(ts)return ts;
   if(huntOn()){const hd=doorNear(p);if(hd>=0)return doorAsk(p,hd);} // when it hunts, the door beside you comes first
   if(!G.peace){
     if(G.rite.started){if(dist(p,spotFor(G.rite.need))<1.7)return farewellAsk(p,{k:'finale',label:'Resume the farewell',need:G.rite.need});}
@@ -892,7 +902,7 @@ function canOffer(need){
 function interact(i){
   if(guest()){ // the truck opens on your own screen; everything else is asked of the host's game
     const nb=i===ME?nearby(G.ps[ME]):null;
-    if(nb&&nb.k==='truck'){G.mode='truck';G.leaveArm=false;screen('truck');}else if(nb)NET.acts.push(['interact']);
+    if(nb&&nb.k==='truck'){G.mode='truck';G.ttab=nb.o;G.leaveArm=false;screen('truck');}else if(nb)NET.acts.push(['interact']);
     return;
   }
   const p=G.ps[i];if(!p||p.down||p.chan||G.piano===i)return;
@@ -900,7 +910,7 @@ function interact(i){
   const n=nearby(p);if(!n)return;
   if(n.k==='door')useDoor(p,n.o);
   else if(n.k==='pray'){if(huntOn()){say('Not while it hunts.','danger');return;}p.chan={k:'pray',t:0,dur:2.5,o:n.o.i};sfx.hum();}
-  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.leaveArm=false;screen('truck');}
+  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.ttab=n.o;G.leaveArm=false;screen('truck');}
   else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
   else if(n.k==='finale')beginFinale(i,n.need);
   else if(n.k==='pick')pickUp(i,n.o);
@@ -1334,6 +1344,7 @@ function update(dt){
 function floorTile(x,y,r){
   const px=x*T,py=y*T,c=MAP[y][x];
   if(y>=22){
+    if(c==='T'){R(px,py,T,T,'#4a4f58');R(px,py,T,1,'#3a3f48');R(px+T/2,py,1,T,'#40454e');for(let i=0;i<4;i++)R(px+5+i*7,py+T/2+6,3,1,'#5a606a');return;} // steel floor
     if(c===','){R(px,py,T,T,'#3a3731');for(let i=0;i<6;i++)R(px+hash(x*5+i,y)*28,py+hash(y*7+i,x)*28,3,3,i%2?'#4a463e':'#2e2b26');return;}
     R(px,py,T,T,'#1c2618');for(let i=0;i<10;i++){const h=hash(x*9+i,y*3+i),k=hash(y*11+i,x*5+i);R(px+h*30,py+k*28,1,4,h>.5?'#2b3a24':'#141c12');}
     if(c==='r'){X.fillStyle='#3a2a1c';ell(px+T/2,py+T/2,13,9);X.fillStyle='#2a1d12';ell(px+T/2,py+T/2+2,11,6);}
@@ -1373,14 +1384,13 @@ function furn(c,x,y,w,h,tiles){
     case 'p':R(x+1,y+2,w-2,h-8,'#141118');R(x+3,y+h-11,w-6,9,'#e8e4da');for(let i=0;x+6+i*5<x+w-6;i++)if(i%7!==2&&i%7!==6)R(x+6+i*5,y+h-11,3,5,'#141118');break;
     case 'f':R(x,y,w,h,'#5a2b22');for(let j=0;j<4;j++)for(let i=0;i<8-(j%2);i++)R(x+i*8+(j%2)*4,y+j*8,7,7,'#6a3428');R(x-3,y,w+6,5,'#3d2a22');R(x+8,y+10,w-16,h-10,'#120707');break;
     case 'h':X.fillStyle='rgba(0,0,0,.4)';rr(x+9,y+8,18,22,8);X.fill();X.fillStyle='#6d6e74';rr(x+7,y+5,18,24,8);X.fill();R(x+15,y+10,2,12,'#4a4b50');R(x+11,y+14,10,2,'#4a4b50');break;
-    case 'V':
-      X.fillStyle='rgba(0,0,0,.45)';rr(x+4,y+6,w,h-4,10);X.fill();
-      for(const wx of [x+18,x+w-44])for(const wy of [y-1,y+h-5])R(wx,wy,22,6,'#0d0d10');
-      X.fillStyle='#2c3a4a';rr(x+2,y+2,w-4,h-4,10);X.fill();
-      X.fillStyle='#3a4b5e';rr(x+16,y+8,w-52,h-16,6);X.fill();
-      X.fillStyle='#16202b';rr(x+w-32,y+8,22,h-16,5);X.fill();
-      R(x+2,y+10,7,h-20,'#f2c27a');R(x-6,y+4,9,4,'#33414f');R(x-6,y+h-8,9,4,'#33414f');
-      R(x+30,y+h/2-1,w-70,2,'#4a5c70');
+    case 'V': // the truck with its roof cut away: shelves down one side, the whiteboard and map down the other, the cab ahead
+      R(x,y,w-T,T,'#2c3a4a');R(x,y+2*T,w-T,T,'#2c3a4a');
+      X.fillStyle='#33414f';rr(x+w-T,y+1,T+10,h-2,8);X.fill();X.fillStyle='#16202b';rr(x+w+1,y+10,6,h-20,3);X.fill();
+      R(x+3,y+8,w-T-6,T-10,'#1d2733');
+      for(let i=0;i<8;i++)R(x+7+i*15,y+11,10,T-17,['#26262c','#a0e0e6','#7a5a3a','#c0392b','#8fd0ff','#ece8de','#efe5cf','#d8b25a'][i]);
+      R(x+3,y+2*T+2,w-T-6,T-10,'#1d2733');R(x+11,y+2*T+3,48,7,'#ecebe4');R(x+68,y+2*T+3,52,7,'#b9a57c');
+      R(x-9,y+T-4,10,4,'#33414f');R(x-9,y+2*T,10,4,'#33414f');
       break;
   }
 }
@@ -1393,7 +1403,7 @@ function buildMap(){
   for(let y=0;y<MH-1;y++)for(let x=0;x<MW;x++)if(opaque(x,y)&&!opaque(x,y+1)){const g=m.createLinearGradient(0,(y+1)*T,0,(y+1)*T+8);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x*T,(y+1)*T,T,8);}
   const seen=new Set();
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-    const c=MAP[y][x];if('.#DCg,r'.includes(c)||seen.has(x+y*MW))continue;
+    const c=MAP[y][x];if('.#DCTg,r'.includes(c)||seen.has(x+y*MW))continue;
     const tiles=[],st=[[x,y]];seen.add(x+y*MW);
     while(st.length){const [a,b]=st.pop();tiles.push([a,b]);for(const [dx,dy] of D8.slice(0,4)){const nx=a+dx,ny=b+dy;if(tile(nx,ny)===c&&!seen.has(nx+ny*MW)){seen.add(nx+ny*MW);st.push([nx,ny]);}}}
     let x0=MW,y0=MH,x1=0,y1=0;for(const [a,b] of tiles){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
@@ -1536,7 +1546,7 @@ function drawDark(now){
   dc.fillStyle=g.peace?'rgba(2,3,8,.3)':'rgba(2,3,8,.955)';dc.fillRect(0,0,dk.width,dk.height);
   dc.globalCompositeOperation='destination-out';
   dc.fillStyle='rgba(0,0,0,.42)';dc.fillRect(0,22*s-2,dk.width,3*s+2);
-  cut(25.5,23,poly(25.5,23,0,Math.PI*2,40,4.5),4.5,.9);
+  cut(26,23.5,poly(26,23.5,0,Math.PI*2,40,4.5),4.5,.9);
   for(const r of ROOMS){
     if(!g.lights[r.id])continue;
     let a=.88;
@@ -1565,7 +1575,7 @@ function drawGlows(now,ea){
   const g=G;
   ctx.globalCompositeOperation='lighter';
   glow(FIRE.x,FIRE.y-.2,2.4,[255,110,40],.16*(.8+.2*Math.sin(now*.011)));
-  glow(24.3,23,2.6,[255,190,110],.16);
+  glow(26,23.5,2.6,[255,190,110],.16);
   for(const c of g.candles)if(c.lit){const fl=.8+.2*Math.sin(now*.03+c.x*5);glow(c.x,c.y,1.3,[255,140,60],.1*fl);glow(c.x,c.y-.1,.35,[255,190,90],.6*fl);glow(c.x,c.y-.1,.12,[255,240,200],.9);}
   for(const c of g.crosses)if(c.ch>0)glow(c.x,c.y,.6,[255,210,120],.12);
   for(const p of g.ps)if(!p.down&&!p.hidden&&holding(p,'lantern'))glow(p.x,p.y,2.2,[150,220,230],.12);
@@ -1807,8 +1817,8 @@ function truckGear(){
 function truckHTML(){
   const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap();
   const tabs=['Gear','The plan','The map'].map((x,i)=>`<button class="segb${i===tab?' on':''}" data-act="ttab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
-  return `<div class="scr truck"><h2>Inside the truck</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
-    <p style="text-align:center"><button class="btn" data-act="closeTruck">Leave truck</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
+  return `<div class="scr truck"><h2>${['The gear shelves','The plan','The map'][tab]}</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
+    <p style="text-align:center"><button class="btn" data-act="closeTruck">Step back</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
 }
 function roomOf(k){const it=G.items.find(x=>x.k===k);return it?where(it.x,it.y):'';}
 function howToGive(need){ // the last step, spelled out: what to fetch, from where, and where to take it
@@ -1828,6 +1838,7 @@ function coach(){ // the plan on the whiteboard: every step, which are done, and
   const left=NEED_KEYS.filter(possible),lair=G.lairKnown?lairRoom().name:'',room=lair?'the '+lair:'the room it keeps to',st=[];
   const names=a=>listNeeds(a.map(n=>NEEDS[n].n.toLowerCase())),sg=a=>listNeeds(a.map(k=>SIGNS[k].n.toLowerCase()));
   const unseen=ROOMS.filter(r=>r.id!=='hall'&&!G.been[r.id]).map(r=>'the '+r.name);
+  st.push({t:'Take gear from the shelves',done:G.ps.some(q=>q.slots.some(Boolean))||G.items.some(it=>!IT[it.k].found),d:'You each have three hands. A good first load is a recorder, the spirit board and the lantern. Come back for holy water, salt, candles or a crucifix when it turns angry.'});
   st.push({t:'Find the room it keeps to',done:!!lair,d:lair?`It lingers in the ${lair}. The faint frost on the floor there is the cold spot.`:`Walk the house until your breath fogs: that is the room. ${unseen.length?`Nobody has looked in ${listNeeds(unseen)} yet.`:'You have been in every room: go back and stand in each one for a moment.'}`});
   const how={whisper:`drop a recorder (G) in ${room}`,board:`drop the spirit board (G) in ${room}`,echo:`stand in ${room} holding the lantern`};
   const todo=['whisper','board','echo'].filter(k=>G.ev[k]===0),got=SIGN_KEYS.filter(k=>G.ev[k]===1),out=SIGN_KEYS.filter(k=>G.ev[k]===-1);
@@ -1894,7 +1905,7 @@ const SCREENS={
     <ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
     <p>Find the room where your breath fogs, gather evidence, and search the house. The journal beside the game narrows down what it wants. The longer you take, the angrier it gets.</p>
     ${G.coop?(G.online?DUO_NET:DUO):''}
-    <button class="btn" data-act="enter">Go to the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Choose another case</button>'}
+    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Choose another case</button>'}
   </div>`;},
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
   truck:truckHTML,
@@ -1916,7 +1927,7 @@ function screen(k){
   unlockPointer();o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
 }
-function enterHouse(){G.mode='truck';screen('truck');say('The truck is safe. The house is not. Find the room where your breath fogs.','',7);}
+function enterHouse(){G.mode='play';screen(null);say('You are inside the truck. Press E at the shelves for gear, at the whiteboard for the plan, and at the wall map for the house.','gold',10);}
 function toTitle(){G=newGame(pick(Object.keys(TYPES)),'title');screen('title');}
 function pause(){G.mode='pause';screen('pause');}
 function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
@@ -2198,8 +2209,8 @@ function netUp(link){
   ME=0;
   if(atTitle()){G.mode='title';screen('title');return;}
   const back=G.coop; // they walked in on a case already under way
-  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,21.5,23.5));}
-  G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are by the truck.','gold',6);
+  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,25.5,23.5));}
+  G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are in the truck.','gold',6);
 }
 function netDown(){
   if(!NET.on)return;
@@ -2639,8 +2650,64 @@ function furn3(S,c,x0,z0,x1,z1,tiles){
     box(F,x0+.5,0,z0+.22,x1-.5,.14,z0+.36,C3('#2a1810'));box(F,x0+.6,.1,z0+.34,x1-.62,.24,z0+.46,C3('#33200f'));
   }
 }
+function buildTruck(S){ // the truck you walk into from the back: shelves on your left, the whiteboard and the map on your right, the cab ahead
+  const F=S.flat,body=C3('#2c3a4a'),inner=C3('#46525f'),dark=C3('#1d2733'),x0=24,x1=28,HT=2.55,RT=2.8;
+  Q(F,x0,0,22,x0,0,23,x0,RT,23,x0,RT,22,-1,0,0,body);Q(F,x0,0,24,x0,0,25,x0,RT,25,x0,RT,24,-1,0,0,body);   // the back of the truck, either side of the doorway
+  Q(F,x0,HT,23,x0,HT,24,x0,RT,24,x0,RT,23,-1,0,0,body);
+  Q(F,x0,RT,22,x1+1,RT,22,x1+1,RT,25,x0,RT,25,0,1,0,body);                                                   // roof
+  box(F,x0-.08,.1,22.05,x0-.01,RT-.1,22.95,body);box(F,x0-.08,.1,24.05,x0-.01,RT-.1,24.95,body);            // back doors, swung open flat
+  wq(F,x0-.085,22.5,-1,0,.75,.95,.08,C3('#ff3a2a'),1,1);wq(F,x0-.085,24.5,-1,0,.75,.95,.08,C3('#ff3a2a'),1,1);
+  Q(F,x0,HT,23,x1,HT,23,x1,HT,24,x0,HT,24,0,-1,0,inner);                                                     // ceiling, with a strip light
+  Q(F,x0+.6,HT-.01,23.36,x1-.6,HT-.01,23.36,x1-.6,HT-.01,23.64,x0+.6,HT-.01,23.64,0,-1,0,[1,.92,.75],1,1);
+  Q(F,x1,0,23,x1,0,24,x1,HT,24,x1,HT,23,-1,0,0,inner);wq(F,x1-.01,23.5,-1,0,1.5,2.05,.5,C3('#0c1218'));       // the wall behind the cab, with its little window
+  Q(F,x0,0,24,x1,0,24,x1,HT,24,x0,HT,24,0,0,-1,inner);                                                       // right-hand wall: the boards hang here
+  Q(F,x0,0,22.4,x1,0,22.4,x1,HT,22.4,x0,HT,22.4,0,0,1,dark);                                                 // left-hand side: a deep rack of shelves
+  Q(F,x0,0,22.4,x0,0,23,x0,HT,23,x0,HT,22.4,1,0,0,dark);Q(F,x1,0,22.4,x1,0,23,x1,HT,23,x1,HT,22.4,-1,0,0,dark);
+  box(F,x0,0,22.4,x1,.15,23,dark);
+  for(const y of [.85,1.5,2.1])box(F,x0,y-.06,22.4,x1,y,23,C3('#566270'),{bot:true});
+  const gc={recorder:'#26262c',lantern:'#a0e0e6',board:'#7a5a3a',crowbar:'#c0392b',water:'#8fd0ff',salt:'#ece8de',candle:'#efe5cf',cross:'#d8b25a'};
+  GEAR.forEach((k,i)=>{ // one of everything on the shelves, to show what is here
+    const flat=k==='board'||k==='crowbar',sx=x0+.4+(i%4)*.9,sy=i<4?1.5:.85;
+    box(F,sx,sy,22.55,sx+(flat?.6:.26),sy+(flat?.1:.34),22.9,C3(gc[k]),{e:k==='lantern'?.5:0});
+  });
+  const zz=23.985; // the whiteboard and the wall map: their pictures are repainted as the case goes on
+  wq(F,25.1,23.99,0,-1,1.1,2.35,1.6,C3('#8a8f98'));wq(F,26.925,23.99,0,-1,1.1,2.35,1.75,C3('#3a2a1c'));
+  Q(S.board,25.85,1.15,zz,24.35,1.15,zz,24.35,2.3,zz,25.85,2.3,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
+  Q(S.tmap,27.75,1.15,zz,26.1,1.15,zz,26.1,2.3,zz,27.75,2.3,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
+}
+const BOARD=cnv(512,392),TMAP=cnv(576,400);
+function paintBoard(){ // the whiteboard: the steps of the plan, ticked off, with the one to do now marked
+  const m=BOARD.getContext('2d'),st=G&&!atTitle()?coach():[],now=st.findIndex(x=>!x.done),hand='"Caveat","Segoe Print","Comic Sans MS",cursive';
+  m.fillStyle='#f1efe6';m.fillRect(0,0,512,392);
+  m.fillStyle='#1c2430';m.font='700 44px '+hand;m.textAlign='left';m.textBaseline='middle';m.fillText('THE PLAN',28,40);
+  m.fillStyle='#b9b6aa';m.fillRect(28,66,456,3);
+  st.forEach((x,i)=>{
+    const y=104+i*46;
+    m.strokeStyle='#1c2430';m.lineWidth=3;m.strokeRect(30,y-14,28,28);
+    if(x.done){m.strokeStyle='#2c8a4a';m.lineWidth=5;m.beginPath();m.moveTo(34,y);m.lineTo(43,y+10);m.lineTo(60,y-16);m.stroke();}
+    m.fillStyle=x.done?'#8d8a80':i===now?'#b3261e':'#1c2430';m.font=(i===now?'700 ':'500 ')+'34px '+hand;m.fillText(x.t,74,y+2);
+    if(i===now){m.fillStyle='#b3261e';m.beginPath();m.moveTo(4,y-10);m.lineTo(22,y);m.lineTo(4,y+10);m.fill();}
+  });
+  m.fillStyle='#5a584f';m.font='500 26px '+hand;m.fillText('Press E to read it all',28,366);
+}
+function paintTMap(){ // the wall map: the house, where everyone is, the closets, and what is still unexplored
+  const m=TMAP.getContext('2d'),k=16;
+  m.drawImage(mapCv,0,0,576,400);
+  if(!G||atTitle())return;
+  m.fillStyle='rgba(0,0,0,.5)';for(const r of ROOMS)if(r.id!=='hall'&&!G.been[r.id])m.fillRect(r.x*k,r.y*k,r.w*k,r.h*k);
+  if(G.lairKnown){const r=lairRoom();m.strokeStyle='#cfe6ff';m.lineWidth=3;m.setLineDash([8,6]);m.strokeRect((r.x-.3)*k,(r.y-.3)*k,(r.w+.6)*k,(r.h+.6)*k);m.setLineDash([]);}
+  m.fillStyle='#f2c27a';for(const d of DOORS)if(d.k==='closet')m.fillRect(d.x*k+3,d.y*k+3,k-6,k-6);
+  for(const q of G.ps){m.fillStyle=q.i?'#8fd0ff':'#f2b347';m.beginPath();m.arc(q.x*k,q.y*k,6,0,Math.PI*2);m.fill();m.strokeStyle='#000';m.lineWidth=2;m.stroke();}
+}
+function truckTex(now){ // repaint the two boards about once a second while anyone is near enough to see them
+  if(now-R3.boardAt<1000)return;R3.boardAt=now;
+  const st=G&&!atTitle()?coach():[],key=st.map(x=>x.done?1:0).join('')+(G&&G.ps?G.ps.map(q=>Math.round(q.x*2)+','+Math.round(q.y*2)).join(';'):'')+(G&&G.lairKnown?'L':'')+Object.keys(G&&G.been||{}).length;
+  if(key===R3.boardKey)return;R3.boardKey=key;
+  paintBoard();paintTMap();
+  for(const [t,c] of [[R3.TX.board,BOARD],[R3.TX.tmap,TMAP]]){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);}
+}
 function buildWorld(){
-  const S={floor:mkB(4),map:mkB(80),wall:mkB(700),wood:mkB(200),side:mkB(60),stone:mkB(2),flat:mkB(3000)};
+  const S={floor:mkB(4),map:mkB(80),wall:mkB(700),wood:mkB(200),side:mkB(60),stone:mkB(2),board:mkB(2),tmap:mkB(2),flat:mkB(3000)};
   const F=S.flat;
   Q(F,-70,-.03,95,106,-.03,95,106,-.03,-45,-70,-.03,-45,0,1,0,C3('#10160e'));          // dark ground running off past the fence
   Q(S.floor,0,0,MH,MW,0,MH,MW,0,0,0,0,0,0,1,0,WHITE,1,0,0,1,1,0);
@@ -2681,17 +2748,10 @@ function buildWorld(){
   for(const [x] of WINS){wq(F,x,22.012,0,1,1.12,2.82,1.56,C3('#8d877b'));wq(F,x,22.05,0,1,1.2,2.74,.07,C3('#6f695e'));wq(F,x,22.05,0,1,1.93,2.0,1.4,C3('#6f695e'));}
   box(F,12.02,0,22.3,12.98,1.55,22.46,C3('#6d6e74'));                                     // headstone: its face is lettered for each case
   Q(S.stone,12.02,0,22.465,12.98,0,22.465,12.98,1.55,22.465,12.02,1.55,22.465,0,0,1,WHITE,1,0,0,1,1,0);
-  const tb=C3('#2c3a4a');                                                                // the truck, back doors open
-  box(F,24.15,.55,22.2,27.5,2.75,23.8,tb,{bot:true});box(F,27.5,.55,22.25,28.85,2.05,23.75,C3('#33414f'),{bot:true});
-  box(F,27.9,1.35,22.24,28.86,1.95,23.76,C3('#0c1218'));
-  for(const wx of [24.6,27.7])for(const wz of [22.08,23.64])box(F,wx,0,wz,wx+.75,.75,wz+.28,C3('#0b0b0d'));
-  Q(F,24.14,.6,22.3,24.14,.6,23.7,24.14,2.7,23.7,24.14,2.7,22.3,-1,0,0,C3('#f2c27a'),1,.8);
-  for(const y of [1.2,1.8,2.3])wq(F,24.13,23,-1,0,y,y+.07,1.4,C3('#3a2a1c'));
-  box(F,24.15,.6,22.12,24.95,2.7,22.19,tb);box(F,24.15,.6,23.81,24.95,2.7,23.88,tb);
-  wq(F,24.13,22.25,-1,0,.75,.95,.08,C3('#ff3a2a'),1,1);wq(F,24.13,23.75,-1,0,.75,.95,.08,C3('#ff3a2a'),1,1);
+  buildTruck(S);
   const seen=new Set();                                                                  // furniture, grouped the way the overhead map groups it
   for(let z=0;z<MH;z++)for(let x=0;x<MW;x++){
-    const c=MAP[z][x];if('.#DCg,rVh'.includes(c)||seen.has(x+z*MW))continue;
+    const c=MAP[z][x];if('.#DCTg,rVh'.includes(c)||seen.has(x+z*MW))continue;
     const tiles=[],st=[[x,z]];seen.add(x+z*MW);
     while(st.length){const [a,b]=st.pop();tiles.push([a,b]);for(const [dx,dz] of D8.slice(0,4)){const nx=a+dx,nz=b+dz;if(tile(nx,nz)===c&&!seen.has(nx+nz*MW)){seen.add(nx+nz*MW);st.push([nx,nz]);}}}
     let x0=MW,z0=MH,x1=0,z1=0;for(const [a,b] of tiles){x0=Math.min(x0,a);z0=Math.min(z0,b);x1=Math.max(x1,a);z1=Math.max(z1,b);}
@@ -2796,7 +2856,7 @@ function init3D(){
     gl.uniform1i(U.uTex,0);gl.uniform1i(U.uGrid,1);
     gl.uniform4fv(U.uRoom,new Float32Array(ROOMS.flatMap(r=>[r.x,r.y,r.w,r.h])));
     const one=cnv(1,1),o2=one.getContext('2d');o2.fillStyle='#fff';o2.fillRect(0,0,1,1);
-    const TX={white:tex(one),floor:tex(floorCanvas(),{near:1}),map:tex(mapCv,{near:1}),wall:tex(wallCanvas(),{rep:'x'}),wood:tex(woodCanvas(),{rep:1}),side:tex(sidingCanvas(),{rep:1}),atlas:tex(atlasCanvas()),stone:(paintStone(null),tex(STONE))};
+    const TX={white:tex(one),floor:tex(floorCanvas(),{near:1}),map:tex(mapCv,{near:1}),wall:tex(wallCanvas(),{rep:'x'}),wood:tex(woodCanvas(),{rep:1}),side:tex(sidingCanvas(),{rep:1}),atlas:tex(atlasCanvas()),stone:(paintStone(null),tex(STONE)),board:(paintBoard(),tex(BOARD)),tmap:(paintTMap(),tex(TMAP))};
     const grid=new Uint8Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)grid[x+y*MW]=MAP[y][x]==='#'?255:0;
     const gt=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gt);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
@@ -2813,7 +2873,7 @@ function init3D(){
     const D={flat:mesh(mkB(1500)),alpha:mesh(mkB(60)),add:mesh(mkB(300))};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);
     c.addEventListener('webglcontextlost',e=>{e.preventDefault();R3=null;});
-    R3={c,U,TX,S,D,stoneKey:'',grid,gk:''};
+    R3={c,U,TX,S,D,stoneKey:'',grid,gk:'',boardAt:0,boardKey:''};
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R3)R3.stoneKey=null;}); // cut the letters again once the proper font has arrived
   }catch(err){console.error('The 3D view could not start',err);R3=null;}
 }
@@ -2914,7 +2974,7 @@ function scene3D(now){
   if(!title&&p.light&&!p.down&&!p.hidden){torch=1;if(f&&(hunting||(g.ent.state!=='gone'&&dist(g.ent,p)<3.5)))torch=flickOn(now*1.7+5)?1:1-.9*f;}
   if(!title&&!p.down&&!p.hidden&&holding(p,'lantern'))pl(CAM.x+CAM.hx*.3,1.7,CAM.z+CAM.hz*.3,4.6,.42,.9,.95,1);
   const ff=.75+.1*Math.sin(now*.011)+.06*Math.sin(now*.037);
-  pl(22,.7,11.8,6,1.8*ff,.76*ff,.25*ff,1);pl(23.5,1.7,23,5.5,1.2,.89,.53,0);
+  pl(22,.7,11.8,6,1.8*ff,.76*ff,.25*ff,1);pl(26,2.1,23.5,4.8,1.3,1.02,.72,0); // the fire, and the light inside the truck
   for(let i=0;i<5;i++){const h=.32+.16*Math.sin(now*.012+i*1.7)+.1*Math.sin(now*.031+i);spr(AD,'flame',21.42+i*.29,.14+h/2,11.42,.3,h,i%2?[1,.5,.16]:[1,.72,.3],1,1,true);}
   spr(AD,'glow',22,.5,11.5,2.2,1.6,[1,.42,.15],.3*ff,1,true);
   const lit=g.candles.filter(c=>c.lit).map(c=>[Math.hypot(c.x-CAM.x,c.y-CAM.z),c]).sort((a,b)=>a[0]-b[0]).slice(0,6);
@@ -3009,6 +3069,7 @@ function render3D(now){
   if(dt>0&&dt<200){CAM.ft=CAM.ft*.94+dt*.06;CAM.slow=CAM.ft>30?CAM.slow+1:0;if(CAM.slow>120&&CAM.scale>.6){CAM.scale=Math.max(.6,CAM.scale*.8);CAM.slow=0;CAM.ft=16;c.width=Math.round(W*CAM.scale);c.height=Math.round(H*CAM.scale);}}
   const sk=G.mode==='title'?'':G.type+G.name+(G.peace?'+':'');
   if(sk!==R3.stoneKey){R3.stoneKey=sk;stoneTex(sk?G:null);}
+  truckTex(now);
   if(!atTitle())fpMoments();
   setCam();
   const {torch,n,t2,q}=scene3D(now);
@@ -3033,7 +3094,7 @@ function render3D(now){
     gl.bindTexture(gl.TEXTURE_2D,t);gl.drawArrays(gl.TRIANGLES,0,B.n/VS);
   };
   gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(U.uAdd,0);
-  draw(S.floor,TX.floor);draw(S.map,TX.map);draw(S.wall,TX.wall);draw(S.wood,TX.wood);draw(S.side,TX.side);draw(S.stone,TX.stone);draw(S.flat,TX.white);draw(D.flat,TX.white,true);
+  draw(S.floor,TX.floor);draw(S.map,TX.map);draw(S.wall,TX.wall);draw(S.wood,TX.wood);draw(S.side,TX.side);draw(S.stone,TX.stone);draw(S.board,TX.board);draw(S.tmap,TX.tmap);draw(S.flat,TX.white);draw(D.flat,TX.white,true);
   gl.enable(gl.BLEND);gl.depthMask(false);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);draw(D.alpha,TX.atlas,true);
   gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(U.uAdd,1);draw(D.add,TX.atlas,true);
@@ -3074,7 +3135,7 @@ function hud3D(now){ // the few things drawn over the 3D picture
     const s=project(q.x,q.down?.7:2.72,q.y);
     if(s){ctx.font='600 13px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle=`rgba(${SKIN[q.i].ring},.85)`;ctx.fillText(q.down?pname(q)+' is down':pname(q),s[0],s[1]);ctx.textAlign='left';}
   }
-  const rm=roomAt(p.x,p.y),nm=rm?rm.name:p.y>=21.5?'the yard':'a doorway';
+  const rm=roomAt(p.x,p.y),nm=rm?rm.name:tile(Math.floor(p.x),Math.floor(p.y))==='T'?'inside the truck':p.y>=21.5?'the yard':'a doorway';
   ctx.font='italic 18px "IM Fell English",Georgia,serif';ctx.fillStyle='rgba(236,231,219,.55)';ctx.fillText(nm[0].toUpperCase()+nm.slice(1),16,H-16);
   const held=p.carry?{k:p.carry}:p.slots[p.sel];
   if(held&&!p.hidden){ctx.save();ctx.translate(W-76,H-70);ctx.scale(4.2,4.2);ctx.globalAlpha=.92;drawThing(held.k,0,0,now,null);ctx.restore();X=ctx;}

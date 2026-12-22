@@ -374,8 +374,8 @@ const MAP=[
   row('#','..........C','#','............','#','........C','#'),
   row('#'.repeat(18),'D','#'.repeat(17)),
   row('g'.repeat(12),'h','g'.repeat(5),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
-  row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','VVVVV','g'.repeat(7)),
-  row('g'.repeat(18),',','g'.repeat(17)),
+  row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','TTTTV','g'.repeat(7)),
+  row('g'.repeat(18),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
 ];
 if(MAP.length!==MH||MAP.some(r=>r.length!==MW)) console.error('Map size is off',MAP.map(r=>r.length));
 const ROOMS=[
@@ -499,7 +499,7 @@ let X=ctx;
 const tile=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?'#':MAP[y][x];
 const SHUT=new Uint8Array(MW*MH); // 1 wherever a door stands shut right now
 const opaque=(x,y)=>x<0||y<0||x>=MW||y>=MH||MAP[y][x]==='#'||SHUT[x+y*MW]===1; // walls and shut doors: nothing sees or shines through them
-const FLOOR=new Set(['.','D','C','g',',','r']); // C is the floor of a closet
+const FLOOR=new Set(['.','D','C','T','g',',','r']); // C is the floor of a closet, T the aisle inside the truck
 const walkP=(x,y)=>FLOOR.has(tile(x,y))&&!SHUT[x+y*MW];
 const walkE=(x,y)=>y<21&&tile(x,y)==='.'; // it walks round furniture like you do and opens doors, but never leaves the house or steps into a closet
 const inHouse=p=>p.y<21.2;
@@ -535,6 +535,16 @@ let shutKey='';
 function syncDoors(){ // keep the map of shut doors in step with the game
   const k=G&&G.doors?G.doors.join(''):'';if(k===shutKey)return;shutKey=k;
   DOORS.forEach((d,i)=>{SHUT[d.x+d.y*MW]=k&&G.doors[i]?1:0;});
+}
+const STATIONS=[{tab:0,x0:24.4,x1:27.6,y:23,label:'Take gear from the shelves'},{tab:1,x0:24.4,x1:25.8,y:24,label:'Read the plan on the whiteboard'},{tab:2,x0:26.2,x1:27.6,y:24,label:'Look at the map on the wall'}];
+function truckStation(p){ // inside the truck: the shelves, the whiteboard or the map, whichever you are nearest to and facing
+  if(tile(Math.floor(p.x),Math.floor(p.y))!=='T')return null;
+  let b=null,bs=9;
+  for(const s of STATIONS){
+    const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,sc=d-.8*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d;
+    if(d<1.6&&sc<bs){bs=sc;b=s;}
+  }
+  return b&&{k:'truck',label:b.label,o:b.tab};
 }
 function doorNear(p){let b=-1,bd=1.5;DOORS.forEach((d,i)=>{const dd=Math.hypot(d.x+.5-p.x,d.y+.5-p.y);if(dd<bd){bd=dd;b=i;}});return b;}
 function doorAsk(p,i){ // what E does to the door beside you
@@ -659,7 +669,7 @@ function newGame(type,mode='brief'){
     truck:{recorder:2,lantern:2,board:1,crowbar:1,cross:2,stash:[]},
     ev:Object.fromEntries(SIGN_KEYS.map(k=>[k,0])),wrong:[],read:{},log:[],unread:0,seen:{},
     sched:{music:rand(20,32),scratch:rand(14,26),photo:rand(22,36)},
-    ps:coop?[mkPlayer(0,22.6,23.5),mkPlayer(1,21.5,23.5)]:[mkPlayer(0,22.6,23.5)],
+    ps:(coop?[mkPlayer(0,26.5,23.5),mkPlayer(1,25.5,23.5)]:[mkPlayer(0,26.5,23.5)]).map(q=>(q.a=Math.PI,q)), // everyone starts inside the truck, facing the open back doors
     ent:{x:heart.x,y:heart.y,state:'roam',path:[],wait:2,t:0,vis:0,stun:0,hunt:0,cd:ty.early?30:45,ev:7,hc:1,lx:0,ly:0,see:0,rp:0},
     candles:[],circles:[],crosses:[],proj:[],fx:[],shards:[],offer:null,
     lights:{},flick:{},fOff:{},
@@ -853,7 +863,7 @@ function nearby(p){
   if(p.hidden)return doorAsk(p,DOORI[Math.floor(p.x)+Math.floor(p.y)*MW]);
   const fallen=G.ps.find(q=>q!==p&&q.down&&dist(q,p)<1.4);
   if(fallen)return {k:'pray',label:`Pray over ${pname(fallen)}`,o:fallen};
-  if(dist(p,TRUCK)<1.5)return {k:'truck',label:'Step into the truck'};
+  const ts=truckStation(p);if(ts)return ts;
   if(huntOn()){const hd=doorNear(p);if(hd>=0)return doorAsk(p,hd);} // when it hunts, the door beside you comes first
   if(!G.peace){
     if(G.rite.started){if(dist(p,spotFor(G.rite.need))<1.7)return farewellAsk(p,{k:'finale',label:'Resume the farewell',need:G.rite.need});}
@@ -883,7 +893,7 @@ function canOffer(need){
 function interact(i){
   if(guest()){ // the truck opens on your own screen; everything else is asked of the host's game
     const nb=i===ME?nearby(G.ps[ME]):null;
-    if(nb&&nb.k==='truck'){G.mode='truck';G.leaveArm=false;screen('truck');}else if(nb)NET.acts.push(['interact']);
+    if(nb&&nb.k==='truck'){G.mode='truck';G.ttab=nb.o;G.leaveArm=false;screen('truck');}else if(nb)NET.acts.push(['interact']);
     return;
   }
   const p=G.ps[i];if(!p||p.down||p.chan||G.piano===i)return;
@@ -891,7 +901,7 @@ function interact(i){
   const n=nearby(p);if(!n)return;
   if(n.k==='door')useDoor(p,n.o);
   else if(n.k==='pray'){if(huntOn()){say('Not while it hunts.','danger');return;}p.chan={k:'pray',t:0,dur:2.5,o:n.o.i};sfx.hum();}
-  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.leaveArm=false;screen('truck');}
+  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.ttab=n.o;G.leaveArm=false;screen('truck');}
   else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
   else if(n.k==='finale')beginFinale(i,n.need);
   else if(n.k==='pick')pickUp(i,n.o);
@@ -1325,6 +1335,7 @@ function update(dt){
 function floorTile(x,y,r){
   const px=x*T,py=y*T,c=MAP[y][x];
   if(y>=22){
+    if(c==='T'){R(px,py,T,T,'#4a4f58');R(px,py,T,1,'#3a3f48');R(px+T/2,py,1,T,'#40454e');for(let i=0;i<4;i++)R(px+5+i*7,py+T/2+6,3,1,'#5a606a');return;} // steel floor
     if(c===','){R(px,py,T,T,'#3a3731');for(let i=0;i<6;i++)R(px+hash(x*5+i,y)*28,py+hash(y*7+i,x)*28,3,3,i%2?'#4a463e':'#2e2b26');return;}
     R(px,py,T,T,'#1c2618');for(let i=0;i<10;i++){const h=hash(x*9+i,y*3+i),k=hash(y*11+i,x*5+i);R(px+h*30,py+k*28,1,4,h>.5?'#2b3a24':'#141c12');}
     if(c==='r'){X.fillStyle='#3a2a1c';ell(px+T/2,py+T/2,13,9);X.fillStyle='#2a1d12';ell(px+T/2,py+T/2+2,11,6);}
@@ -1364,14 +1375,13 @@ function furn(c,x,y,w,h,tiles){
     case 'p':R(x+1,y+2,w-2,h-8,'#141118');R(x+3,y+h-11,w-6,9,'#e8e4da');for(let i=0;x+6+i*5<x+w-6;i++)if(i%7!==2&&i%7!==6)R(x+6+i*5,y+h-11,3,5,'#141118');break;
     case 'f':R(x,y,w,h,'#5a2b22');for(let j=0;j<4;j++)for(let i=0;i<8-(j%2);i++)R(x+i*8+(j%2)*4,y+j*8,7,7,'#6a3428');R(x-3,y,w+6,5,'#3d2a22');R(x+8,y+10,w-16,h-10,'#120707');break;
     case 'h':X.fillStyle='rgba(0,0,0,.4)';rr(x+9,y+8,18,22,8);X.fill();X.fillStyle='#6d6e74';rr(x+7,y+5,18,24,8);X.fill();R(x+15,y+10,2,12,'#4a4b50');R(x+11,y+14,10,2,'#4a4b50');break;
-    case 'V':
-      X.fillStyle='rgba(0,0,0,.45)';rr(x+4,y+6,w,h-4,10);X.fill();
-      for(const wx of [x+18,x+w-44])for(const wy of [y-1,y+h-5])R(wx,wy,22,6,'#0d0d10');
-      X.fillStyle='#2c3a4a';rr(x+2,y+2,w-4,h-4,10);X.fill();
-      X.fillStyle='#3a4b5e';rr(x+16,y+8,w-52,h-16,6);X.fill();
-      X.fillStyle='#16202b';rr(x+w-32,y+8,22,h-16,5);X.fill();
-      R(x+2,y+10,7,h-20,'#f2c27a');R(x-6,y+4,9,4,'#33414f');R(x-6,y+h-8,9,4,'#33414f');
-      R(x+30,y+h/2-1,w-70,2,'#4a5c70');
+    case 'V': // the truck with its roof cut away: shelves down one side, the whiteboard and map down the other, the cab ahead
+      R(x,y,w-T,T,'#2c3a4a');R(x,y+2*T,w-T,T,'#2c3a4a');
+      X.fillStyle='#33414f';rr(x+w-T,y+1,T+10,h-2,8);X.fill();X.fillStyle='#16202b';rr(x+w+1,y+10,6,h-20,3);X.fill();
+      R(x+3,y+8,w-T-6,T-10,'#1d2733');
+      for(let i=0;i<8;i++)R(x+7+i*15,y+11,10,T-17,['#26262c','#a0e0e6','#7a5a3a','#c0392b','#8fd0ff','#ece8de','#efe5cf','#d8b25a'][i]);
+      R(x+3,y+2*T+2,w-T-6,T-10,'#1d2733');R(x+11,y+2*T+3,48,7,'#ecebe4');R(x+68,y+2*T+3,52,7,'#b9a57c');
+      R(x-9,y+T-4,10,4,'#33414f');R(x-9,y+2*T,10,4,'#33414f');
       break;
   }
 }
@@ -1384,7 +1394,7 @@ function buildMap(){
   for(let y=0;y<MH-1;y++)for(let x=0;x<MW;x++)if(opaque(x,y)&&!opaque(x,y+1)){const g=m.createLinearGradient(0,(y+1)*T,0,(y+1)*T+8);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x*T,(y+1)*T,T,8);}
   const seen=new Set();
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-    const c=MAP[y][x];if('.#DCg,r'.includes(c)||seen.has(x+y*MW))continue;
+    const c=MAP[y][x];if('.#DCTg,r'.includes(c)||seen.has(x+y*MW))continue;
     const tiles=[],st=[[x,y]];seen.add(x+y*MW);
     while(st.length){const [a,b]=st.pop();tiles.push([a,b]);for(const [dx,dy] of D8.slice(0,4)){const nx=a+dx,ny=b+dy;if(tile(nx,ny)===c&&!seen.has(nx+ny*MW)){seen.add(nx+ny*MW);st.push([nx,ny]);}}}
     let x0=MW,y0=MH,x1=0,y1=0;for(const [a,b] of tiles){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
@@ -1527,7 +1537,7 @@ function drawDark(now){
   dc.fillStyle=g.peace?'rgba(2,3,8,.3)':'rgba(2,3,8,.955)';dc.fillRect(0,0,dk.width,dk.height);
   dc.globalCompositeOperation='destination-out';
   dc.fillStyle='rgba(0,0,0,.42)';dc.fillRect(0,22*s-2,dk.width,3*s+2);
-  cut(25.5,23,poly(25.5,23,0,Math.PI*2,40,4.5),4.5,.9);
+  cut(26,23.5,poly(26,23.5,0,Math.PI*2,40,4.5),4.5,.9);
   for(const r of ROOMS){
     if(!g.lights[r.id])continue;
     let a=.88;
@@ -1556,7 +1566,7 @@ function drawGlows(now,ea){
   const g=G;
   ctx.globalCompositeOperation='lighter';
   glow(FIRE.x,FIRE.y-.2,2.4,[255,110,40],.16*(.8+.2*Math.sin(now*.011)));
-  glow(24.3,23,2.6,[255,190,110],.16);
+  glow(26,23.5,2.6,[255,190,110],.16);
   for(const c of g.candles)if(c.lit){const fl=.8+.2*Math.sin(now*.03+c.x*5);glow(c.x,c.y,1.3,[255,140,60],.1*fl);glow(c.x,c.y-.1,.35,[255,190,90],.6*fl);glow(c.x,c.y-.1,.12,[255,240,200],.9);}
   for(const c of g.crosses)if(c.ch>0)glow(c.x,c.y,.6,[255,210,120],.12);
   for(const p of g.ps)if(!p.down&&!p.hidden&&holding(p,'lantern'))glow(p.x,p.y,2.2,[150,220,230],.12);
@@ -1797,8 +1807,8 @@ function truckGear(){
 function truckHTML(){
   const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap();
   const tabs=['Gear','The plan','The map'].map((x,i)=>`<button class="segb${i===tab?' on':''}" data-act="ttab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
-  return `<div class="scr truck"><h2>Inside the truck</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
-    <p style="text-align:center"><button class="btn" data-act="closeTruck">Leave truck</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
+  return `<div class="scr truck"><h2>${['The gear shelves','The plan','The map'][tab]}</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
+    <p style="text-align:center"><button class="btn" data-act="closeTruck">Step back</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
 }
 function roomOf(k){const it=G.items.find(x=>x.k===k);return it?where(it.x,it.y):'';}
 function howToGive(need){ // the last step, spelled out: what to fetch, from where, and where to take it
@@ -1818,6 +1828,7 @@ function coach(){ // the plan on the whiteboard: every step, which are done, and
   const left=NEED_KEYS.filter(possible),lair=G.lairKnown?lairRoom().name:'',room=lair?'the '+lair:'the room it keeps to',st=[];
   const names=a=>listNeeds(a.map(n=>NEEDS[n].n.toLowerCase())),sg=a=>listNeeds(a.map(k=>SIGNS[k].n.toLowerCase()));
   const unseen=ROOMS.filter(r=>r.id!=='hall'&&!G.been[r.id]).map(r=>'the '+r.name);
+  st.push({t:'Take gear from the shelves',done:G.ps.some(q=>q.slots.some(Boolean))||G.items.some(it=>!IT[it.k].found),d:'You each have three hands. A good first load is a recorder, the spirit board and the lantern. Come back for holy water, salt, candles or a crucifix when it turns angry.'});
   st.push({t:'Find the room it keeps to',done:!!lair,d:lair?`It lingers in the ${lair}. The faint frost on the floor there is the cold spot.`:`Walk the house until your breath fogs: that is the room. ${unseen.length?`Nobody has looked in ${listNeeds(unseen)} yet.`:'You have been in every room: go back and stand in each one for a moment.'}`});
   const how={whisper:`drop a recorder (G) in ${room}`,board:`drop the spirit board (G) in ${room}`,echo:`stand in ${room} holding the lantern`};
   const todo=['whisper','board','echo'].filter(k=>G.ev[k]===0),got=SIGN_KEYS.filter(k=>G.ev[k]===1),out=SIGN_KEYS.filter(k=>G.ev[k]===-1);
@@ -1883,7 +1894,7 @@ const SCREENS={
     <ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
     <p>Find the room where your breath fogs, gather evidence, and search the house. The journal beside the game narrows down what it wants. The longer you take, the angrier it gets.</p>
     ${G.coop?(G.online?DUO_NET:DUO):''}
-    <button class="btn" data-act="enter">Go to the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Choose another case</button>'}
+    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Choose another case</button>'}
   </div>`;},
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
   truck:truckHTML,
@@ -1905,7 +1916,7 @@ function screen(k){
   o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
 }
-function enterHouse(){G.mode='truck';screen('truck');say('The truck is safe. The house is not. Find the room where your breath fogs.','',7);}
+function enterHouse(){G.mode='play';screen(null);say('You are inside the truck. Press E at the shelves for gear, at the whiteboard for the plan, and at the wall map for the house.','gold',10);}
 function toTitle(){G=newGame(pick(Object.keys(TYPES)),'title');screen('title');}
 function pause(){G.mode='pause';screen('pause');}
 function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
@@ -2180,8 +2191,8 @@ function netUp(link){
   ME=0;
   if(atTitle()){G.mode='title';screen('title');return;}
   const back=G.coop; // they walked in on a case already under way
-  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,21.5,23.5));}
-  G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are by the truck.','gold',6);
+  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,25.5,23.5));}
+  G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are in the truck.','gold',6);
 }
 function netDown(){
   if(!NET.on)return;
