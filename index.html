@@ -406,7 +406,7 @@ const TYPES={
     rules:['Slow and easy to outwalk, but mid-hunt it can vanish and reappear close to you. Listen for the rush of air.','Holy water ends its hunts at once.','While you speak the farewell it sings. When the hum rises, stop typing until it falls silent.'],
     names:['AGNES MARROW','ODILE FENN','CLARA VOSKE','ROSE HALLORAN']},
   rattler:{name:'The Rattler',kind:'Poltergeist',speed:2.6,huntMult:1,eye:[255,255,255],eyeY:-.17,tag:'Throws whatever is not nailed down.',
-    story:'A restless child who never left the house after the fever.',
+    story:'Someone the fever took apart. What is left drifts through the house under an old hat.',
     rules:['Hunts at an ordinary, steady pace. No tricks, just persistence.','It hurls cups, books and plates at you.','A salt ring around you catches what it throws, but every hit wears the ring away.','A hit on whoever speaks the farewell scatters the word they were on.'],
     names:['WILLEM ASHE','MERCY DOVE','EZRA HOLT','PIP CALLOWAY']},
   umbral:{name:'The Umbral',kind:'Shadow',speed:3.25,huntMult:1,eye:[190,165,255],eyeY:-.05,tag:'Eats the light.',
@@ -1564,10 +1564,11 @@ function drawEnt(now){
     X.fillStyle='rgba(205,215,235,.8)';X.beginPath();X.moveTo(0,-16);X.bezierCurveTo(13,-8,12+sw,12,4+sw,20);X.lineTo(-4+sw,20);X.bezierCurveTo(-12+sw,12,-13,-8,0,-16);X.fill();
     X.fillStyle='rgba(235,240,250,.9)';circ(0,-11,6);X.fillStyle='rgba(20,24,36,.85)';ell(0,-10,3.5,4.2);
   }else if(G.type==='rattler'){
-    const j=()=>(Math.random()-.5)*3;
-    X.strokeStyle='#2a2522';X.lineWidth=2.2;X.lineCap='round';
-    for(const [ax,ay,bx,by] of [[-4,0,-12,6],[4,0,12,6],[-3,6,-8,14],[3,6,8,14]]){X.beginPath();X.moveTo(ax,ay);X.lineTo((ax+bx)/2+j(),(ay+by)/2+j());X.lineTo(bx+j(),by+j());X.stroke();}
-    X.fillStyle='#3a332e';ell(0,3,6,8);X.fillStyle='#ece4d8';circ(0,-5,5.5);X.fillStyle='#000';circ(-2,-5.5,1.4);circ(2,-5.5,1.4);
+    const j=()=>(Math.random()-.5)*2.4; // seen from above: an old dark hat, and what hangs beneath it trailing out behind
+    X.strokeStyle='rgba(150,44,52,.95)';X.lineWidth=2.4;X.lineCap='round';
+    for(const [bx,by] of [[-6,15],[0,20],[6,14]]){X.beginPath();X.moveTo(0,5);X.quadraticCurveTo(bx*.5+j(),by*.5+j(),bx+j(),by+j());X.stroke();}
+    X.fillStyle='#7c2a32';ell(0,8,5.5,6);X.fillStyle='#b04a50';circ(-1.5,7,2);
+    X.fillStyle='#14110f';circ(0,-2,10.5);X.fillStyle='#2a231c';circ(0,-2,6.2);X.strokeStyle='#4a3d30';X.lineWidth=1.3;X.beginPath();X.arc(0,-2,6.4,0,Math.PI*2);X.stroke();
   }else if(G.type==='umbral'){
     const gr=X.createRadialGradient(0,0,2,0,0,22);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(.6,'rgba(0,0,0,.7)');gr.addColorStop(1,'rgba(0,0,0,0)');
     X.fillStyle=gr;circ(0,0,22);X.strokeStyle='rgba(0,0,0,.8)';X.lineWidth=3;X.lineCap='round';
