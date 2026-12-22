@@ -1892,7 +1892,7 @@ function openJournal(){if(G.mode!=='play')return;G.mode='journal';G.jsince=G.jla
 function jtab(d,abs){G.jtab=abs?d:((G.jtab||0)+d+3)%3;screen('journal');}
 const kb=s=>s.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ');
 const KEYS_P1=solo=>[
-  ...(FP()?[[kb('W A S D'),`Walk and sidestep. Hold ${kb('Shift')} to run`],['Mouse',`Look around. Click the view to take the mouse; ${kb('Esc')} lets it go`],[kb('\u2190 \u2192'),'Turn without the mouse'],[kb('[ ]'),'Look slower or faster']]
+  ...(FP()?[[kb('W A S D'),`Walk and sidestep. Hold ${kb('Shift')} to run`],['Mouse',`Look around. Click the view to take the mouse; ${kb('Esc')} lets it go`],[kb('\u2190 \u2192'),'Turn without the mouse'],[kb('[ ]'),'Look slower or faster'],[kb('- ='),'Draw the house narrower or wider']]
     :[[kb('W A S D')+(solo?' or arrows':''),`Walk. Hold ${kb('Shift')} to run`],['Mouse','Aim your torch and your throws']]),
   [kb('V'),'Switch between first person and the overhead view'],
   [kb('1 2 3')+' or scroll','Choose a hand'],
@@ -2156,6 +2156,8 @@ addEventListener('keydown',e=>{
     case 'KeyV':toggleView();break;
     case 'BracketLeft':lookSpeed(.8);break;
     case 'BracketRight':lookSpeed(1.25);break;
+    case 'Minus':widen(-.1);break;
+    case 'Equal':widen(.1);break;
     case 'Escape':case 'KeyP':pause();break;
   }
 });
@@ -2505,11 +2507,16 @@ const CAM={pitch:0,locked:false,drag:false,escAt:0,push:0,scale:Math.min(DPR,1.5
 if(OPT.view!=='2d')OPT.view='3d';
 if(!(OPT.sens>0))OPT.sens=1;
 let gl=null,R3=null;
+// HS: how many times wider than its map the house is drawn in first person (jcook, 2026-12-22: "everything is so narrow ... i'd expand the
+// width of everything by 50% jus to see where it lands"). The map and the rules do not change: every place is stretched sideways on its way
+// to the screen, heights stay as they are, and anything sized "as you see it" (figures, glows, pictures of things) is narrowed back to match.
+let HS=1.5;
 const FP=()=>!!R3&&OPT.view==='3d'&&!!G&&(!G.coop||!!G.online); // two on one screen share the overhead view; online, each has their own
 const WHITE=[1,1,1];
 const C3=(()=>{const m={};return h=>m[h]||(m[h]=[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]);})();
 const WALLC={nursery:C3('#93a7bd'),master:C3('#b08a94'),study:C3('#8a9474'),hall:C3('#b9aa8e'),kitchen:C3('#cdc4a6'),living:C3('#a87868'),bath:C3('#a3c0c0'),parlor:C3('#76999a')};
-const WINS=[[4.5,'kitchen'],[8.5,'kitchen'],[15,'living'],[21.5,'living'],[28.5,'parlor'],[32.5,'parlor']];
+const WINS=[[4.5,'kitchen'],[8.5,'kitchen'],[15.5,'living'],[21.5,'living'],[28.5,'parlor'],[32.5,'parlor']]; // windows in the front wall, two tiles wide each
+const WINX=new Set(WINS.flatMap(w=>[Math.floor(w[0]),Math.floor(w[0])+1])),WY0=1.33,WY1=2.75; // which wall tiles they are, and the sill and head heights
 const BOOKC=['#6a2a2a','#2f4a5a','#7a6a3a','#3a4a2a','#5a3a5a','#8a7a6a'];
 // where each picture sits in the sprite sheet: x, y, width, height in pixels of a 1024 square
 const SPR={widow:[0,0,256,512],rattler:[256,0,256,512],umbral:[512,0,256,512],keeper:[768,0,256,512],
@@ -2571,16 +2578,16 @@ function Q(B,ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,c,a=1,e=0,u0=0,v0=0,u1
 // a box wrapped in a picture that repeats (wood, cloth, brick). k: how many tiles one repeat covers. o.up: the grain runs up the sides, not along them.
 const tintOf=(h,k)=>C3(h).map(v=>Math.min(1.7,v*k));
 function tbox(B,x0,y0,z0,x1,y1,z1,c,k=1,o={}){
-  const e=o.e||0,s=(ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,ua,va,ub,vb)=>{
-    if(o.up)Q(B,bx,by,bz,cx,cy,cz,dx,dy,dz,ax,ay,az,nx,ny,nz,c,1,e,va/k,ub/k,vb/k,ua/k);
-    else Q(B,ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,c,1,e,ua/k,va/k,ub/k,vb/k);
+  const e=o.e||0,h=k/HS,s=(ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,ua,va,ub,vb)=>{ // h: sideways the picture repeats as often as you see it, not as the map has it
+    if(o.up)Q(B,bx,by,bz,cx,cy,cz,dx,dy,dz,ax,ay,az,nx,ny,nz,c,1,e,va/k,ub/h,vb/k,ua/h);
+    else Q(B,ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,c,1,e,ua/h,va/k,ub/h,vb/k);
   };
   s(x0,y0,z1,x1,y0,z1,x1,y1,z1,x0,y1,z1,0,0,1,x0,y0,x1,y1);
   s(x1,y0,z0,x0,y0,z0,x0,y1,z0,x1,y1,z0,0,0,-1,x1,y0,x0,y1);
   s(x1,y0,z1,x1,y0,z0,x1,y1,z0,x1,y1,z1,1,0,0,z1,y0,z0,y1);
   s(x0,y0,z0,x0,y0,z1,x0,y1,z1,x0,y1,z0,-1,0,0,z0,y0,z1,y1);
-  if(o.top!==false)Q(B,x0,y1,z1,x1,y1,z1,x1,y1,z0,x0,y1,z0,0,1,0,c,1,e,x0/k,z1/k,x1/k,z0/k);
-  if(o.bot)Q(B,x0,y0,z0,x1,y0,z0,x1,y0,z1,x0,y0,z1,0,-1,0,c,1,e,x0/k,z0/k,x1/k,z1/k);
+  if(o.top!==false)Q(B,x0,y1,z1,x1,y1,z1,x1,y1,z0,x0,y1,z0,0,1,0,c,1,e,x0/h,z1/h,x1/h,z0/h);
+  if(o.bot)Q(B,x0,y0,z0,x1,y0,z0,x1,y0,z1,x0,y0,z1,0,-1,0,c,1,e,x0/h,z0/h,x1/h,z1/h);
 }
 function box(B,x0,y0,z0,x1,y1,z1,c,o={}){
   const e=o.e||0;
@@ -2596,7 +2603,7 @@ function mapTop(B,x0,z0,x1,z1,y){Q(B,x0,y,z1,x1,y,z1,x1,y,z0,x0,y,z0,0,1,0,WHITE
 // wood trim: a flat strip standing on a wall (door casings), and one side of a wall tile inside a doorway. up: the grain runs upward.
 const TRIM=[.31,.235,.185],KW=1.2; // the dark stained wood of the doors, their frames and the skirting of doorways
 function wqt(B,px,pz,nx,nz,y0,y1,w,c,up){
-  const tx=-nz*w/2,tz=nx*w/2,s0=(px-tx)*Math.abs(nz)+(pz-tz)*Math.abs(nx),s1=(px+tx)*Math.abs(nz)+(pz+tz)*Math.abs(nx);
+  const tx=-nz*w/2,tz=nx*w/2,s0=((px-tx)*Math.abs(nz)+(pz-tz)*Math.abs(nx))*HS,s1=((px+tx)*Math.abs(nz)+(pz+tz)*Math.abs(nx))*HS;
   if(up)Q(B,px+tx,y0,pz+tz,px+tx,y1,pz+tz,px-tx,y1,pz-tz,px-tx,y0,pz-tz,nx,0,nz,c,1,0,y0/KW,s1/KW,y1/KW,s0/KW);
   else Q(B,px-tx,y0,pz-tz,px+tx,y0,pz+tz,px+tx,y1,pz+tz,px-tx,y1,pz-tz,nx,0,nz,c,1,0,s0/KW,y0/KW,s1/KW,y1/KW);
 }
@@ -2606,10 +2613,11 @@ function jamb(B,x,z,dx,dz,c,y1){ // the side of a wall tile that faces into a do
 // one side of a wall tile, from y0 up to y1, facing the way dx,dz points
 function wallFace(B,x,z,dx,dz,c,y0=0,y1=WH){
   const v0=1-y0/WH,v1=1-y1/WH;
-  if(dx>0)Q(B,x+1,y0,z+1,x+1,y0,z,x+1,y1,z,x+1,y1,z+1,1,0,0,c,1,0,(z+1)/2,v0,z/2,v1);
-  else if(dx<0)Q(B,x,y0,z,x,y0,z+1,x,y1,z+1,x,y1,z,-1,0,0,c,1,0,z/2,v0,(z+1)/2,v1);
-  else if(dz>0)Q(B,x,y0,z+1,x+1,y0,z+1,x+1,y1,z+1,x,y1,z+1,0,0,1,c,1,0,x/2,v0,(x+1)/2,v1);
-  else Q(B,x+1,y0,z,x,y0,z,x,y1,z,x+1,y1,z,0,0,-1,c,1,0,(x+1)/2,v0,x/2,v1);
+  const k=HS/2; // the wall's picture repeats every two units as you see them, however wide the house is drawn
+  if(dx>0)Q(B,x+1,y0,z+1,x+1,y0,z,x+1,y1,z,x+1,y1,z+1,1,0,0,c,1,0,(z+1)*k,v0,z*k,v1);
+  else if(dx<0)Q(B,x,y0,z,x,y0,z+1,x,y1,z+1,x,y1,z,-1,0,0,c,1,0,z*k,v0,(z+1)*k,v1);
+  else if(dz>0)Q(B,x,y0,z+1,x+1,y0,z+1,x+1,y1,z+1,x,y1,z+1,0,0,1,c,1,0,x*k,v0,(x+1)*k,v1);
+  else Q(B,x+1,y0,z,x,y0,z,x,y1,z,x+1,y1,z,0,0,-1,c,1,0,(x+1)*k,v0,x*k,v1);
 }
 // a point on one wall of a floor tile, and which way that wall faces: 'u' is the tile's north wall
 function wallSpot(x,z,s,off){
@@ -2634,8 +2642,8 @@ function fq(B,cx,cz,w,d,rot,y,c,a=1,e=0,k=null){
 function spr(B,k,x,y,z,w,h,c,a,e,up){
   const s=SPR[k],u0=(s[0]+1)/1024,v0=(s[1]+1)/1024,u1=(s[0]+s[2]-1)/1024,v1=(s[1]+s[3]-1)/1024;
   const rx=CAM.rx*w/2,rz=CAM.rz*w/2;
-  let ux=0,uy=h/2,uz=0,nx=-CAM.hx,ny=0,nz=-CAM.hz;
-  if(!up){ux=CAM.ux*h/2;uy=CAM.uy*h/2;uz=CAM.uz*h/2;nx=-CAM.fx;ny=-CAM.fy;nz=-CAM.fz;}
+  let ux=0,uy=h/2,uz=0,nx=-CAM.nhx,ny=0,nz=-CAM.nhz;
+  if(!up){ux=CAM.ux*h/2;uy=CAM.uy*h/2;uz=CAM.uz*h/2;nx=-CAM.vfx;ny=-CAM.vfy;nz=-CAM.vfz;}
   Q(B,x-rx-ux,y-uy,z-rz-uz,x+rx-ux,y-uy,z+rz-uz,x+rx+ux,y+uy,z+rz+uz,x-rx+ux,y+uy,z-rz+uz,nx,ny,nz,c,a,e,u0,v1,u1,v0);
 }
 // which way to face from inside a closet: toward open floor, with your back to something solid
@@ -2874,14 +2882,15 @@ function buildTruck(S){ // the truck you walk into from the back: shelves on you
   GEAR.forEach((k,i)=>{ // one of everything on the shelves, to show what is here
     const flat=k==='board'||k==='crowbar',sx=x0+.4+(i%4)*.9,sy=i<4?1.5:.85;
     if(typeof ART!=='undefined'&&ART['i_'+k]){ // its picture, propped up facing the aisle
-      const s=SPR['i_'+k],u0=(s[0]+1)/1024,v0=(s[1]+1)/1024,u1=(s[0]+s[2]-1)/1024,v1=(s[1]+s[3]-1)/1024,w=.52,cx=sx+.26;
+      const s=SPR['i_'+k],u0=(s[0]+1)/1024,v0=(s[1]+1)/1024,u1=(s[0]+s[2]-1)/1024,v1=(s[1]+s[3]-1)/1024,w=.52/HS,cx=sx+.26;
       Q(S.items,cx-w/2,sy,22.86,cx+w/2,sy,22.86,cx+w/2,sy+w,22.86,cx-w/2,sy+w,22.86,0,0,1,WHITE,1,k==='lantern'?.7:.3,u0,v1,u1,v0);
     }else box(F,sx,sy,22.55,sx+(flat?.6:.26),sy+(flat?.1:.34),22.9,C3(gc[k]),{e:k==='lantern'?.5:0});
   });
   const zz=23.985; // the whiteboard and the wall map: their pictures are repainted as the case goes on
-  wq(F,25.1,23.99,0,-1,1.1,2.35,1.6,C3('#8a8f98'));wq(F,26.925,23.99,0,-1,1.1,2.35,1.75,C3('#3a2a1c'));
-  Q(S.board,25.85,1.15,zz,24.35,1.15,zz,24.35,2.3,zz,25.85,2.3,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
-  Q(S.tmap,27.75,1.15,zz,26.1,1.15,zz,26.1,2.3,zz,27.75,2.3,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
+  const bw=.75/HS,mw=.825/HS; // the boards keep their shape however wide the truck is drawn
+  wq(F,25.1,23.99,0,-1,1.1,2.35,1.6/HS,C3('#8a8f98'));wq(F,26.925,23.99,0,-1,1.1,2.35,1.75/HS,C3('#3a2a1c'));
+  Q(S.board,25.1+bw,1.15,zz,25.1-bw,1.15,zz,25.1-bw,2.3,zz,25.1+bw,2.3,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
+  Q(S.tmap,26.925+mw,1.15,zz,26.925-mw,1.15,zz,26.925-mw,2.3,zz,26.925+mw,2.3,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
 }
 const BOARD=cnv(512,392),TMAP=cnv(576,400);
 function paintBoard(){ // the whiteboard: the steps of the plan, ticked off, with the one to do now marked
@@ -2919,9 +2928,9 @@ function buildWorld(){
   const F=S.flat;
   Q(F,-70,-.03,95,106,-.03,95,106,-.03,-45,-70,-.03,-45,0,1,0,C3('#10160e'));          // dark ground running off past the fence
   Q(S.floor,0,0,MH,MW,0,MH,MW,0,22,0,0,22,0,1,0,WHITE,1,0,0,1,1,22/MH);                  // the yard keeps its painted ground
-  Q(S.ceil,0,WH,0,MW,WH,0,MW,WH,22,0,WH,22,0,-1,0,[1.08,1.08,1.08],1,0,0,0,MW/4,22/4);   // ceiling: old plaster
+  Q(S.ceil,0,WH,0,MW,WH,0,MW,WH,22,0,WH,22,0,-1,0,[1.08,1.08,1.08],1,0,0,0,MW*HS/4,22*HS/4);   // ceiling: old plaster
   // Indoors each floor is a picture that repeats (art/surfaces): boards, tiles, or carpet tinted the room's own colour.
-  const fl=(B,x0,z0,x1,z1,c,k,y=0)=>Q(B,x0,y,z1,x1,y,z1,x1,y,z0,x0,y,z0,0,1,0,c,1,0,x0/k,z1/k,x1/k,z0/k); // k: tiles per repeat
+  const fl=(B,x0,z0,x1,z1,c,k,y=0)=>{k/=HS;Q(B,x0,y,z1,x1,y,z1,x1,y,z0,x0,y,z0,0,1,0,c,1,0,x0/k,z1/k,x1/k,z0/k);}; // k: units, as you see them, per repeat
   const lit=(h,k)=>C3(h).map(v=>Math.min(1.6,v*k)),FWOOD=[1.25,1.2,1.15];
   for(const r of ROOMS){
     if(r.fl==='wood')fl(S.fwood,r.x,r.y,r.x+r.w,r.y+r.h,FWOOD,2);
@@ -2934,8 +2943,21 @@ function buildWorld(){
     if(opaque(x,z)){
       for(const [dx,dz] of D8.slice(0,4)){
         const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=MW||nz>=MH||opaque(nx,nz))continue;
-        if(nz>=22){wallFace(S.side,x,z,dx,dz,C3('#5d6470'));continue;}
-        const r=roomAt(nx,nz);if(r)wallFace(S.wall,x,z,dx,dz,WALLC[r.id]);else jamb(S.furn,x,z,dx,dz,TRIM,DOORH);
+        const win=z===21&&WINX.has(x)&&dx===0; // a window: the wall is left open between sill and head, on the yard side and the room side
+        if(nz>=22){if(win){wallFace(S.side,x,z,dx,dz,C3('#5d6470'),0,WY0);wallFace(S.side,x,z,dx,dz,C3('#5d6470'),WY1,WH);}else wallFace(S.side,x,z,dx,dz,C3('#5d6470'));continue;}
+        const r=roomAt(nx,nz);
+        if(!r)jamb(S.furn,x,z,dx,dz,TRIM,DOORH);
+        else if(win){wallFace(S.wall,x,z,dx,dz,WALLC[r.id],0,WY0);wallFace(S.wall,x,z,dx,dz,WALLC[r.id],WY1,WH);}
+        else wallFace(S.wall,x,z,dx,dz,WALLC[r.id]);
+      }
+      if(z===21&&WINX.has(x)){ // the opening itself: lined with wood, with glazing bars on the yard side. You can see in, and out.
+        const kk=KW/HS,pc=C3('#8d877b'),zo=21.93,zi=21.99,ym=(WY0+WY1)/2;
+        Q(S.furn,x,WY0,21,x+1,WY0,21,x+1,WY0,22,x,WY0,22,0,1,0,TRIM,1,0,x/kk,21/KW,(x+1)/kk,22/KW);
+        Q(S.furn,x,WY1,21,x+1,WY1,21,x+1,WY1,22,x,WY1,22,0,-1,0,TRIM,1,0,x/kk,21/KW,(x+1)/kk,22/KW);
+        if(!WINX.has(x-1)){Q(S.furn,x,WY0,21,x,WY0,22,x,WY1,22,x,WY1,21,1,0,0,TRIM,1,0,WY0/KW,21/KW,WY1/KW,22/KW);box(F,x,WY0,zo,x+.04,WY1,zi,pc);}       // the left side of the opening
+        if(!WINX.has(x+1)){Q(S.furn,x+1,WY0,22,x+1,WY0,21,x+1,WY1,21,x+1,WY1,22,-1,0,0,TRIM,1,0,WY0/KW,22/KW,WY1/KW,21/KW);box(F,x+.96,WY0,zo,x+1,WY1,zi,pc);} // the right side
+        else box(F,x+.975,WY0,zo,x+1.025,WY1,zi,pc);                                                                                                  // the bar down the middle
+        box(F,x,WY0,zo,x+1,WY0+.06,zi,pc,{bot:true});box(F,x,WY1-.06,zo,x+1,WY1,zi,pc,{bot:true});box(F,x,ym-.025,zo,x+1,ym+.025,zi,pc,{bot:true});
       }
     }else if(!roomAt(x,z)){ // a doorway: the wall carries on above it, with a wooden frame round the opening
       Q(S.furn,x,DOORH,z,x+1,DOORH,z,x+1,DOORH,z+1,x,DOORH,z+1,0,-1,0,TRIM,1,0,x/KW,z/KW,(x+1)/KW,(z+1)/KW);
@@ -2954,17 +2976,16 @@ function buildWorld(){
     wqt(S.furn,d.x-.02,d.y+.5,-1,0,DOORH-.02,DOORH+.16,1.1,TRIM,false);
   }
   const fc=C3('#4a4038'),FH=2.6,fv=1-FH/WH;                                              // garden fence
-  Q(S.wood,0,0,MH,MW,0,MH,MW,FH,MH,0,FH,MH,0,0,-1,fc,1,0,0,1,MW/2,fv);
-  Q(S.wood,0,0,22,0,0,MH,0,FH,MH,0,FH,22,1,0,0,fc,1,0,0,1,1.5,fv);
-  Q(S.wood,MW,0,22,MW,0,MH,MW,FH,MH,MW,FH,22,-1,0,0,fc,1,0,0,1,1.5,fv);
+  Q(S.wood,0,0,MH,MW,0,MH,MW,FH,MH,0,FH,MH,0,0,-1,fc,1,0,0,1,MW*HS/2,fv);
+  Q(S.wood,0,0,22,0,0,MH,0,FH,MH,0,FH,22,1,0,0,fc,1,0,0,1,1.5*HS,fv);
+  Q(S.wood,MW,0,22,MW,0,MH,MW,FH,MH,MW,FH,22,-1,0,0,fc,1,0,0,1,1.5*HS,fv);
   const rf=C3('#1d1d24');                                                                // roof, eaves, chimney
   Q(F,-.6,WH,22.5,MW+.6,WH,22.5,MW+.6,WH+3.5,10,-.6,WH+3.5,10,0,.963,.27,rf);
   Q(F,-.6,WH,22,MW+.6,WH,22,MW+.6,WH,22.5,-.6,WH,22.5,0,-1,0,rf);
   Q(F,-.6,WH-.16,22.5,MW+.6,WH-.16,22.5,MW+.6,WH+.06,22.5,-.6,WH+.06,22.5,0,0,1,C3('#3a3a42'));
   box(F,21.2,WH+1.5,10.2,22.8,WH+5.2,11.2,C3('#5a2b22'));
-  for(const [x] of WINS){wq(F,x,22.012,0,1,1.12,2.82,1.56,C3('#8d877b'));wq(F,x,22.05,0,1,1.2,2.74,.07,C3('#6f695e'));wq(F,x,22.05,0,1,1.93,2.0,1.4,C3('#6f695e'));}
-  box(F,12.02,0,22.3,12.98,1.55,22.46,C3('#6d6e74'));                                     // headstone: its face is lettered for each case
-  Q(S.stone,12.02,0,22.465,12.98,0,22.465,12.98,1.55,22.465,12.02,1.55,22.465,0,0,1,WHITE,1,0,0,1,1,0);
+  const sw=.48/HS;box(F,12.5-sw,0,22.3,12.5+sw,1.55,22.46,C3('#6d6e74'));                                     // headstone: its face is lettered for each case
+  Q(S.stone,12.5-sw,0,22.465,12.5+sw,0,22.465,12.5+sw,1.55,22.465,12.5-sw,1.55,22.465,0,0,1,WHITE,1,0,0,1,1,0);
   buildTruck(S);
   const seen=new Set();                                                                  // furniture, grouped the way the overhead map groups it
   for(let z=0;z<MH;z++)for(let x=0;x<MW;x++){
@@ -2988,7 +3009,7 @@ precision highp float;precision highp int;precision highp sampler2D;
 in vec3 vW;in vec3 vN;in vec2 vT;in vec4 vC;in float vE;
 uniform sampler2D uTex;uniform sampler2D uGrid;
 uniform vec3 uCam,uTP,uTD;
-uniform float uTorch,uPeace,uTime,uAdd,uT2;uniform vec3 uT2P,uT2D;
+uniform float uTorch,uPeace,uTime,uAdd,uT2,uHS;uniform vec3 uT2P,uT2D;
 uniform vec4 uRoom[8];uniform float uRoomOn[8];
 uniform vec4 uPL[${NPL}];uniform vec4 uPC[${NPL}];uniform int uNPL;
 out vec4 o;
@@ -3014,7 +3035,7 @@ void main(){
   float al=t.a*vC.a;if(al<.004)discard;
   vec3 dv=vW-uCam;float fd=length(dv);
   if(vE>1.5){ // the night sky
-    vec3 d=dv/fd;vec3 M=normalize(vec3(.3,.5,-.81));
+    vec3 d=normalize(dv*vec3(uHS,1.,uHS));vec3 M=normalize(vec3(.3,.5,-.81));
     vec3 c=mix(vec3(.02,.028,.05),vec3(.004,.006,.016),clamp(d.y*1.6,0.,1.));
     if(d.y<0.)c=vec3(.004,.005,.009);
     else{vec2 g=vec2(atan(d.z,d.x)*28.,d.y*44.);vec2 ce=floor(g);float h=h21(ce);vec2 f=fract(g)-.5+(vec2(h21(ce+7.),h21(ce+13.))-.5)*.6;
@@ -3027,9 +3048,9 @@ void main(){
   float yard=smoothstep(21.6,22.1,vW.z);
   vec3 L=mix(vec3(.006,.007,.011),vec3(.22,.27,.4),yard)+uPeace*vec3(.5,.47,.4);       // what little light there always is
   L+=yard*vec3(.3,.36,.5)*max(dot(N,normalize(vec3(.3,.5,-.81))),0.);                    // moonlight in the yard
-  vec3 tl=vW-uTP;float td=length(tl);tl/=max(td,1e-4);float ca=dot(tl,uTD);             // your torch
+  vec3 tl=vW-uTP;float td=length(tl);tl/=max(td,1e-4);float ca=dot(normalize(tl*vec3(uHS,1.,uHS)),uTD); // your torch: a round beam as you see it
   L+=uTorch*vec3(1.,.94,.8)*(smoothstep(.84,.96,ca)*.75+smoothstep(.96,.995,ca)*.5)*max(dot(N,-tl),0.)*3.2/(1.+.035*td*td)*smoothstep(15.,9.,td);
-  if(uT2>0.){vec3 l2=vW-uT2P;float d2=length(l2);l2/=max(d2,1e-4);float c2=dot(l2,uT2D);                          // your partner's torch
+  if(uT2>0.){vec3 l2=vW-uT2P;float d2=length(l2);l2/=max(d2,1e-4);float c2=dot(normalize(l2*vec3(uHS,1.,uHS)),uT2D);                          // your partner's torch
     if(c2>.84&&d2<15.)L+=uT2*vec3(1.,.94,.8)*(smoothstep(.84,.96,c2)*.75+smoothstep(.96,.995,c2)*.5)*max(dot(N,-l2),0.)*3.2/(1.+.035*d2*d2)*smoothstep(15.,9.,d2)*sees(vW.xz+N.xz*.04,uT2P.xz);}
   L+=vec3(.045,.05,.065)*exp(-fd*1.1);                                                   // you can always just make out what is beside you
   for(int i=0;i<8;i++){ // ceiling lamps light their own room and nothing else
@@ -3060,6 +3081,7 @@ function project(x,y,z){ // where a point in the house lands on the screen, or n
   return [(m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5*W+W/2,H/2-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5*H];
 }
 function init3D(){
+  if(OPT.wide>=1&&OPT.wide<=2)HS=OPT.wide; // the width you last settled on
   const c=$('gl');
   try{gl=c.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});}catch(err){gl=null;}
   if(!gl)return;
@@ -3069,7 +3091,7 @@ function init3D(){
     const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VSRC));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FSRC));gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
-    const U={};for(const n of ['uVP','uTex','uGrid','uCam','uTP','uTD','uTorch','uPeace','uTime','uAdd','uT2','uT2P','uT2D','uRoom','uRoomOn','uPL','uPC','uNPL'])U[n]=gl.getUniformLocation(pr,n);
+    const U={};for(const n of ['uVP','uTex','uGrid','uCam','uTP','uTD','uTorch','uPeace','uTime','uAdd','uT2','uHS','uT2P','uT2D','uRoom','uRoomOn','uPL','uPC','uNPL'])U[n]=gl.getUniformLocation(pr,n);
     gl.uniform1i(U.uTex,0);gl.uniform1i(U.uGrid,1);
     gl.uniform4fv(U.uRoom,new Float32Array(ROOMS.flatMap(r=>[r.x,r.y,r.w,r.h])));
     const one=cnv(1,1),o2=one.getContext('2d');o2.fillStyle='#fff';o2.fillRect(0,0,1,1);
@@ -3091,7 +3113,7 @@ function init3D(){
     const D={flat:mesh(mkB(1500)),alpha:mesh(mkB(60)),add:mesh(mkB(300)),door:mesh(mkB(60))};
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);
     c.addEventListener('webglcontextlost',e=>{e.preventDefault();R3=null;});
-    R3={c,U,TX,S,D,stoneKey:'',grid,gk:'',boardAt:0,boardKey:''};
+    R3={c,U,TX,S,D,mesh,stoneKey:'',grid,gk:'',boardAt:0,boardKey:''};
     loadArt();
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R3)R3.stoneKey=null;}); // cut the letters again once the proper font has arrived
   }catch(err){console.error('The 3D view could not start',err);R3=null;}
@@ -3102,12 +3124,14 @@ function setCam(){
   const p=G.ps[ME]||G.ps[0];let x=p.x,z=p.y,a=p.a,pt=CAM.pitch;p.pt=pt;
   if(atTitle()){x=19.6;z=24.75;a=-1.02;pt=.08;} // the title looks at the front door and the truck
   const cp=Math.cos(pt),fx=Math.cos(a)*cp,fy=Math.sin(pt),fz=Math.sin(a)*cp,rx=-Math.sin(a),rz=Math.cos(a);
-  const ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy;
-  Object.assign(CAM,{x,y:EYE,z,fx,fy,fz,hx:Math.cos(a),hz:Math.sin(a),rx,rz,ux,uy,uz});
-  const v=new Float32Array([rx,ux,-fx,0, 0,uy,-fy,0, rz,uz,-fz,0, -(rx*x+rz*z),-(ux*x+uy*EYE+uz*z),fx*x+fy*EYE+fz*z,1]);
+  const ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy,X=x*HS,Z=z*HS;
+  // fx..uz as CAM keeps them are steps in map units that look one unit long on the screen: sideways parts are divided by HS. v* are the true view direction.
+  Object.assign(CAM,{x,y:EYE,z,fx:fx/HS,fy,fz:fz/HS,hx:Math.cos(a)/HS,hz:Math.sin(a)/HS,rx:rx/HS,rz:rz/HS,ux:ux/HS,uy,uz:uz/HS,vfx:fx,vfy:fy,vfz:fz,nhx:Math.cos(a),nhz:Math.sin(a)});
+  const v=new Float32Array([rx,ux,-fx,0, 0,uy,-fy,0, rz,uz,-fz,0, -(rx*X+rz*Z),-(ux*X+uy*EYE+uz*Z),fx*X+fy*EYE+fz*Z,1]);
   const n=.05,f=150,t=1/Math.tan(FOVY/2),pm=new Float32Array(16);
   pm[0]=t/(W/H);pm[5]=t;pm[10]=(f+n)/(n-f);pm[11]=-1;pm[14]=2*f*n/(n-f);
-  CAM.vp=mul(pm,v);
+  const vp=mul(pm,v);for(let i=0;i<4;i++){vp[i]*=HS;vp[8+i]*=HS;} // the stretch: map x and z count for HS times as much
+  CAM.vp=vp;
 }
 const PK=new Float32Array(40); // when each white key of the piano was last struck
 function pressKey(L,hi){const i='CDEFGAB'.indexOf(L);if(i>=0)PK[(hi?14:7)+i]=performance.now();}
@@ -3131,7 +3155,7 @@ function thing3(F,k,x,z,now,it){ // anything that can lie on the floor
   if(ARTIN[key]&&(FLAT[k]||TALL[k])){
     const AL=R3.D.alpha,AD=R3.D.add;
     if(FLAT[k]){
-      const [s,r]=FLAT[k];fq(AL,x,z,s,s,r+(it?it.id*1.3:0),.014,WHITE,1,.16,key);
+      const [s,r]=FLAT[k];fq(AL,x,z,s/HS,s/HS,r+(it?it.id*1.3:0),.014,WHITE,1,.16,key);
       if(k==='board'&&it&&it.show>0){const t=now*.004;spr(AD,'glow',x+Math.sin(t)*.16,.08,z+Math.cos(t*1.3)*.09,.3,.3,[1,.86,.55],.6,1);} // the pointer moving by itself
     }else{
       const [w,h]=TALL[k];spr(AL,key,x,h/2,z,w,h,WHITE,1,k==='lantern'?.75:.16,true);
@@ -3179,11 +3203,10 @@ function scene3D(now){
     const cx=r.x+r.w/2,cz=r.y+r.h/2;
     box(F,cx-.28,WH-.16,cz-.28,cx+.28,WH,cz+.28,a>.5?[1,.9,.7]:[.3,.29,.27],{e:a>.5?1:0,bot:true,top:false});
     const [sx,sy,sd]=r.sw,[px,pz,nx,nz]=wallSpot(sx,sy,sd,.015);
-    wq(F,px,pz,nx,nz,1.62,1.9,.17,C3('#cfc6b2'));
-    wq(F,px+nx*.006,pz+nz*.006,nx,nz,1.72,1.8,.06,C3('#f2b347'),1,g.lights[r.id]?.15:1);
+    wq(F,px,pz,nx,nz,1.62,1.9,.17/HS,C3('#cfc6b2'));
+    wq(F,px+nx*.006,pz+nz*.006,nx,nz,1.72,1.8,.06/HS,C3('#f2b347'),1,g.lights[r.id]?.15:1);
     if(!g.lights[r.id]&&!title)spr(AD,'glow',px+nx*.03,1.76,pz+nz*.03,.3,.3,[.95,.7,.28],.5,1);
   });
-  for(const [x,id] of WINS){const i=ROOMS.findIndex(r=>r.id===id),a=RON[i];wq(F,x,22.03,0,1,1.2,2.74,1.4,a>.05?[1,.8,.5]:[.03,.04,.06],1,a>.05?.55*a:0);}
   for(let i=0;i<38;i++){ // the piano's white keys, each one dipping when it is played
     const kx=31.07+i*.0753,d=clamp(1-(now-PK[i])/260,0,1)*.035;
     box(F,kx+.004,.99,16.52,kx+.071,1.04-d,16.86,d>0?[.86,.8,.62]:C3('#e8e4da'));
@@ -3237,8 +3260,8 @@ function scene3D(now){
   for(const ph of g.photos){ // framed photos, hanging or face down on the floor
     if(!ph.fallen){
       const [px,pz,nx,nz]=wallSpot(ph.x,ph.y,ph.s,.02);
-      wq(F,px,pz,nx,nz,2.05,2.75,.56,C3('#5a4030'));wq(F,px+nx*.006,pz+nz*.006,nx,nz,2.11,2.69,.44,C3('#b09a7a'));
-      wq(F,px+nx*.012,pz+nz*.012,nx,nz,2.42,2.58,.14,C3('#4a3a2a'));wq(F,px+nx*.012,pz+nz*.012,nx,nz,2.2,2.38,.26,C3('#4a3a2a'));
+      wq(F,px,pz,nx,nz,2.05,2.75,.56/HS,C3('#5a4030'));wq(F,px+nx*.006,pz+nz*.006,nx,nz,2.11,2.69,.44/HS,C3('#b09a7a'));
+      wq(F,px+nx*.012,pz+nz*.012,nx,nz,2.42,2.58,.14/HS,C3('#4a3a2a'));wq(F,px+nx*.012,pz+nz*.012,nx,nz,2.2,2.38,.26/HS,C3('#4a3a2a'));
     }else{
       const [px,pz]=wallSpot(ph.x,ph.y,ph.s,.45),r=hash(ph.x,ph.y)*.8-.4;
       box(F,px-.28,0,pz-.22,px+.28,.04,pz+.22,C3('#2a1d14'));
@@ -3270,7 +3293,7 @@ function scene3D(now){
     else if(x.k==='scratch'){const s=.5+(1-k)*1.1;if(g.scratch.floor)fq(AD,x.x,x.y,s,s,0,.02,[.9,.86,.78],.45*k,1,'ring');else spr(AD,'ring',x.x,1.1,x.y,s,s,[.9,.86,.78],.45*k,1);}
     else if(x.k==='notes'){spr(AD,'note1',x.x-.25,2.25+(1-k)*.8,16.6,.34,.34,[.95,.7,.28],k,1,true);spr(AD,'note2',x.x+.2,2.5+(1-k)*.6,16.6,.34,.34,[.95,.7,.28],k,1,true);}
     else if(x.k==='hum'){spr(AD,'note1',x.x-.2,1.5+(1-k)*.8,x.y,.3,.3,[.7,.82,1],k*.9,1,true);spr(AD,'note1',x.x+.22,1.8+(1-k)*.6,x.y,.26,.26,[.7,.82,1],k*.8,1,true);}
-    else if(x.k==='print'){if(x.m-x.t>x.d){const o=x.s?.11:-.11;fq(AD,x.x-Math.sin(x.a)*o,x.y+Math.cos(x.a)*o,.3,.13,x.a,.02,[.62,.68,.85],.55*Math.min(1,x.t/1.5),1,'glow');}}
+    else if(x.k==='print'){if(x.m-x.t>x.d){const o=x.s?.11:-.11;fq(AD,x.x-Math.sin(x.a)*o/HS,x.y+Math.cos(x.a)*o/HS,.3/HS,.13/HS,x.a,.02,[.62,.68,.85],.55*Math.min(1,x.t/1.5),1,'glow');}}
     else if(x.k==='splash'){pl(x.x,.6,x.y,2.6,.35*k,.6*k,.8*k,0);spr(AD,'glow',x.x,.5,x.y,2.4*(1.2-k),1.2,[.47,.78,1],.4*k,1);}
     else if(x.k==='flare'){pl(x.x,.6,x.y,2.8,.9*k,.8*k,.6*k,0);spr(AD,'glow',x.x,.6,x.y,1.8,1.8,[1,.88,.66],.5*k,1);}
     else if(x.k==='spark')spr(AD,'glow',x.x,1.3,x.y,.5,.5,WHITE,.6*k,1);
@@ -3300,7 +3323,7 @@ function scene3D(now){
   const q=g.online&&!title?g.ps[1-ME]:null; // your partner, when you play online
   let t2=0;
   if(q&&!q.hidden){
-    if(q.down){fq(AL,q.x,q.y,1.1,2.3,q.a,.03,WHITE,1,.15,'pal'+q.i);spr(AD,'glow',q.x,.4,q.y,2,1.2,[.67,.47,1],.22+.1*Math.sin(now*.005),1);}
+    if(q.down){fq(AL,q.x,q.y,1.1/HS,2.3/HS,q.a,.03,WHITE,1,.15,'pal'+q.i);spr(AD,'glow',q.x,.4,q.y,2,1.2,[.67,.47,1],.22+.1*Math.sin(now*.005),1);}
     else{
       spr(AL,'pal'+q.i,q.x,1.23,q.y,1.23,2.46,WHITE,1,.12,true);
       if(holding(q,'lantern'))pl(q.x,1.7,q.y,4.6,.42,.9,.95,1);
@@ -3328,9 +3351,9 @@ function render3D(now){
   gl.uniformMatrix4fv(U.uVP,false,CAM.vp);
   gl.uniform3f(U.uCam,CAM.x,EYE,CAM.z);
   gl.uniform3f(U.uTP,CAM.x+CAM.rx*.22-CAM.ux*.28+CAM.fx*.1,EYE-CAM.uy*.28+CAM.fy*.1,CAM.z+CAM.rz*.22-CAM.uz*.28+CAM.fz*.1);
-  gl.uniform3f(U.uTD,CAM.fx,CAM.fy,CAM.fz);
+  gl.uniform3f(U.uTD,CAM.vfx,CAM.vfy,CAM.vfz);gl.uniform1f(U.uHS,HS);
   gl.uniform1f(U.uT2,t2);
-  if(t2){const cp=Math.cos(q.pt||0);gl.uniform3f(U.uT2P,q.x+Math.cos(q.a)*.2,EYE-.35,q.y+Math.sin(q.a)*.2);gl.uniform3f(U.uT2D,Math.cos(q.a)*cp,Math.sin(q.pt||0),Math.sin(q.a)*cp);}
+  if(t2){const cp=Math.cos(q.pt||0);gl.uniform3f(U.uT2P,q.x+Math.cos(q.a)*.2/HS,EYE-.35,q.y+Math.sin(q.a)*.2/HS);gl.uniform3f(U.uT2D,Math.cos(q.a)*cp,Math.sin(q.pt||0),Math.sin(q.a)*cp);}
   gl.uniform1f(U.uTorch,torch);gl.uniform1f(U.uPeace,G.peace?1:0);gl.uniform1f(U.uTime,(now*.001)%10);
   gl.uniform1fv(U.uRoomOn,RON);gl.uniform4fv(U.uPL,PLp);gl.uniform4fv(U.uPC,PLc);gl.uniform1i(U.uNPL,n);
   const draw=(B,t,dyn)=>{
@@ -3422,7 +3445,12 @@ function lookKeys(p,pad,dt){ // turning without the mouse: the arrow keys, or a 
   if(pad){tr+=pad.rx||0;tp=pad.ry||0;}
   p.a+=tr*2.3*dt;CAM.pitch=clamp(CAM.pitch-tp*1.5*dt,-1.25,1.25);
 }
-const throwReach=()=>CAM.pitch<-.15?clamp(EYE/Math.tan(-CAM.pitch),1,6):5; // look down to throw short
+const throwReach=()=>CAM.pitch<-.15?clamp(EYE/Math.tan(-CAM.pitch)/HS,1,6):5; // look down to throw short
+function widen(d){ // try the house wider or narrower in first person: 100% is the map as drawn
+  HS=clamp(Math.round((HS+d)*10)/10,1,2);OPT.wide=HS;
+  if(R3){for(const k in R3.S){gl.deleteBuffer(R3.S[k].vbo);gl.deleteVertexArray(R3.S[k].vao);}R3.S=buildWorld();for(const k in R3.S)R3.mesh(R3.S[k]);}
+  say(`The house is drawn ${Math.round(HS*100)}% wide.`,'',3);
+}
 function lookSpeed(m){OPT.sens=clamp(OPT.sens*m,.3,3);say(`Look speed ${Math.round(OPT.sens*100)}%.`);}
 function toggleView(){
   if(!R3){say('This browser cannot draw the first-person view.');return;}
