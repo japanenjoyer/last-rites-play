@@ -63,7 +63,7 @@ kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3
 .needs li.x b{text-decoration:line-through}
 .needs li.wrong b{color:var(--red)}
 .needs li.only{border-color:var(--gold)}
-#toasts{position:absolute;left:50%;top:1.2cqi;transform:translateX(-50%);width:min(50cqi,84%);display:grid;gap:.3em;text-align:center;pointer-events:none;font-size:clamp(12px,1.35cqi,15px)}
+#toasts{z-index:2;position:absolute;left:50%;top:1.2cqi;transform:translateX(-50%);width:min(50cqi,84%);display:grid;gap:.3em;text-align:center;pointer-events:none;font-size:clamp(12px,1.35cqi,15px)}
 #toasts.low{top:auto;bottom:1.2cqi}
 #toasts p{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.3em .8em}
 #toasts .danger{color:#fff;background:rgba(122,14,30,.9);border-color:#a3263a}
@@ -131,6 +131,38 @@ kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3
 .slotb svg{width:20px;height:20px;flex:none}
 .slotb small{margin-left:auto;color:var(--gold);font-size:13px}
 .slotb.empty{color:var(--dim)}
+.truck .ttabs{display:flex;width:max-content;max-width:100%;margin:.1em auto .8em}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:st}
+.steps li{counter-increment:st;background:rgba(20,21,30,.9);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:8px;padding:.5em .8em .55em 2.7em;position:relative;color:var(--dim);font-size:15px;line-height:1.45}
+.steps li::before{content:counter(st);position:absolute;left:.7em;top:.5em;width:1.5em;height:1.5em;border-radius:50%;background:#262834;color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:.85em}
+.steps li b{display:block;color:var(--ink);font-weight:600}
+.steps li.done{opacity:.62}
+.steps li.done::before{content:'\2713';background:#2a4a34;color:#bfe8c8}
+.steps li.now{border-left-color:var(--gold);color:var(--ink)}
+.steps li.now::before{background:var(--gold);color:#1a1206}
+.chart{font-size:13px}
+.chart th,.chart td{padding:5px 5px;text-align:center}
+.chart th:first-child,.chart td:first-child{text-align:left}
+.chart th.yes{color:var(--gold)}
+.chart th.no{text-decoration:line-through;opacity:.5}
+.chart tr.x td{opacity:.3}
+.chart tr.only td:first-child{color:var(--gold);font-weight:600}
+.warnbox{background:rgba(20,21,30,.9);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:.5em .8em;margin-top:10px;font-size:15px;line-height:1.45}
+.warnbox b{color:var(--ink)}
+.tmap{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.tmap img{display:block;width:100%}
+.tmap i{position:absolute;transform:translate(-50%,-50%);font-style:normal}
+.tmap .me{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #000}
+.tmap .me.p1{background:var(--blue)}
+.tmap .lair{transform:none;border:2px dashed #cfe6ff;border-radius:6px}
+.tmap .un{transform:none;background:repeating-linear-gradient(45deg,rgba(0,0,0,.5) 0 6px,rgba(0,0,0,.25) 6px 12px)}
+.tmap .tag{font:600 11px/1 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.62);padding:2px 5px;border-radius:4px;white-space:nowrap}
+.tmap .tag.c{color:#f2c27a}
+.tmap .tag.g{color:#9fe0b0}
+.legend{display:flex;flex-wrap:wrap;gap:.3em 1em;margin:.5em 0 0;font-size:13px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:.35em}
+.legend i{width:11px;height:11px;border-radius:50%;background:var(--gold);display:inline-block}
+.ugraph{display:block;width:100%;height:auto;background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px}
 .jb{position:relative;width:min(94cqi,1060px);height:62cqi;background:radial-gradient(120% 90% at 30% 15%,#5e3824,#3b2014 65%,#28140b);border-radius:12px;padding:1.4cqi 4.6cqi 1.4cqi 1.4cqi;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(255,220,170,.08);text-align:left}
 .jb::before{content:'';position:absolute;inset:.6cqi;border:1.5px dashed rgba(235,200,150,.3);border-radius:9px;pointer-events:none}
 .jsp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%;border-radius:4px;box-shadow:0 2px 0 #d6c8a6,0 4px 0 #c4b590,0 9px 18px rgba(0,0,0,.5)}
@@ -258,7 +290,7 @@ td.n{color:#3a3d4c;text-align:center}
   <h2>How a job goes</h2>
   <ol class="flow">
     <li><b>Read the report</b><span>The first team tells you what the ghost is and how it hunts. Nobody knows what it wants.</span></li>
-    <li><b>Gear up at the truck</b><span>Three hands' worth of tools. Come back to restock or swap whenever you like.</span></li>
+    <li><b>Gear up at the truck</b><span>Three hands' worth of tools. Come back to restock whenever you like. Inside, the plan and the map tell you what to do next.</span></li>
     <li><b>Gather evidence</b><span>Find the room where your breath fogs. Leave a recorder and a spirit board there, hold up the lantern, and listen.</span></li>
     <li><b>Search the house</b><span>Letters, keepsakes, sheet music and worse are scattered through every room.</span></li>
     <li><b>Give it what it wants</b><span>Bring the right thing to the right place and speak the farewell. Guess wrong and it comes for you.</span></li>
@@ -274,7 +306,7 @@ td.n{color:#3a3d4c;text-align:center}
         <dt>Mouse</dt><dd>Aim your torch and your throws</dd>
         <dt><kbd>1</kbd> to <kbd>3</kbd></dt><dd>Choose a hand (or scroll)</dd>
         <dt>Click or <kbd>Space</kbd></dt><dd>Use what's in that hand: throw, pour, place, set down</dd>
-        <dt><kbd>E</kbd></dt><dd>Pick up, open the truck, lights, wardrobes, the farewell</dd>
+        <dt><kbd>E</kbd></dt><dd>Pick up, doors and closets, lights, the truck, the farewell</dd>
         <dt><kbd>G</kbd></dt><dd>Drop what's in that hand</dd>
         <dt><kbd>J</kbd></dt><dd>Open the journal: every clue you have found, explained</dd>
         <dt><kbd>F</kbd></dt><dd>Torch on or off</dd>
@@ -300,7 +332,7 @@ td.n{color:#3a3d4c;text-align:center}
     </div>
     <div>
       <h3>Danger</h3>
-      <p>Its unrest only ever rises. Calm becomes restless, then angry, then furious, and at the top it never stops hunting. Guessing wrong makes it jump. Darkness drains your resolve; lit rooms and the truck restore it. When it hunts, run, hide in a wardrobe, or hit it with holy water. The truck is always safe.</p>
+      <p>Its unrest only ever rises. Calm becomes restless, then angry, then furious, and at the top it never stops hunting. Guessing wrong makes it jump. Darkness drains your resolve; lit rooms and the truck restore it. When it hunts, the front door slams shut. It has to find you first: stay out of its sight, shut doors behind you, shut yourself in a closet, or hit it with holy water. It cannot leave the house, so the yard and the truck are always safe.</p>
       <h3 style="margin-top:22px">Easy on the stomach</h3>
       <ul class="comfort">
         <li>The whole house and yard fit on one screen. The camera never moves.</li>
@@ -323,12 +355,12 @@ const MAP=[
   row('#','.cc....t.','#','..tbbbbt...','#','....kkkkkkkk','#'),
   row('#','.cc......','#','...bbbb....','#','............','#'),
   row('#','.........','#','...bbbb....','#','.ttt........','#'),
-  row('#','.........','#','..........W','#','............','#'),
-  row('#','........W','#','...........','#','............','#'),
   row('#','.........','#','...........','#','............','#'),
+  row('#','........#','#','..........#','#','............','#'),
+  row('#','........C','#','..........C','#','............','#'),
   row('#####','.','#'.repeat(10),'.','#'.repeat(11),'.','#'.repeat(7)),
-  row('#','t','.'.repeat(32),'W','#'),
-  row('#','.'.repeat(34),'#'),
+  row('#','t','.'.repeat(32),'C','#'),
+  row('#','.'.repeat(33),'#','#'),
   row('#'.repeat(6),'.','#'.repeat(11),'.','#'.repeat(11),'.','#'.repeat(5)),
   row('#','nnnnn......','#','........ff..','#','n....uuuu','#'),
   row('#','n..........','#','............','#','.....uuuu','#'),
@@ -338,8 +370,8 @@ const MAP=[
   row('#','....ttt....','.','............','#','.....ppp.','#'),
   row('#','...........','#','............','#','.........','#'),
   row('#','...........','#','............','.','.........','#'),
-  row('#','...........','#','............','#','..t......','#'),
-  row('#','.........W.','#','............','#','........W','#'),
+  row('#','..........#','#','............','#','..t.....#','#'),
+  row('#','..........C','#','............','#','........C','#'),
   row('#'.repeat(18),'D','#'.repeat(17)),
   row('g'.repeat(12),'h','g'.repeat(5),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
   row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','VVVVV','g'.repeat(7)),
@@ -448,6 +480,7 @@ const GAMEKEYS=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','
 const OPT={coop:false,gentle:false,flicker:matchMedia('(prefers-reduced-motion: reduce)').matches?'soft':'full',mute:false};
 const BEST={};
 const K={},mouse={x:18,y:10,on:false},cache={},PADS=[null,null],padPrev=[[],[]],padUsed=[false,false];
+let truckN=0;
 let G=null,mapCv=null,hbT=0,hudT=0,last=performance.now(),errShown=false;
 let ME=0; // the player this screen belongs to: 0, or 1 for a friend who joined online
 const NET={on:false,host:false,link:null,peer:null,code:'',status:'',typed:'',live:false,in:null,q:[],acts:[],snd:[],loc:[],rp:null,tp:0,ph:'',acc:0,stepD:0,noFwd:false,tg:null,th:'',rxAt:0,nag:0};
@@ -464,10 +497,12 @@ let X=ctx;
 
 /* ---------- small helpers ---------- */
 const tile=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?'#':MAP[y][x];
-const opaque=(x,y)=>tile(x,y)==='#';
-const FLOOR=new Set(['.','D','g',',','r']);
-const walkP=(x,y)=>FLOOR.has(tile(x,y));
-const walkE=(x,y)=>FLOOR.has(tile(x,y))&&!inZone(x+.5,y+.5); // it walks around desks, beds and tables like you do
+const SHUT=new Uint8Array(MW*MH); // 1 wherever a door stands shut right now
+const opaque=(x,y)=>x<0||y<0||x>=MW||y>=MH||MAP[y][x]==='#'||SHUT[x+y*MW]===1; // walls and shut doors: nothing sees or shines through them
+const FLOOR=new Set(['.','D','C','g',',','r']); // C is the floor of a closet
+const walkP=(x,y)=>FLOOR.has(tile(x,y))&&!SHUT[x+y*MW];
+const walkE=(x,y)=>y<21&&tile(x,y)==='.'; // it walks round furniture like you do and opens doors, but never leaves the house or steps into a closet
+const inHouse=p=>p.y<21.2;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -486,6 +521,49 @@ const anySees=(x,y,r)=>live().some(p=>!p.hidden&&Math.hypot(p.x-x,p.y-y)<r&&los(
 const pname=p=>`Player ${p.i+1}`;
 const has=s=>NEEDS[G.need].signs.includes(s);
 const stageOf=u=>u<25?0:u<50?1:u<75?2:u<100?3:4;
+/* doors: every doorway in the house, the five built-in closets, and the front door */
+const DOORS=[],DOORI=new Int16Array(MW*MH).fill(-1);
+for(let y=0;y<22;y++)for(let x=0;x<MW;x++){
+  const c=MAP[y][x],k=c==='D'?'front':c==='C'?'closet':c==='.'&&!roomAt(x,y)?'room':'';
+  if(!k)continue;
+  DOORI[x+y*MW]=DOORS.length;
+  // ns: you walk through it north to south. Closets all open to the west; hs says which wall their open door rests against.
+  DOORS.push({x,y,k,ns:k!=='closet'&&MAP[y][x-1]==='#'&&MAP[y][x+1]==='#',hs:k==='closet'&&MAP[y+1][x-1]!=='#'?-1:1});
+}
+const FRONT=DOORS.findIndex(d=>d.k==='front');
+let shutKey='';
+function syncDoors(){ // keep the map of shut doors in step with the game
+  const k=G&&G.doors?G.doors.join(''):'';if(k===shutKey)return;shutKey=k;
+  DOORS.forEach((d,i)=>{SHUT[d.x+d.y*MW]=k&&G.doors[i]?1:0;});
+}
+function doorNear(p){let b=-1,bd=1.5;DOORS.forEach((d,i)=>{const dd=Math.hypot(d.x+.5-p.x,d.y+.5-p.y);if(dd<bd){bd=dd;b=i;}});return b;}
+function doorAsk(p,i){ // what E does to the door beside you
+  const d=DOORS[i],shut=!!G.doors[i],inside=Math.floor(p.x)===d.x&&Math.floor(p.y)===d.y;
+  if(d.k==='closet')return {k:'door',o:i,label:shut?'Open the closet door':inside?'Shut yourself in the closet':'Close the closet door'};
+  if(d.k==='front')return {k:'door',o:i,label:shut?(huntOn()?'The front door will not open':'Open the front door'):'Close the front door'};
+  return {k:'door',o:i,label:shut?'Open the door':'Close the door'};
+}
+function closeDoor(i,force){ // shut a door, easing out anyone who stands half in its way. False if someone is right in the doorway.
+  const d=DOORS[i],cl=d.k==='closet',inTile=p=>Math.floor(p.x)===d.x&&Math.floor(p.y)===d.y;
+  if(!cl&&!force&&(G.ps.some(p=>!p.down&&inTile(p))||(G.ent.state!=='gone'&&inTile(G.ent))))return false;
+  G.doors[i]=1;syncDoors();
+  for(const p of G.ps){
+    if(p.down||(cl&&inTile(p)))continue; // whoever is inside a closet stays inside, hidden
+    if(!(p.x+PR>d.x&&p.x-PR<d.x+1&&p.y+PR>d.y&&p.y-PR<d.y+1))continue;
+    if(d.ns)p.y=p.y<d.y+.5?d.y-PR-.02:d.y+1+PR+.02;else p.x=p.x<d.x+.5?d.x-PR-.02:d.x+1+PR+.02;
+  }
+  return true;
+}
+function useDoor(p,i){
+  const d=DOORS[i];
+  if(G.doors[i]){
+    if(d.k==='front'&&huntOn()){sfx.knock(d.x+.5,d.y+.5);say('The front door will not move. It has shut you in.','danger');return;}
+    G.doors[i]=0;syncDoors();sfx.creak(d.x+.5,d.y+.5);
+  }else if(closeDoor(i)){
+    sfx.click(d.x+.5,d.y+.5);
+    if(d.k==='closet'&&Math.floor(p.x)===d.x&&Math.floor(p.y)===d.y)say('Shut in the closet. Hold your breath.');
+  }else say('Someone is standing in the doorway.');
+}
 const label=s=>s.k==='page'?`Letter pages, ${s.pages.length} of 3`:(IT[s.k].st||1)>1?`${IT[s.k].n} \u00d7${s.n}`:IT[s.k].n;
 function hash(a,b){let h=(a*374761393+b*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296;}
 function R(x,y,w,h,c){X.fillStyle=c;X.fillRect(x,y,w,h);}
@@ -573,7 +651,7 @@ function newGame(type,mode='brief'){
   const e2=freeSpot(lair,0)||hs;
   const echoes=[{x:heart.x+rand(-.6,.6),y:heart.y+rand(-.6,.6),vis:0},need==='burial'?{x:fb.x+.5,y:fb.y+.5,vis:0}:need==='keepsake'?{x:items[3].x,y:items[3].y,vis:0}:{x:e2.x+.5,y:e2.y+.5,vis:0}];
   const notes=[5,5,6].map(n=>Array.from({length:n},()=>pick('CDEFGAB'.split(''))).join(' '));
-  const g={v:5,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
+  const g={v:6,doors:DOORS.map(()=>0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
     name:pick(ty.names),killer:pick(KILLERS),letter:Math.floor(Math.random()*LETTERS.length),notes,
     unrest:0,stage:0,peace:false,lair:lair.id,lairKnown:false,heart,scratch,echoes,
     floorboard:{x:fb.x,y:fb.y,open:false},items,nid,
@@ -767,15 +845,16 @@ function paperText(it){
   if(it.k==='page'){const i=it.pages[0];return `<p>Page ${i+1} of 3, in a careful hand:</p><p>"${LETTERS[G.letter][i].replace('{N}',n)}"</p><p class="small">A letter that was never sent. The other pages must be somewhere in the house.</p>`;}
   if(it.k==='confession')return `<p>A folded confession, never posted:</p><p>"I put the powder in the tea. I watched until it was over. May God forgive me."</p><p class="small">Signed <b>${G.killer}</b>.</p>`;
   if(it.k==='locket')return `<p>A silver locket. Inside is a tiny photograph of <b>${n}</b>, and a lock of hair.</p><p class="small">Someone kept this close for a long time.</p>`;
-  if(it.k==='music')return `<p>Handwritten sheet music. At the top: "For <b>${n}</b>, to be played at the parlor piano."</p><p class="small">${G.notes.join(' / ')}</p>`;
+  if(it.k==='music')return `<p>Handwritten sheet music. At the top: "For <b>${n}</b>, to be played at the parlor piano."</p><p class="small">${G.notes.join(' / ')}</p><p class="small">Sit at the piano and play the first line. If it wants its song, the piano will answer.</p>`;
   return '';
 }
 function nearby(p){
   if(p.down)return null;
-  if(p.hidden)return {k:'unhide',label:'Step out of the wardrobe'};
+  if(p.hidden)return doorAsk(p,DOORI[Math.floor(p.x)+Math.floor(p.y)*MW]);
   const fallen=G.ps.find(q=>q!==p&&q.down&&dist(q,p)<1.4);
   if(fallen)return {k:'pray',label:`Pray over ${pname(fallen)}`,o:fallen};
-  if(dist(p,TRUCK)<1.5)return {k:'truck',label:'Open the truck'};
+  if(dist(p,TRUCK)<1.5)return {k:'truck',label:'Step into the truck'};
+  if(huntOn()){const hd=doorNear(p);if(hd>=0)return doorAsk(p,hd);} // when it hunts, the door beside you comes first
   if(!G.peace){
     if(G.rite.started){if(dist(p,spotFor(G.rite.need))<1.7)return farewellAsk(p,{k:'finale',label:'Resume the farewell',need:G.rite.need});}
     else for(const n of NEED_KEYS)if(dist(p,spotFor(n))<1.7&&canOffer(n))return farewellAsk(p,{k:'finale',label:OFFER_LABEL[n],need:n});
@@ -785,9 +864,10 @@ function nearby(p){
   const fb=G.floorboard;
   if(!fb.open&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.3)return {k:'floor',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry up the loose board':'A loose board. It needs a crowbar'};
   const c=G.candles.find(c=>!c.lit&&dist(c,p)<1.2);if(c)return {k:'candle',label:'Relight the candle',o:c};
-  for(let y=Math.floor(p.y)-1;y<=Math.floor(p.y)+1;y++)for(let x=Math.floor(p.x)-1;x<=Math.floor(p.x)+1;x++)
-    if(tile(x,y)==='W'&&Math.hypot(x+.5-p.x,y+.5-p.y)<1.3)return {k:'hide',label:'Hide in the wardrobe',o:{x:x+.5,y:y+.5}};
-  for(const r of ROOMS){const [sx,sy]=r.sw;if(Math.hypot(sx+.5-p.x,sy+.5-p.y)<1.1)return {k:'switch',label:G.lights[r.id]?'Switch the light off':'Switch the light on',o:r};}
+  const sw=ROOMS.find(r=>Math.hypot(r.sw[0]+.5-p.x,r.sw[1]+.5-p.y)<1.1),di=doorNear(p); // a door and a light switch are often side by side
+  const lean=(x,y)=>{const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;return d-.6*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d;}; // the nearer one wins, and facing it counts
+  if(di>=0&&!(sw&&lean(sw.sw[0]+.5,sw.sw[1]+.5)<lean(DOORS[di].x+.5,DOORS[di].y+.5)))return doorAsk(p,di);
+  if(sw)return {k:'switch',label:G.lights[sw.id]?'Switch the light off':'Switch the light on',o:sw};
   if(!G.rite.on&&G.piano<0&&dist(p,PIANO)<1.6)return {k:'piano',label:'Play the piano'};
   return null;
 }
@@ -809,7 +889,7 @@ function interact(i){
   const p=G.ps[i];if(!p||p.down||p.chan||G.piano===i)return;
   if(G.rite.on&&G.rite.reader===i)return;
   const n=nearby(p);if(!n)return;
-  if(n.k==='unhide'){p.hidden=false;p.x=p.hx;p.y=p.hy;sfx.creak(p.x,p.y);}
+  if(n.k==='door')useDoor(p,n.o);
   else if(n.k==='pray'){if(huntOn()){say('Not while it hunts.','danger');return;}p.chan={k:'pray',t:0,dur:2.5,o:n.o.i};sfx.hum();}
   else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.leaveArm=false;screen('truck');}
   else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
@@ -817,10 +897,6 @@ function interact(i){
   else if(n.k==='pick')pickUp(i,n.o);
   else if(n.k==='floor'){if(p.slots.some(s=>s&&s.k==='crowbar'))pry(p);else say('It will not budge. There is a crowbar in the truck.');}
   else if(n.k==='candle'){n.o.lit=true;sfx.match(n.o.x,n.o.y);}
-  else if(n.k==='hide'){
-    if(G.ps.some(q=>q.hidden&&q.x===n.o.x&&q.y===n.o.y)){say('Someone is already hiding there.');return;}
-    p.hidden=true;p.hx=p.x;p.hy=p.y;p.x=n.o.x;p.y=n.o.y;sfx.creak(p.x,p.y);say('Hidden. Hold your breath.');
-  }
   else if(n.k==='switch')setLight(n.o.id,!G.lights[n.o.id]);
   else if(n.k==='piano'){G.piano=i;p.x=PIANO.x;p.y=PIANO.y+.1;p.a=-Math.PI/2;say(`You sit at the piano. Letters A to G play notes; hold Shift to play higher. ${i===0||G.online?'Esc':'Period'} to stand up.`,'',6);}
 }
@@ -847,6 +923,20 @@ function unstash(idx,pi){if(guest()){NET.acts.push(['unstash',idx]);return;}cons
 
 /* ---------- the entity ---------- */
 function lairRoom(){return roomById(G.lair);}
+function ghostDoor(){ // it opens any room door it walks into. Closets and the front door it leaves alone.
+  const e=G.ent,i=DOORI[Math.floor(e.x)+Math.floor(e.y)*MW];
+  if(i>=0&&DOORS[i].k==='room'&&G.doors[i]){G.doors[i]=0;syncDoors();sfx.creak(e.x,e.y);}
+}
+function nearestIn(){let b=null,bd=1e9;for(const p of live()){if(!inHouse(p))continue;const d=dist(G.ent,p);if(d<bd){bd=d;b=p;}}return b;} // the nearest of you still inside the house
+function tuneNote(L){ // every note played at the piano: has someone just played the tune this house knows?
+  if(G.peace||G.tuneAns)return;
+  const want=G.notes[0].replace(/ /g,'');
+  G.tune=((G.tune||'')+L).slice(-want.length);
+  if(G.tune!==want)return;
+  G.tuneAns=G.need==='song'?1:-1;jlog('clue:tune');
+  if(G.tuneAns>0){G.pendTune=.9;say('You played its tune, and the piano plays on by itself. It knows this song. (in your journal)','gold',7);}
+  else say('You played its tune. Nothing in the house answers. (in your journal)','',6);
+}
 function step(e,d,hunting){
   while(d>0&&e.path.length){
     const [tx,ty]=e.path[0],cx=tx+.5,cy=ty+.5,ddx=cx-e.x,ddy=cy-e.y,l=Math.hypot(ddx,ddy),arrive=l<=d;
@@ -871,7 +961,7 @@ function updEntity(dt){
   e.vis=Math.max(0,e.vis-dt);
   if(e.state==='gone')return;
   if(e.stun>0){e.stun-=dt;if(e.state==='hunt'){e.hunt-=dt;if(e.hunt<=0)endHunt();}return;}
-  if(e.state==='warn'){e.t-=dt;if(e.t<=0){const p=nearestLive(e.x,e.y)||G.ps[0];e.state='hunt';e.hunt=(G.gentle?12:16)+rand(0,5);e.lx=p.x;e.ly=p.y;e.rp=0;e.see=0;e.ht=0;e.blink=rand(3.5,5);e.bw=0;}return;}
+  if(e.state==='warn'){e.t-=dt;if(e.t<=0){const s=freeSpot(pick(ROOMS),0)||{x:Math.floor(e.x),y:Math.floor(e.y)};e.state='hunt';e.hunt=(G.gentle?12:16)+rand(0,5);e.lx=s.x+.5;e.ly=s.y+.5; /* it does not know where you are: it starts by searching a room */e.rp=0;e.see=0;e.ht=0;e.blink=rand(3.5,5);e.bw=0;}return;}
   if(e.state==='hunt')return hunt(dt);
   const rage=1+G.stage*.25+(G.rite.started?.3:0);
   if(e.wait>0)e.wait-=dt;
@@ -880,12 +970,12 @@ function updEntity(dt){
     if(G.rite.on&&q<.5){const r=reader();path=bfs(Math.floor(e.x),Math.floor(e.y),Math.floor(r.x+rand(-3,3)),Math.floor(r.y+rand(-3,3)));}
     else{const r=q>.72?pick(ROOMS):lairRoom(),s=freeSpot(r,0);if(s)path=bfs(Math.floor(e.x),Math.floor(e.y),s.x,s.y);}
     e.path=path||[];if(!e.path.length)e.wait=1;
-  }else{step(e,1.05*dt,false);if(!e.path.length)e.wait=rand(1,4)/rage;}
+  }else{step(e,1.05*dt,false);ghostDoor();if(!e.path.length)e.wait=rand(1,4)/rage;}
   e.ev-=dt*rage;if(e.ev<=0){e.ev=rand(6,11)*(G.gentle?1.3:1)/(G.coop?1.15:1);doEvent();}
   e.cd-=dt;e.hc-=dt;
   if(e.hc<=0){
     e.hc=1;
-    if(G.pendHunt<=0&&e.cd<=0&&live().some(p=>!inZone(p.x,p.y))){
+    if(G.pendHunt<=0&&e.cd<=0&&live().some(inHouse)){
       let pr=[0,.02,.035,.06,.3][G.stage];if(ty.early&&G.stage===0)pr=.01;
       pr*=ty.huntMult*(avgRes()<40?1.5:1)*(G.gentle?.6:1)*(G.rite.on?1.2:1);
       if(Math.random()<pr)tryHunt(false);
@@ -926,7 +1016,8 @@ function tryHunt(forced){
   e.state='warn';e.t=2.6;e.path=[];G.stats.hunts++;G.piano=-1;
   G.rite.on=false;
   for(const p of G.ps)p.chan=null;
-  say('It is hunting. Hide, run, or get to the truck!','danger',4);
+  if(FRONT>=0&&!G.doors[FRONT]){closeDoor(FRONT,true);sfx.knock(DOORS[FRONT].x+.5,DOORS[FRONT].y+.5);} // it shuts you in
+  say('It is hunting. The front door slams shut. Hide, or stay out of its sight!','danger',5);
   sfx.sting();
 }
 function inBeam(e){
@@ -941,13 +1032,13 @@ function hunt(dt){
   const e=G.ent,ty=TYPES[G.type];
   e.hunt-=dt;if(e.hunt<=0)return endHunt();
   let seen=null,bd=14;
-  for(const p of live()){if(p.hidden||inZone(p.x,p.y))continue;const d=dist(e,p);if(d<bd&&los(e.x,e.y,p.x,p.y)){bd=d;seen=p;}}
+  for(const p of live()){if(p.hidden||!inHouse(p))continue;const d=dist(e,p);if(d<bd&&los(e.x,e.y,p.x,p.y)){bd=d;seen=p;}}
   if(seen){e.lx=seen.x;e.ly=seen.y;e.see+=dt;}else e.see=Math.max(0,e.see-dt*.5);
   e.rp-=dt;
   if(e.rp<=0){
     e.rp=.3;
     const path=bfs(Math.floor(e.x),Math.floor(e.y),Math.floor(e.lx),Math.floor(e.ly));
-    if((!path||!path.length)&&!seen){const s=freeSpot(roomAt(e.x,e.y)||lairRoom(),0);if(s){e.lx=s.x+.5;e.ly=s.y+.5;}}
+    if((!path||!path.length)&&!seen){const s=freeSpot(pick(ROOMS),0);if(s){e.lx=s.x+.5;e.ly=s.y+.5;}} // nobody here: search another room
     e.path=path||[];
   }
   e.ht=(e.ht||0)+dt;
@@ -955,9 +1046,9 @@ function hunt(dt){
   let sp=ty.speed+G.stage*.1+Math.min(.5,e.see*.12)-(G.gentle?.35:0);
   if(G.type==='keeper')sp+=Math.min(1.5,e.ht*.1);
   if(G.type==='umbral'&&(inBeam(e)||litAt(e.x,e.y)))sp*=.5;
-  step(e,sp*dt,true);
+  step(e,sp*dt,true);ghostDoor();
   if(!e.path.length&&seen){const l=dist(e,seen);if(l>.01){const m=Math.min(l,sp*dt);e.x+=(seen.x-e.x)/l*m;e.y+=(seen.y-e.y)/l*m;}}
-  const caught=live().find(p=>!p.hidden&&!inZone(p.x,p.y)&&dist(e,p)<.55);
+  const caught=live().find(p=>!p.hidden&&inHouse(p)&&dist(e,p)<.55);
   if(caught)take(caught);
 }
 function litAt(x,y){const r=roomAt(x,y);return (r&&G.lights[r.id]&&!(G.flick[r.id]>0))||G.candles.some(c=>c.lit&&Math.hypot(c.x-x,c.y-y)<3)||Math.hypot(FIRE.x-x,FIRE.y-y)<3.5;}
@@ -965,15 +1056,15 @@ function widowBlink(dt,seen){ // she is slow, so now and then she vanishes and s
   const e=G.ent;
   if(e.bw>0){
     e.bw-=dt;if(e.bw>0)return true;
-    const t=seen||nearestLive(e.x,e.y);
-    if(t&&!t.hidden&&!inZone(t.x,t.y)){
+    const t=seen||nearestIn();
+    if(t&&!t.hidden){
       for(let i=0;i<24;i++){const a=rand(0,Math.PI*2),d=rand(3.5,5),x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;
         if(walkE(Math.floor(x),Math.floor(y))&&bfs(Math.floor(x),Math.floor(y),Math.floor(t.x),Math.floor(t.y))){e.x=Math.floor(x)+.5;e.y=Math.floor(y)+.5;e.path=[];e.rp=0;e.lx=t.x;e.ly=t.y;G.fx.push({k:'blink',x:e.x,y:e.y,t:.8,m:.8});sfx.whisper(e.x,e.y);break;}}
     }
     return false;
   }
   e.blink-=dt;
-  const t=seen||nearestLive(e.x,e.y);
+  const t=seen||nearestIn();
   if(e.blink<=0&&t&&dist(e,t)>4){e.bw=.7;e.blink=rand(5,7.5);G.fx.push({k:'blink',x:e.x,y:e.y,t:.8,m:.8});sfx.whoosh(e.x,e.y,1.4);return true;}
   return false;
 }
@@ -1023,7 +1114,7 @@ function updEvidence(dt){
   }
   for(const s of G.echoes)s.vis=Math.max(0,s.vis-dt*1.5);
   const sp=1+G.stage*.2;
-  if(has('music')){G.sched.music-=dt*sp;if(G.sched.music<=0){G.sched.music=rand(26,40);sfx.piano(PIANO.x,PIANO.y-.6);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});if(live().some(p=>dist(p,PIANO)<15))found('music','The parlor piano plays a few notes by itself.',`The parlor piano played by itself: ${G.notes[0]}. The lid was open and nobody was there.`);}}
+  if(has('music')){G.sched.music-=dt*sp;if(G.sched.music<=0){G.sched.music=rand(26,40);sfx.piano(PIANO.x,PIANO.y-.6);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});if(live().some(p=>dist(p,PIANO)<15))found('music','The parlor piano plays a few notes by itself.',`The parlor piano played by itself: ${G.notes[0]}. The lid was open and nobody was there. Play those notes back at the piano to see whether it answers.`);}}
   if(has('scratch')){G.sched.scratch-=dt*sp;if(G.sched.scratch<=0){const s=G.scratch;G.sched.scratch=rand(22,36);sfx.scratch(s.x,s.y);G.fx.push({k:'scratch',x:s.x,y:s.y,t:1.6,m:1.6});if(live().some(p=>dist(p,s)<8))found('scratch',s.floor?'Scratching, from under the floorboards.':'Scratching, from inside the walls.',`Scratching ${s.floor?'from under the floorboards':'from inside the walls'} in ${where(s.x,s.y)}, slow and patient, like fingernails.`);}}
   if(has('photo')){G.sched.photo-=dt*sp;if(G.sched.photo<=0){G.sched.photo=rand(28,44);const up=G.photos.filter(f=>!f.fallen);if(up.length){const f=pick(up);f.fallen=true;const [x,y]=wallPos(f.x,f.y,f.s,5);sfx.crash(x/T,y/T);}}}
   for(const f of G.photos)if(f.fallen&&!f.seen&&anySees(f.x+.5,f.y+.5,3.5)){f.seen=true;found('photo','A framed photo lies face down on the floor.',`A framed photo of ${G.name} lay face down in ${where(f.x+.5,f.y+.5)}. The glass was cracked from the inside out.`);}
@@ -1125,7 +1216,7 @@ function beginFinale(i,need){
 function standUp(i){if(guest()){NET.acts.push(['stand']);return;}if(G.piano===i)G.piano=-1;}
 function playNote(ch,hi){ // a note at the piano, for the fun of it
   sfx.note(ch,hi);
-  if(guest())NET.acts.push(['note',ch,!!hi]);else G.fx.push({k:'notes',x:PIANO.x+rand(-.6,.6),y:PIANO.y-1,t:1.4,m:1.4});
+  if(guest())NET.acts.push(['note',ch,!!hi]);else{G.fx.push({k:'notes',x:PIANO.x+rand(-.6,.6),y:PIANO.y-1,t:1.4,m:1.4});tuneNote(ch);}
 }
 function stepAway(){if(guest()){NET.acts.push(['away']);return;}G.rite.on=false;riteUI();say('You step away. Come back to the same spot to carry on.');}
 function relight(){
@@ -1209,13 +1300,20 @@ function updRes(p,dt){
 }
 function updFx(dt){for(const x of G.fx){x.t-=dt;if(x.vx){x.x+=x.vx*dt;x.y+=x.vy*dt;}}G.fx=G.fx.filter(x=>x.t>0);}
 function update(dt){
+  syncDoors();
   G.stats.time+=dt;
+  for(const p of G.ps){ // shut in a closet, you are hidden. Also note which rooms anyone has set foot in.
+    const i=DOORI[Math.floor(p.x)+Math.floor(p.y)*MW];p.hidden=!p.down&&i>=0&&DOORS[i].k==='closet'&&!!G.doors[i];
+    const r=p.down?null:roomAt(p.x,p.y);if(r)G.been[r.id]=1;
+  }
+  if(G.stats.time>=G.hist.length*5&&G.hist.length<400)G.hist.push(Math.round(G.unrest)); // for the chart in the truck
   for(const id in G.flick)if(G.flick[id]>0){G.flick[id]-=dt;if(G.flick[id]<=0&&G.fOff[id]){G.fOff[id]=false;setLight(id,false);}}
   for(const p of G.ps)updPlayer(p,dt);
   for(const p of G.ps)updChan(p,dt);
   if(!simOn())return;
   updUnrest(dt);updEntity(dt);if(!simOn())return;
   updEvidence(dt);updProj(dt);updRite(dt);updFx(dt);
+  if(G.pendTune>0){G.pendTune-=dt;if(G.pendTune<=0){sfx.piano(PIANO.x,PIANO.y-.6,1);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});}} // the piano answering your tune
   for(const p of G.ps)updRes(p,dt);
   if(G.peace&&live().some(p=>inZone(p.x,p.y)))winJob();
   G.msgs=G.msgs.filter(m=>(m.t-=dt)>0);
@@ -1237,7 +1335,7 @@ function floorTile(x,y,r){
   else if(fl==='tile'){for(let i=0;i<2;i++)for(let j=0;j<2;j++)R(px+i*16,py+j*16,16,16,(i+j)%2?r.fc:r.fc2);R(px,py,T,1,'rgba(0,0,0,.25)');R(px,py,1,T,'rgba(0,0,0,.25)');R(px+16,py,1,T,'rgba(0,0,0,.15)');R(px,py+16,T,1,'rgba(0,0,0,.15)');}
   else{R(px,py,T,T,r.fc);for(let i=0;i<8;i++){const h=hash(x*7+i,y*13+i*5),k=hash(y*3+i,x*11+i);R(px+h*30,py+k*30,2,2,h>.5?'rgba(255,255,255,.04)':'rgba(0,0,0,.12)');}}
   if(!r){if(opaque(x-1,y)&&opaque(x+1,y))R(px+2,py+T/2-3,T-4,6,'#2a1c14');else if(opaque(x,y-1)&&opaque(x,y+1))R(px+T/2-3,py+2,6,T-4,'#2a1c14');}
-  if(c==='D'){R(px,py,4,T,'#3d2a1c');R(px+T-4,py,4,T,'#3d2a1c');R(px+4,py+2,6,T-4,'#5a3b26');}
+  if(c==='D'){R(px,py,4,T,'#3d2a1c');R(px+T-4,py,4,T,'#3d2a1c');}
 }
 function wallTile(x,y){
   const px=x*T,py=y*T;R(px,py,T,T,'#17151c');X.fillStyle='#302c38';
@@ -1265,7 +1363,6 @@ function furn(c,x,y,w,h,tiles){
     case 'u':X.fillStyle='#d7dadd';rr(x+2,y+3,w-4,h-6,12);X.fill();X.fillStyle='#9fc0cc';rr(x+7,y+8,w-14,h-16,9);X.fill();X.fillStyle='#8d969c';circ(x+w-10,y+h/2,3);break;
     case 'p':R(x+1,y+2,w-2,h-8,'#141118');R(x+3,y+h-11,w-6,9,'#e8e4da');for(let i=0;x+6+i*5<x+w-6;i++)if(i%7!==2&&i%7!==6)R(x+6+i*5,y+h-11,3,5,'#141118');break;
     case 'f':R(x,y,w,h,'#5a2b22');for(let j=0;j<4;j++)for(let i=0;i<8-(j%2);i++)R(x+i*8+(j%2)*4,y+j*8,7,7,'#6a3428');R(x-3,y,w+6,5,'#3d2a22');R(x+8,y+10,w-16,h-10,'#120707');break;
-    case 'W':R(x+2,y+1,w-4,h-2,'#4b3222');R(x+w/2-.5,y+3,1,h-6,'#2a1b12');R(x+4,y+3,w-8,2,'#5e4030');X.fillStyle='#c9a86a';circ(x+w/2-4,y+h/2,1.6);circ(x+w/2+4,y+h/2,1.6);break;
     case 'h':X.fillStyle='rgba(0,0,0,.4)';rr(x+9,y+8,18,22,8);X.fill();X.fillStyle='#6d6e74';rr(x+7,y+5,18,24,8);X.fill();R(x+15,y+10,2,12,'#4a4b50');R(x+11,y+14,10,2,'#4a4b50');break;
     case 'V':
       X.fillStyle='rgba(0,0,0,.45)';rr(x+4,y+6,w,h-4,10);X.fill();
@@ -1287,7 +1384,7 @@ function buildMap(){
   for(let y=0;y<MH-1;y++)for(let x=0;x<MW;x++)if(opaque(x,y)&&!opaque(x,y+1)){const g=m.createLinearGradient(0,(y+1)*T,0,(y+1)*T+8);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=g;m.fillRect(x*T,(y+1)*T,T,8);}
   const seen=new Set();
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-    const c=MAP[y][x];if('.#Dg,r'.includes(c)||seen.has(x+y*MW))continue;
+    const c=MAP[y][x];if('.#DCg,r'.includes(c)||seen.has(x+y*MW))continue;
     const tiles=[],st=[[x,y]];seen.add(x+y*MW);
     while(st.length){const [a,b]=st.pop();tiles.push([a,b]);for(const [dx,dy] of D8.slice(0,4)){const nx=a+dx,ny=b+dy;if(tile(nx,ny)===c&&!seen.has(nx+ny*MW)){seen.add(nx+ny*MW);st.push([nx,ny]);}}}
     let x0=MW,y0=MH,x1=0,y1=0;for(const [a,b] of tiles){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
@@ -1299,6 +1396,19 @@ function buildMap(){
 
 /* ---------- drawing each frame ---------- */
 function drawFire(now){const x=21*T+8,yb=11*T+30,w=2*T-16;for(let i=0;i<5;i++){const h=Math.max(2,7+4*Math.sin(now*.012+i*1.7)+3*Math.sin(now*.031+i));X.fillStyle=i%2?'#ff8a2a':'#ffc35a';ell(x+6+i*(w-12)/4,yb-h/2,3,h/2);}}
+function drawDoors(){ // doors are drawn over the floor each frame, open or shut
+  DOORS.forEach((d,i)=>{
+    const x=d.x*T,y=d.y*T,shut=!!G.doors[i],col=d.k==='front'?'#6a4228':'#8a6444',gold='#c9a86a';
+    if(d.k==='closet'){
+      if(shut){R(x,y,T,T,'#20150e');R(x,y+1,5,T-2,col);X.fillStyle=gold;circ(x+2.5,y+T/2,1.5);}
+      else{R(x,y,T,T,'rgba(0,0,0,.3)');R(x-T+4,d.hs>0?y+T-5:y+1,T-5,4,col);}
+    }else if(d.ns){
+      if(shut){R(x,y+T/2-3,T,6,col);X.fillStyle=gold;circ(x+T-7,y+T/2,1.6);}else R(x+1,y+2,4,T-4,col);
+    }else{
+      if(shut){R(x+T/2-3,y,6,T,col);X.fillStyle=gold;circ(x+T/2,y+T-7,1.6);}else R(x+2,y+1,T-4,4,col);
+    }
+  });
+}
 function drawSwitches(){for(const r of ROOMS){const [x,y]=swPos(r);R(x-3,y-4,6,8,'#cfc6b2');R(x-1.5,y-2,3,4,G.lights[r.id]?'#f2b347':'#5a5246');}}
 function drawPhotos(){
   for(const f of G.photos){
@@ -1507,7 +1617,7 @@ function drawHints(){ // prompts float beside each player, so no panel ever cove
 function render(now){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;X=ctx;
   ctx.drawImage(mapCv,0,0,W,H);
-  drawFire(now);drawSwitches();drawPhotos();drawGround(now);
+  drawFire(now);drawSwitches();drawPhotos();drawGround(now);drawDoors();
   const ea=drawEnt(now);
   for(const p of G.ps)drawPlayer(p);
   drawProj();
@@ -1518,6 +1628,8 @@ function render(now){
 function set(id,html){if(cache[id]!==html){cache[id]=html;$(id).innerHTML=html;}}
 function possible(n){
   if(G.wrong.includes(n))return false;
+  if(G.tuneAns===1)return n==='song'; // the piano answered its tune
+  if(G.tuneAns===-1&&n==='song')return false;
   const s=NEEDS[n].signs;
   return SIGN_KEYS.every(k=>G.ev[k]===1?s.includes(k):G.ev[k]===-1?!s.includes(k):true);
 }
@@ -1563,7 +1675,8 @@ function hud(){
   }).join(''));
   const left=NEED_KEYS.filter(possible);
   set('journal',`<div class="jh"><h4>Journal</h4><button class="btn sm" data-act="journal">Read it <kbd>J</kbd>${G.unread?`<i class="who">${G.unread} new</i>`:''}</button></div><div class="signs">${SIGN_KEYS.map(k=>`<button class="sg ${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}" data-sign="${k}" title="Click to mark it yourself"><b>${SIGNS[k].n}</b><small>${SIGNS[k].how}</small></button>`).join('')}</div><h5>What it might want${left.length===1?': only one left':''}</h5><ul class="needs">${NEED_KEYS.map(n=>`<li class="${possible(n)?(left.length===1?'only':''):'x'}${G.wrong.includes(n)?' wrong':''}"><b>${NEEDS[n].n}</b> <span>${NEEDS[n].signs.map(s=>SIGNS[s].n).join(', ')}</span></li>`).join('')}</ul>`);
-  set('toasts',G.mode==='play'?G.msgs.map(m=>`<p class="${m.c}">${m.s}</p>`).join(''):'');
+  set('toasts',(G.mode==='play'||(NET.on&&OVL.has(G.mode)))?G.msgs.map(m=>`<p class="${m.c}">${m.s}</p>`).join(''):'');
+  if(G.mode==='truck'&&(G.ttab||0)>0&&++truckN%10===0){const h=SCREENS.truck();if(h!==cache.truckHTML){cache.truckHTML=h;$('ovl').innerHTML=h;}} // the plan and the map keep themselves up to date
 }
 const DUO='<div class="duo"><div><b class="c1">Player 1 speaks the farewell</b>WASD walks, mouse aims, <kbd>E</kbd> interacts, <kbd>Space</kbd> or click uses, <kbd>1</kbd> to <kbd>3</kbd> picks a hand, <kbd>G</kbd> drops.</div><div><b class="c2">Player 2 keeps them safe</b>Arrows walk, right <kbd>Shift</kbd> runs, <kbd>.</kbd> interacts, <kbd>/</kbd> uses, <kbd>,</kbd> switches hands, <kbd>;</kbd> drops, <kbd>\'</kbd> torch. Or a controller.</div></div>';
 /* ---------- the journal: everything you have found, explained ---------- */
@@ -1602,8 +1715,9 @@ function entryData(k){
     case 'lair':return {snap:pic('frost'),title:'Where it lingers',obs:[`Breath fogs in the ${lairRoom().name}. Colder still by a faint frost on the floor: the cold spot.`],mean:'Leave the recorder and the board there, and hold the lantern up there. A keepsake, a letter, the truth or a vigil all happen at the cold spot.'};
     case 'letter':{const got=[0,1,2].filter(i=>G.read['page'+i]),miss=[0,1,2].filter(i=>!got.includes(i)).map(i=>i+1);return {snap:pic('page'),title:`Its letter, ${got.length} of 3 pages`,obs:[...got.map(i=>`Page ${i+1}: "${LETTERS[G.letter][i].replace('{N}',n)}"`),miss.length?`Still missing: page ${miss.join(' and ')}.`:'All three pages found.'],mean:'If it wants its letter read: all three pages, read aloud at the cold spot.'};}
     case 'locket':return {snap:pic('locket'),title:'A silver locket',obs:[`A tiny photograph of ${n} inside, and a curl of hair tied with thread. The clasp is worn smooth.`],mean:'If it wants its keepsake: bring the locket to the cold spot.'};
-    case 'music':return {snap:pic('music'),title:'Sheet music',obs:[`"For ${n}." Soft at the folds, played often. In the margin: "the parlor piano, Sundays."`,`The notes: ${G.notes.join(' / ')}`],mean:'If it wants its song: play it at the parlor piano. When the piano plays by itself, it plays the first phrase.'};
+    case 'music':return {snap:pic('music'),title:'Sheet music',obs:[`"For ${n}." Soft at the folds, played often. In the margin: "the parlor piano, Sundays."`,`The notes: ${G.notes.join(' / ')}`],mean:'If it wants its song: play it at the parlor piano. When the piano plays by itself, it plays the first phrase. Play that phrase back yourself: if it wants its song, the piano answers.'};
     case 'confession':return {snap:pic('confession'),title:'A confession',obs:['"I put the powder in the tea. I watched until it was over." A shaky hand, and the ink has run.',`Signed: ${G.killer}.`],mean:'If it wants the truth: say that name aloud at the cold spot.'};
+    case 'tune':return {snap:pic('note'),title:'Its tune, played back',obs:[G.tuneAns>0?`We played ${G.notes[0]} at the parlor piano, and the piano went on by itself with the next line.`:`We played ${G.notes[0]} at the parlor piano. The house stayed silent.`],mean:G.tuneAns>0?'It wants its song. Find the sheet music and play all of it at the piano.':'So it is not its song.',stamp:G.tuneAns>0?'':'RULED OUT'};
     case 'floorboard':return {snap:pic('boards'),title:'A loose floorboard',obs:[`In ${at}, one board sits proud of the rest. The nails are gone.`],mean:'Something is under it. The crowbar is in the truck.'};
     case 'remains':return {snap:pic('remains'),title:'Remains under the floor',obs:[`Under the board in ${at}: bones wrapped in old cloth. Heavy to carry.`],mean:'If it wants a burial: carry them to the grave by the truck. No running with them.'};
   }
@@ -1645,7 +1759,7 @@ const KEYS_P1=solo=>[
   ['Mouse','Aim your torch and your throws'],
   [kb('1 2 3')+' or scroll','Choose a hand'],
   ['Click or '+kb('Space'),'Use what is in that hand: throw, pour, place, set down'],
-  [kb('E'),'Pick up, open the truck, lights, wardrobes, the farewell'],
+  [kb('E'),'Pick up, doors and closets, lights, the truck, the farewell'],
   [kb('G'),'Drop what is in that hand, or set down the remains'],
   [kb('J'),'Open the journal: every clue you have found, explained. Arrow keys flip its tabs'],
   [kb('F'),'Torch on or off'],
@@ -1666,7 +1780,7 @@ const KEYS_P2=[
   ['Controller','Left stick walks, right stick aims, A interacts, X or RT uses, bumpers switch hands, B drops, Y torch, LT runs, Back opens the journal, Start pauses'],
 ];
 const keyRows=rows=>rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
-function truckHTML(){
+function truckGear(){
   const here=G.ps.filter(p=>!p.down&&inZone(p.x,p.y)&&(!G.online||p.i===ME)); // online, the truck screen is your own
   const gear=GEAR.map(k=>{
     const n=CONS.has(k)?'Always stocked':`${G.truck[k]||0} in the truck`;
@@ -1675,9 +1789,77 @@ function truckHTML(){
   }).join('');
   const hands=here.map(p=>`<h3>${G.coop&&!G.online?pname(p):'Your hands'}</h3>${p.slots.map((s,j)=>s?`<button class="slotb" data-act="stow" data-p="${p.i}" data-s="${j}">${ICON[s.k]}${label(s)}<small>Put back</small></button>`:'<div class="slotb empty">Empty hand</div>').join('')}`).join('');
   const stash=G.truck.stash.length?`<h3>Stored in the truck</h3>${G.truck.stash.map((s,i)=>`<button class="slotb" data-act="unstash" data-i="${i}" data-p="${here[0]?here[0].i:0}">${ICON[s.k]}${label(s)}<small>Take</small></button>`).join('')}`:'';
-  return `<div class="scr truck"><h2>The truck</h2><p class="small" style="text-align:center">Each of you can carry three things. Clues you find go in your satchel and never take a hand. Anything the job needs is always here, so come back whenever you run low.</p>
-    <div class="tk"><div><h3>Gear</h3>${gear}</div><div>${hands}${stash}</div></div>
+  return `<p class="small" style="text-align:center">Each of you can carry three things. Clues you find go in your satchel and never take a hand. Anything the job needs is always here, so come back whenever you run low.</p>
+    <div class="tk"><div><h3>Gear</h3>${gear}</div><div>${hands}${stash}</div></div>`;
+}
+/* inside the truck: the gear, the plan on the whiteboard, and the map on the wall.
+   For now it tells you everything, so the game can be learned. Harder settings can take pieces of it away later. */
+function truckHTML(){
+  const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap();
+  const tabs=['Gear','The plan','The map'].map((x,i)=>`<button class="segb${i===tab?' on':''}" data-act="ttab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
+  return `<div class="scr truck"><h2>Inside the truck</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
     <p style="text-align:center"><button class="btn" data-act="closeTruck">Leave truck</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
+}
+function roomOf(k){const it=G.items.find(x=>x.k===k);return it?where(it.x,it.y):'';}
+function howToGive(need){ // the last step, spelled out: what to fetch, from where, and where to take it
+  const b=G.bag,fb=G.floorboard,fbAt=where(fb.x+.5,fb.y+.5);
+  let get='',at=G.lairKnown?`the cold spot in the ${lairRoom().name}`:'the cold spot, once you have found the room it keeps to';
+  if(need==='keepsake')get=b.locket?'The locket is in the satchel.':`Fetch the locket: it is in ${roomOf('locket')}.`;
+  else if(need==='truth')get=b.confession?'The confession is in the satchel.':`Fetch the confession: it is in ${roomOf('confession')}.`;
+  else if(need==='song'){get=b.music?'The sheet music is in the satchel.':`Fetch the sheet music: it is in ${roomOf('music')}.`;at='the parlor piano';}
+  else if(need==='letter'){const rooms=G.items.filter(x=>x.k==='page').map(x=>where(x.x,x.y));get=b.page.length===3?'All three pages are in the satchel.':`You have ${b.page.length} of 3 pages. The others are in ${listNeeds(rooms)}.`;}
+  else if(need==='burial'){
+    at='the grave beside the truck';
+    get=G.ps.some(p=>p.carry)?'The remains are in your arms.':fb.open?`The remains are in ${roomOf('remains')||fbAt}: lift them with E. You cannot run while you carry them.`:`Take the crowbar. The loose floorboard is in ${fbAt}: stand on it and use the crowbar, then lift the remains with E.`;
+  }else get=`Take candles from the truck and set four down around the cold spot. ${G.candles.filter(c=>c.lit&&dist(c,G.heart)<3.2).length} of 4 are lit there now.`;
+  return `It wants ${NEEDS[need].n.toLowerCase()}. ${get} Then stand at ${at}, press E, and type the ${need==='song'?'notes':'words'} that appear. If it hunts while you speak, stop and hide: you can come back and carry on from the same line.`;
+}
+function coach(){ // the plan on the whiteboard: every step, which are done, and what to do right now
+  const left=NEED_KEYS.filter(possible),lair=G.lairKnown?lairRoom().name:'',room=lair?'the '+lair:'the room it keeps to',st=[];
+  const names=a=>listNeeds(a.map(n=>NEEDS[n].n.toLowerCase())),sg=a=>listNeeds(a.map(k=>SIGNS[k].n.toLowerCase()));
+  const unseen=ROOMS.filter(r=>r.id!=='hall'&&!G.been[r.id]).map(r=>'the '+r.name);
+  st.push({t:'Find the room it keeps to',done:!!lair,d:lair?`It lingers in the ${lair}. The faint frost on the floor there is the cold spot.`:`Walk the house until your breath fogs: that is the room. ${unseen.length?`Nobody has looked in ${listNeeds(unseen)} yet.`:'You have been in every room: go back and stand in each one for a moment.'}`});
+  const how={whisper:`drop a recorder (G) in ${room}`,board:`drop the spirit board (G) in ${room}`,echo:`stand in ${room} holding the lantern`};
+  const todo=['whisper','board','echo'].filter(k=>G.ev[k]===0),got=SIGN_KEYS.filter(k=>G.ev[k]===1),out=SIGN_KEYS.filter(k=>G.ev[k]===-1);
+  st.push({t:'Test for signs',done:!todo.length||left.length===1,d:`${got.length?`Found: ${sg(got)}. `:''}${out.length?`Ruled out: ${sg(out)}. `:''}${todo.length?`Still to try: ${listNeeds(todo.map(k=>how[k]))}. Each tool answers within a few seconds of the ghost passing close, or tells you there is nothing.`:'All three tools have given their answer.'} Piano music, scratching and fallen photos happen by themselves, so listen, and glance at the walls.`});
+  let d3;
+  if(left.length===1)d3=`Everything points one way: it wants ${names(left)}.`;
+  else if(!left.length)d3='Nothing fits the boxes that are ticked. Open the journal (J) and check the evidence: a box may have been ticked by mistake.';
+  else{
+    const split=['whisper','board','echo','music','scratch','photo'].find(k=>G.ev[k]===0&&left.some(n=>NEEDS[n].signs.includes(k))&&left.some(n=>!NEEDS[n].signs.includes(k)));
+    d3=`Still possible: ${names(left)}.`;
+    if(split)d3+=` ${SIGNS[split].n} would narrow it down: ${names(left.filter(n=>NEEDS[n].signs.includes(split)))} would show it, ${names(left.filter(n=>!NEEDS[n].signs.includes(split)))} would not.`;
+    if(left.includes('song')&&!G.tuneAns)d3+=' You can also sit at the parlor piano and play the first line of its tune: if it wants its song, the piano answers.';
+    d3+=' Guessing wrong makes it much angrier and starts a hunt.';
+  }
+  st.push({t:'Work out what it wants',done:left.length===1,d:d3});
+  st.push({t:'Give it what it wants',done:G.peace,d:left.length===1?howToGive(left[0]):'Once only one want is left, this board says exactly what to fetch, from where, and where to take it.'});
+  st.push({t:'Come back to the truck',done:false,d:G.peace?'It is at peace. Walk back here and the job is done.':'Once it is at peace, walk back here to finish the job.'});
+  return st;
+}
+function truckPlan(){
+  const st=coach(),now=st.findIndex(x=>!x.done),left=NEED_KEYS.filter(possible);
+  const chart=`<table class="chart"><thead><tr><th>It might want</th>${SIGN_KEYS.map(k=>`<th class="${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}">${SIGNS[k].n}</th>`).join('')}</tr></thead><tbody>${NEED_KEYS.map(n=>`<tr class="${possible(n)?(left.length===1?'only':''):'x'}"><td>${NEEDS[n].n}</td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  const closets=DOORS.filter(d=>d.k==='closet').map(d=>(roomAt(d.x,d.y)||{name:''}).name).filter(Boolean);
+  const mood=G.peace?'<b>It is at peace.</b>':`<b>Its mood: ${STAGES[G.stage].toLowerCase()}.</b> ${['Hunts are unlikely yet.','It may start to hunt.','Expect hunts.','It hunts often now.','It will not stop hunting.'][G.stage]} ${TIPS[G.type]}`;
+  return `<div class="tk"><div><h3>What to do</h3><ol class="steps">${st.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><b>${x.t}</b>${x.d}</li>`).join('')}</ol></div>
+    <div><h3>Signs and wants</h3><div class="table">${chart}</div><p class="small" style="margin:.5em 0 0">Each want shows exactly three signs. Gold signs are found, struck ones are ruled out, faded rows no longer fit.</p>
+    <div class="warnbox">${mood}<br>When it hunts, the front door slams shut and it searches room by room. It does not know where you are: stay out of its sight, shut doors behind you, or shut yourself in a closet. There is one in the ${listNeeds(closets)}. It cannot leave the house.</div></div></div>`;
+}
+function truckMap(){
+  const pct=(v,m)=>(v/m*100).toFixed(1)+'%',pos=(x,y)=>`left:${pct(x,MW)};top:${pct(y,MH)}`,r=G.lairKnown?lairRoom():null;
+  let m='';
+  for(const q of ROOMS)if(q.id!=='hall'&&!G.been[q.id])m+=`<i class="un" style="${pos(q.x,q.y)};width:${pct(q.w,MW)};height:${pct(q.h,MH)}"></i>`;
+  if(r)m+=`<i class="lair" style="${pos(r.x-.3,r.y-.3)};width:${pct(r.w+.6,MW)};height:${pct(r.h+.6,MH)}"></i><i class="tag" style="${pos(G.heart.x,G.heart.y)}">cold spot</i>`;
+  for(const d of DOORS)if(d.k==='closet')m+=`<i class="tag c" style="${pos(d.x+.5,d.y+.5)}">closet</i>`;
+  for(const it of G.items)if(it.k==='recorder'||it.k==='board')m+=`<i class="tag g" style="${pos(it.x,it.y)}">${it.k}${it.res===1?' \u2713':it.res===-1?' \u2717':''}</i>`;
+  for(const p of G.ps)m+=`<i class="me p${p.i}" style="${pos(p.x,p.y)}" title="${pname(p)}"></i>`;
+  const h=G.hist,n=Math.max(h.length,24),pts=h.map((v,i)=>`${(i/(n-1)*300).toFixed(1)},${(88-v*.8).toFixed(1)}`).join(' ');
+  const graph=`<svg class="ugraph" viewBox="0 0 300 96" role="img" aria-label="Its unrest over time">${[25,50,75].map(v=>`<line x1="0" x2="300" y1="${88-v*.8}" y2="${88-v*.8}" stroke="#2a2c39"/>`).join('')}${STAGES.map((s,i)=>`<text x="4" y="${85-i*20}" fill="#6b6878" font-size="8">${s}</text>`).join('')}<polyline points="${pts}" fill="none" stroke="#f2b347" stroke-width="2"/></svg>`;
+  const who=G.ps.map(p=>`<div class="m"><span>${G.coop?pname(p):'Resolve'}</span><div class="bar"><i style="width:${Math.round(p.res)}%"></i></div><small>${p.down?'taken':p.hidden?'hiding':inZone(p.x,p.y)?'at the truck':(roomAt(p.x,p.y)||{name:p.y>=21.2?'yard':'doorway'}).name}</small></div>`).join('');
+  return `<div class="tk"><div><h3>The house</h3><div class="tmap"><img alt="Floor plan of the house" src="${plan()}">${m}</div>
+    <div class="legend"><span><i></i>${G.coop?'Player 1':'You'}</span>${G.coop?'<span><i style="background:var(--blue)"></i>Player 2</span>':''}<span>Hatched: nobody has looked in there</span>${r?'<span>Dashed: where it lingers</span>':''}</div></div>
+    <div><h3>Its unrest so far</h3>${graph}<p class="small" style="margin:.4em 0 .9em">${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p><h3>The team</h3>${who}</div></div>`;
 }
 const SCREENS={
   title:()=>{const best=k=>[BEST[k]?`Best ${fmt(BEST[k])}`:'',BEST[k+'-2']?`co-op ${fmt(BEST[k+'-2'])}`:''].filter(Boolean).join(', ');return `<div class="scr">
@@ -1712,7 +1894,7 @@ const SCREENS={
   win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} wanted ${NEEDS[G.need].want.toLowerCase()}, and you gave it.</p>
     <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
     ${hostOnly('<button class="btn" data-act="title">Take another case</button><button class="btn ghost" data-act="retry">Same ghost, new house</button>')}</div>`;},
-  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} Wardrobes and the truck are safe places to wait out a hunt.</p>
+  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
     ${hostOnly('<button class="btn" data-act="retry">Try this ghost again</button><button class="btn ghost" data-act="title">Choose another case</button>')}</div>`,
   fail:()=>`<div class="scr"><h2>Job abandoned</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
     ${hostOnly('<button class="btn" data-act="retry">Try this ghost again</button><button class="btn ghost" data-act="title">Choose another case</button>')}</div>`,
@@ -1740,6 +1922,7 @@ $('ovl').addEventListener('click',e=>{
   }else if(act==='enter')enterHouse();
   else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
   else if(act==='jtab')jtab(+b.dataset.t,true);
+  else if(act==='ttab'){G.ttab=+b.dataset.t;screen('truck');}
   else if(act==='sign'){const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';screen('journal');}
   else if(act==='take'){takeGear(b.dataset.k,pi);screen('truck');}
   else if(act==='stow'){stow(pi,+b.dataset.s);screen('truck');}
@@ -1761,6 +1944,7 @@ addEventListener('keydown',e=>{
   const code=e.code;
   if(G.mode==='note'&&['KeyE','Escape','Enter','Space','Period'].includes(code)){e.preventDefault();G.mode='play';screen(null);return;}
   if(G.mode==='truck'&&code==='Escape'){e.preventDefault();G.mode='play';screen(null);return;}
+  if(G.mode==='truck'&&/^Digit[123]$/.test(code)){e.preventDefault();G.ttab=+code.slice(5)-1;screen('truck');return;}
   if(G.mode==='journal'){
     if(code==='Escape'||code==='KeyJ'){e.preventDefault();G.mode='play';screen(null);}
     else if(['ArrowRight','KeyD','KeyE'].includes(code)){e.preventDefault();jtab(1);}
@@ -1886,7 +2070,7 @@ const sfx={
   win(){[261.6,329.6,392,523.3].forEach((f,i)=>tone(f,4,{g:.05,att:.3,at:i*.15,wet:.8}));},
   clink(x,y){const [p,v]=pv(x,y);tone(3000,.2,{type:'triangle',g:.05*v,pan:p});noise(.15,{g:.06*v,ft:'highpass',f:3000,pan:p});},
   note(L,hi){const f=NOTE[L]*(hi?2:1);tone(f,1.1,{type:'triangle',g:.07,att:.005,wet:.5});tone(f*2,.7,{g:.015,att:.005,wet:.5});},
-  piano(x,y){const [p,v]=pv(x,y);[...G.notes[0].replace(/ /g,'')].forEach((L,i)=>tone(NOTE[L],.9,{type:'triangle',g:.06*v,at:i*.34,att:.005,pan:p,wet:.6}));},
+  piano(x,y,i){const [p,v]=pv(x,y);[...G.notes[i||0].replace(/ /g,'')].forEach((L,i)=>tone(NOTE[L],.9,{type:'triangle',g:.06*v,at:i*.34,att:.005,pan:p,wet:.6}));},
   scratch(x,y){const [p,v]=pv(x,y);for(let i=0;i<8;i++)noise(.09,{g:.08*v,ft:'bandpass',f:rand(1800,3200),q:3,pan:p,at:i*.13+rand(0,.04),wet:.2});},
   slide(x,y){const [p,v]=pv(x,y);noise(1.4,{g:.06*v,ft:'lowpass',f:500,f2:900,att:.3,pan:p});tone(523,1,{type:'triangle',g:.02,at:1.2,wet:.6});},
 };
@@ -2064,7 +2248,7 @@ function netAct(p,a){ // one thing the friend did, checked before it touches the
   else if(k==='away'){if(reads)stepAway();}
   else if(k==='relight'){if(reads)relight();}
   else if(k==='stand'){if(G.piano===1)G.piano=-1;}
-  else if(k==='note'){if(G.piano===1&&/^[A-G]$/.test(v)){NET.noFwd=true;sfx.note(v,!!a[2]);NET.noFwd=false;G.fx.push({k:'notes',x:PIANO.x+rand(-.6,.6),y:PIANO.y-1,t:1.4,m:1.4});}}
+  else if(k==='note'){if(G.piano===1&&/^[A-G]$/.test(v)){NET.noFwd=true;sfx.note(v,!!a[2]);NET.noFwd=false;G.fx.push({k:'notes',x:PIANO.x+rand(-.6,.6),y:PIANO.y-1,t:1.4,m:1.4});tuneNote(v);}}
   else if(k==='sign'){if(SIGN_KEYS.includes(v))G.ev[v]=G.ev[v]===0?1:G.ev[v]===1?-1:0;}
 }
 function netHostTick(dt){ // after each step: twenty times a second, send the friend the state of the house
@@ -2110,8 +2294,8 @@ function netApply(m){ // a fresh picture of the house has arrived from the host
     if(same&&o0&&Math.hypot(o1.x-o0.x,o1.y-o0.y)<1.5){o1.x=o0.x;o1.y=o0.y;o1.a=o0.a;}
     if(same&&e0&&Math.hypot(e1.x-e0.x,e1.y-e0.y)<1.5){e1.x=e0.x;e1.y=e0.y;}
   }else{NET.tp=mine.tp||0;NET.tg=null;}
-  if(same)Object.assign(g,{mode:old.mode,jtab:old.jtab,jsince:old.jsince,jlast:old.jlast,paper:old.paper,leaveArm:old.leaveArm}); // my own screens and my own place in the journal
-  else Object.assign(g,{mode:G.mode,jtab:0,jsince:0,jlast:0,paper:'',leaveArm:false});
+  if(same)Object.assign(g,{mode:old.mode,ttab:old.ttab,jtab:old.jtab,jsince:old.jsince,jlast:old.jlast,paper:old.paper,leaveArm:old.leaveArm}); // my own screens and my own place in the journal
+  else Object.assign(g,{mode:G.mode,ttab:0,jtab:0,jsince:0,jlast:0,paper:'',leaveArm:false});
   g.unread=g.log.filter(e=>e.t>(g.jlast||0)).length;
   NET.loc=NET.loc.filter(x=>x.until>now);g.msgs=Array.isArray(g.msgs)?g.msgs:[];g.msgs=g.msgs.concat(NET.loc.filter(x=>!g.msgs.some(q=>q.s===x.s)).map(x=>({s:x.s,c:x.c,t:1}))).slice(-4); // plus anything said only on my screen
   G=g;NET.live=true;
@@ -2120,6 +2304,7 @@ function netApply(m){ // a fresh picture of the house has arrived from the host
   if(Array.isArray(m.snd))for(const s of m.snd.slice(0,40))if(Array.isArray(s)&&Object.prototype.hasOwnProperty.call(sfx,s[0]))sfx[s[0]](...s.slice(1));
 }
 function guestTick(dt){ // each frame on the friend's screen
+  syncDoors();
   const now=performance.now();
   if(now-NET.rxAt>3000&&now-NET.nag>5000){NET.nag=now;say('Waiting for the host. Their game may be in the background.','danger',4);}
   if(!NET.live)return;
@@ -2135,6 +2320,7 @@ function guestTick(dt){ // each frame on the friend's screen
 
 /* ---------- main loop & boot ---------- */
 function frame(dt,now){ // one step of everything; the loop below calls it once per screen refresh
+  syncDoors();
   readPads();
   if(guest())guestTick(dt);
   else{
@@ -2156,7 +2342,7 @@ function start(d){
   try{if(d.OPT)Object.assign(OPT,d.OPT);if(d.BEST)Object.assign(BEST,d.BEST);}catch(err){}
   buildMap();
   const s=d.G;
-  if(s&&s.v===5&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','brief','truck','journal'].includes(s.mode)){G=s;if(G.mode!=='brief')G.mode='pause';screen(G.mode);}
+  if(s&&s.v===6&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','brief','truck','journal'].includes(s.mode)){G=s;if(G.mode!=='brief')G.mode='pause';screen(G.mode);}
   else toTitle();
   window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','brief','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
   try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other
