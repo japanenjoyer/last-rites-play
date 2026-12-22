@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Rites</title>
-<meta name="claude:search" content="Last Rites is a top-down haunted-house game for keyboard and mouse, solo or two players on one screen. The first team already identified the ghost; you are the team sent in after, collecting evidence with recorders, lanterns and spirit boards to work out what it wants, then giving it that before its rising anger turns deadly. A dark house and a moonlit yard with your truck, seen whole from a fixed overhead camera that never moves, to avoid motion sickness. Paranormal investigation horror in the spirit of ghost-hunting games.">
+<meta name="claude:search" content="Last Rites is a top-down haunted-house game for keyboard and mouse, solo, two players on one screen, or online with a friend. Nobody knows what haunts the house. First you watch its habits to find out what kind of spirit it is; then, back at the truck, its file tells you the three things it can want, and you collect evidence with recorders, lanterns and spirit boards to work out which, and give it that before its rising anger turns deadly. Paranormal investigation horror in the spirit of ghost-hunting games, with a fixed overhead camera that never moves.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;600&family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
@@ -28,6 +28,11 @@ kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3
 #side h5{margin:10px 0 6px;font:600 14px/1.2 Inter,sans-serif;color:var(--dim)}
 #case p{margin:0 0 8px;color:var(--dim)}
 #case b{color:var(--gold);font-weight:600}
+#case .part{color:var(--gold);font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px}
+.cases.one{grid-template-columns:minmax(0,1fr);max-width:32em;margin-inline:auto}
+.cases.one .case{text-align:center;padding:1em 1.2em}
+.rules.file{margin:.3em 0 1em;max-width:none;font-size:15px}
+div.ev{cursor:default}
 .pl{display:grid;gap:5px}
 #meters{display:grid;gap:14px}
 .pn{display:flex;align-items:center;gap:8px;font-weight:600}
@@ -265,7 +270,7 @@ td.n{color:#3a3d4c;text-align:center}
 <body>
 <header>
   <h1>Last Rites</h1>
-  <p>The first team found out what haunts the house. You find out what it wants.</p>
+  <p>Find out what haunts the house. Then find out what it wants.</p>
 </header>
 <div id="wrap">
   <div id="game">
@@ -289,14 +294,17 @@ td.n{color:#3a3d4c;text-align:center}
 <section class="below">
   <h2>How a job goes</h2>
   <ol class="flow">
-    <li><b>Read the report</b><span>The first team tells you what the ghost is and how it hunts. Nobody knows what it wants.</span></li>
-    <li><b>Gear up at the truck</b><span>Three hands' worth of tools. Come back to restock whenever you like. Inside, the plan and the map tell you what to do next.</span></li>
-    <li><b>Gather evidence</b><span>Find the room where your breath fogs. Leave a recorder and a spirit board there, hold up the lantern, and listen.</span></li>
-    <li><b>Search the house</b><span>Letters, keepsakes, sheet music and worse are scattered through every room.</span></li>
+    <li><b>Take the case</b><span>A house and a name. Nobody knows what haunts it.</span></li>
+    <li><b>Find out what it is</b><span>Find the room where your breath fogs, then watch and listen. Each kind of spirit has three habits, and two of them name it.</span></li>
+    <li><b>Go back to the truck</b><span>Its file goes up on the whiteboard: how it hunts, and the three things that kind of spirit can want. The tools for the second part come off the shelves.</span></li>
+    <li><b>Find out what it wants</b><span>Leave a recorder and a spirit board where it lingers, hold up the lantern, and listen. Search the house for the thing it is asking for.</span></li>
     <li><b>Give it what it wants</b><span>Bring the right thing to the right place and speak the farewell. Guess wrong and it comes for you.</span></li>
   </ol>
+  <h3>What it might be</h3>
+  <p>Each kind of spirit has three habits, and any two kinds share only one, so two habits witnessed are enough to name it. The journal ticks them off for you. Two you can test for yourself: leave a light on near it, and leave a door open near it.</p>
+  <div class="table" id="habitTable"></div>
   <h3>What it might want</h3>
-  <p>Every ghost shows exactly three signs. The journal beside the game crosses off needs as you find or rule out signs. Click a sign there to mark it yourself.</p>
+  <p>Each kind of spirit can only want three things, and every want shows exactly three signs. Once you know what it is, the journal crosses off wants as you find or rule out signs. Click a sign there to mark it yourself.</p>
   <div class="table" id="needTable"></div>
   <div class="cols" style="margin-top:28px">
     <div>
@@ -342,7 +350,7 @@ td.n{color:#3a3d4c;text-align:center}
       </ul>
     </div>
   </div>
-  <h3>What the first team might report</h3>
+  <h3>The four kinds of spirit</h3>
   <div class="ents" id="ents"></div>
 </section>
 <script>
@@ -393,9 +401,9 @@ const PHOTOS=[[4,8,'u'],[24,8,'u'],[10,9,'d'],[15,20,'d'],[13,13,'l'],[12,6,'d']
 const FIRE={x:22,y:12.15},TRUCK={x:23.3,y:22.9},GRAVE={x:12.5,y:23.5},PIANO={x:32,y:17.2};
 const inZone=(x,y)=>x>=21&&x<30&&y>=22;
 const TYPES={
-  widow:{name:'The Widow',kind:'Grieving spirit',speed:2.05,huntMult:1,eye:[205,230,255],eyeY:-.32,tag:'Sings before she strikes.',
-    story:'A woman who waited at the window for a ship that never came home.',
-    rules:['Slow on her feet and easy to outwalk, but mid-hunt she can vanish and reappear close to you. Listen for the rush of air.','Holy water ends her hunts at once.','While you speak the farewell she sings. When the hum rises, stop typing until she falls silent.'],
+  widow:{name:'The Widow',kind:'Grieving spirit',speed:2.05,huntMult:1,eye:[205,230,255],eyeY:-.32,tag:'Sings before it strikes.',
+    story:'Someone who waited at the window for a ship that never came home.',
+    rules:['Slow and easy to outwalk, but mid-hunt it can vanish and reappear close to you. Listen for the rush of air.','Holy water ends its hunts at once.','While you speak the farewell it sings. When the hum rises, stop typing until it falls silent.'],
     names:['AGNES MARROW','ODILE FENN','CLARA VOSKE','ROSE HALLORAN']},
   rattler:{name:'The Rattler',kind:'Poltergeist',speed:2.6,huntMult:1,eye:[255,255,255],eyeY:-.17,tag:'Throws whatever is not nailed down.',
     story:'A restless child who never left the house after the fever.',
@@ -406,12 +414,31 @@ const TYPES={
     rules:['It snuffs candles and switches lights off.','It will not hunt anyone standing in a lit room.','Fast in the dark, slow in the light: lit rooms, candles and a torch beam on it all cut its speed in half.','You need light to read the farewell by: a lit room or a candle.'],
     names:['TOBIAS GREER','MAUD ELLERY','CASPAR NYE','LENORE BLIGH']},
   keeper:{name:'The Keeper',kind:'Territorial spirit',speed:2.1,huntMult:1.5,early:true,eye:[255,80,60],eyeY:-.38,tag:'Hunts early and often.',
-    story:'An old man who never wanted anyone in his house, and still doesn\'t.',
+    story:'Someone who never wanted anyone else in the house, and still doesn\'t.',
     rules:['It starts each hunt slow, then speeds up the longer the hunt lasts. Break its line of sight early.','It hunts sooner and more often than the others.','A crucifix stops one hunt from starting near it.','While you speak the farewell it hunts after every line, unless a crucifix near you holds it back.'],
     names:['ELIAS THORNE','JONAS WREN','MORTIMER GALE','AMOS PRICE']},
 };
+/* Part one of every case: nobody knows what haunts the house. Each kind of spirit has three habits, and any two
+   kinds share exactly one, so two habits witnessed are enough to name it. Each kind can only ever want three things:
+   those are what part two is about. */
+const HABITS={
+  throw:{n:'Throws things',how:'Cups, books and plates flung or smashed'},
+  dark:{n:'Puts out lights',how:'Switches lights off, snuffs candles'},
+  hum:{n:'Humming',how:'A voice humming a slow tune'},
+  show:{n:'Shows itself',how:'A dark figure standing in plain sight'},
+  steps:{n:'Pacing',how:'Slow footsteps, back and forth'},
+  doors:{n:'Shuts doors',how:'Doors swing shut by themselves'},
+};
+const HABIT_KEYS=Object.keys(HABITS),TYPE_KEYS=Object.keys(TYPES);
+const the=t=>'the '+TYPES[t].name.slice(4); // its name in the middle of a sentence
+const NAMES=TYPE_KEYS.flatMap(k=>TYPES[k].names); // whose house it was says nothing about what they became: any spirit can carry any name
+Object.assign(TYPES.widow,{habits:['hum','show','steps'],wants:['letter','song','vigil']});
+Object.assign(TYPES.rattler,{habits:['throw','hum','doors'],wants:['song','keepsake','burial']});
+Object.assign(TYPES.umbral,{habits:['dark','show','doors'],wants:['vigil','burial','truth']});
+Object.assign(TYPES.keeper,{habits:['throw','dark','steps'],wants:['truth','keepsake','letter']});
+const LATER=new Set(['recorder','lantern','board']); // the tools for asking what it wants: kept back until it has a name
 const TIPS={
-  widow:'Holy water ends her hunts outright. Keep a vial on you.',
+  widow:'Holy water ends its hunts outright. Keep a vial on you.',
   rattler:'Speak the farewell from inside a salt ring, and carry spare salt.',
   umbral:'It cannot hunt you in a lit room. Shine your torch on it to slow it down.',
   keeper:'Set crucifixes near where you will speak the farewell, just before you start.',
@@ -544,7 +571,7 @@ function truckStation(p){ // inside the truck: the shelves, the whiteboard or th
     const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,sc=d-.8*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d;
     if(d<1.6&&sc<bs){bs=sc;b=s;}
   }
-  return b&&{k:'truck',label:b.label,o:b.tab};
+  return b&&{k:'truck',label:b.tab===1&&G.briefed?`Read the file on ${the(G.type)}`:b.label,o:b.tab};
 }
 function doorNear(p){let b=-1,bd=1.5;DOORS.forEach((d,i)=>{const dd=Math.hypot(d.x+.5-p.x,d.y+.5-p.y);if(dd<bd){bd=dd;b=i;}});return b;}
 function doorAsk(p,i){ // what E does to the door beside you
@@ -639,7 +666,7 @@ function wallPos(x,y,s,off){let px=(x+.5)*T,py=(y+.5)*T;if(s==='u')py=y*T+off;el
 /* ---------- a new case ---------- */
 function mkPlayer(i,x,y){return {i,x,y,a:-Math.PI/2,hidden:false,hx:0,hy:0,st:100,tired:false,light:true,res:100,down:false,sel:0,slots:[null,null,null],carry:null,chan:null,step:0,breath:0,lq:0};}
 function newGame(type,mode='brief'){
-  const ty=TYPES[type],coop=(OPT.coop||NET.on)&&mode!=='title',need=pick(NEED_KEYS);
+  const ty=TYPES[type],coop=(OPT.coop||NET.on)&&mode!=='title',need=pick(ty.wants);
   const lair=pick(ROOMS.filter(r=>r.id!=='hall'));
   const hs=freeSpot(lair,1)||freeSpot(lair,0);
   const used=[hs];
@@ -661,8 +688,8 @@ function newGame(type,mode='brief'){
   const e2=freeSpot(lair,0)||hs;
   const echoes=[{x:heart.x+rand(-.6,.6),y:heart.y+rand(-.6,.6),vis:0},need==='burial'?{x:fb.x+.5,y:fb.y+.5,vis:0}:need==='keepsake'?{x:items[3].x,y:items[3].y,vis:0}:{x:e2.x+.5,y:e2.y+.5,vis:0}];
   const notes=[5,5,6].map(n=>Array.from({length:n},()=>pick('CDEFGAB'.split(''))).join(' '));
-  const g={v:6,doors:DOORS.map(()=>0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
-    name:pick(ty.names),killer:pick(KILLERS),letter:Math.floor(Math.random()*LETTERS.length),notes,
+  const g={v:7,hab:Object.fromEntries(HABIT_KEYS.map(k=>[k,0])),hseen:{},known:false,briefed:false,test:{dark:0,doors:0},doors:DOORS.map(()=>0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
+    name:pick(NAMES),killer:pick(KILLERS),letter:Math.floor(Math.random()*LETTERS.length),notes,
     unrest:0,stage:0,peace:false,lair:lair.id,lairKnown:false,heart,scratch,echoes,
     floorboard:{x:fb.x,y:fb.y,open:false},items,nid,
     photos:PHOTOS.map(([x,y,s])=>({x,y,s,fallen:false,seen:false})),
@@ -676,7 +703,7 @@ function newGame(type,mode='brief'){
     rite:{on:false,started:false,verse:0,pos:0,relight:0,reader:0,need:null,lines:[]},
     sing:{next:8,warn:0,t:0},throwT:4,snuffT:6,pendHunt:0,
     msgs:[],hurt:0,flash:0,paper:'',leaveArm:false,
-    stats:{time:0,hunts:0,falters:0,revives:0,wrong:0}};
+    stats:{time:0,hunts:0,falters:0,revives:0,wrong:0,named:0}};
   if(g.gentle)g.ent.cd+=25;
   ROOMS.forEach(r=>{g.lights[r.id]=false;g.flick[r.id]=0;g.fOff[r.id]=false;});
   if(mode==='title')g.ps[0].a=-2.2;
@@ -865,9 +892,9 @@ function nearby(p){
   if(fallen)return {k:'pray',label:`Pray over ${pname(fallen)}`,o:fallen};
   const ts=truckStation(p);if(ts)return ts;
   if(huntOn()){const hd=doorNear(p);if(hd>=0)return doorAsk(p,hd);} // when it hunts, the door beside you comes first
-  if(!G.peace){
+  if(!G.peace&&G.briefed){
     if(G.rite.started){if(dist(p,spotFor(G.rite.need))<1.7)return farewellAsk(p,{k:'finale',label:'Resume the farewell',need:G.rite.need});}
-    else for(const n of NEED_KEYS)if(dist(p,spotFor(n))<1.7&&canOffer(n))return farewellAsk(p,{k:'finale',label:OFFER_LABEL[n],need:n});
+    else for(const n of TYPES[G.type].wants)if(dist(p,spotFor(n))<1.7&&canOffer(n))return farewellAsk(p,{k:'finale',label:OFFER_LABEL[n],need:n});
   }
   const it=G.items.filter(x=>dist(x,p)<1.15).sort((a,b)=>dist(a,p)-dist(b,p))[0];
   if(it)return {k:'pick',label:`Pick up the ${it.k==='page'?'letter page':IT[it.k].n.toLowerCase()}`,o:it};
@@ -917,6 +944,7 @@ function takeGear(k,pi){
   if(guest()){NET.acts.push(['take',k]);return;}
   const p=G.ps[pi];if(!p||p.down)return;
   if(!CONS.has(k)&&!(G.truck[k]>0))return;
+  if(LATER.has(k)&&!G.briefed)return;
   const it=CONS.has(k)?{k,n:IT[k].st}:k==='cross'?{k,n:1}:{k};
   if(!give(p,it)){say('Those hands are full. Put something back first.');return;}
   if(!CONS.has(k))G.truck[k]--;
@@ -939,7 +967,7 @@ function ghostDoor(){ // it opens any room door it walks into. Closets and the f
 }
 function nearestIn(){let b=null,bd=1e9;for(const p of live()){if(!inHouse(p))continue;const d=dist(G.ent,p);if(d<bd){bd=d;b=p;}}return b;} // the nearest of you still inside the house
 function tuneNote(L){ // every note played at the piano: has someone just played the tune this house knows?
-  if(G.peace||G.tuneAns)return;
+  if(G.peace||G.tuneAns||!G.briefed)return;
   const want=G.notes[0].replace(/ /g,'');
   G.tune=((G.tune||'')+L).slice(-want.length);
   if(G.tune!==want)return;
@@ -992,20 +1020,73 @@ function updEntity(dt){
     }
   }
 }
+/* ---------- part one: what is it? ---------- */
+const typeFits=t=>HABIT_KEYS.every(k=>G.hab[k]===1?TYPES[t].habits.includes(k):G.hab[k]===-1?!TYPES[t].habits.includes(k):true);
+const hears=(x,y,r)=>live().some(p=>inHouse(p)&&Math.hypot(p.x-x,p.y-y)<r); // is anyone near enough to notice?
+function nameIt(){ // once only one kind of spirit fits what you have witnessed, you know what it is
+  if(G.known||TYPE_KEYS.filter(typeFits).length!==1)return;
+  G.known=true;G.stats.named=G.stats.time;jlog('type:is');sfx.bell();
+  say(`Now you know what it is: ${the(G.type)}. Go back to the truck. Its file is on the whiteboard.`,'gold',12);
+}
+function habit(k,msg,detail){ // something only two kinds of spirit do, and somebody was there to notice it
+  if(G.known||G.peace||G.hab[k]===1)return false;
+  G.hab[k]=1;G.hseen[k]=detail||msg;jlog('habit:'+k);say(msg+' (in your journal)','gold',6);sfx.chime();nameIt();return true;
+}
+function habitNo(k,msg,detail){ // you gave it every chance, and it did not
+  if(G.known||G.peace||G.hab[k])return;
+  G.hab[k]=-1;G.hseen[k]=detail||msg;jlog('habit:'+k);say(msg+' (in your journal)','',6);nameIt();
+}
+function updHabits(dt){ // two habits you can test for: leave a light on near it, and leave a door open near it
+  if(G.known||G.peace)return;
+  const e=G.ent,H=TYPES[G.type].habits;
+  if(e.state!=='roam'||!hears(e.x,e.y,10))return;
+  const er=roomAt(e.x,e.y);
+  if(!H.includes('dark')&&!G.hab.dark&&((er&&G.lights[er.id]&&!(G.flick[er.id]>0))||G.candles.some(c=>c.lit&&dist(c,e)<4))){
+    G.test.dark+=dt;
+    if(G.test.dark>=22)habitNo('dark','The light near it stays on. It does not mind the light.',`A light burned ${er?'in the '+er.name:'close to it'} while it was there, and it never touched it.`);
+  }
+  if(!H.includes('doors')&&!G.hab.doors&&DOORS.some((d,i)=>d.k==='room'&&!G.doors[i]&&Math.hypot(d.x+.5-e.x,d.y+.5-e.y)<6)){
+    G.test.doors+=dt;
+    if(G.test.doors>=30)habitNo('doors','The doors near it stay open. It leaves doors alone.','It passed open doors again and again and never shut one.');
+  }
+}
+function pace(){ // footsteps with nobody making them, and a few pale prints that fade
+  const e=G.ent,a=rand(0,Math.PI*2);
+  sfx.tread(e.x,e.y);
+  for(let i=0;i<5;i++){const x=e.x+Math.cos(a)*(i*.42-.84),y=e.y+Math.sin(a)*(i*.42-.84);if(walkE(Math.floor(x),Math.floor(y)))G.fx.push({k:'print',x,y,a,s:i%2,d:i*.45,t:4.5+i*.45,m:4.5+i*.45});}
+}
+function brief(){ // someone is back in the truck with a name for it: its file comes out, and part two begins
+  G.briefed=true;G.stats.briefed=G.stats.time;jlog('type:file');
+  say(`Part two. ${TYPES[G.type].name} can want one of three things: its file on the whiteboard says which, and the tools to find out are on the shelves.`,'gold',10);
+}
+let fileSeen='';
+function showFile(){ // the first time you stand in the truck after it is named, the whiteboard is put in front of you
+  if(!G.briefed||G.peace||fileSeen===G.cid||G.mode!=='play')return;
+  const mine=G.online?[G.ps[ME]]:G.ps;
+  if(!mine.some(p=>p&&!p.down&&tile(Math.floor(p.x),Math.floor(p.y))==='T'))return;
+  fileSeen=G.cid;G.mode='truck';G.ttab=1;G.leaveArm=false;screen('truck');
+}
 function doEvent(){
-  const e=G.ent,t=G.type,p=nearestLive(e.x,e.y);if(!p)return;
+  const e=G.ent,t=G.type,H=TYPES[t].habits,p=nearestLive(e.x,e.y);if(!p)return;
   const d=dist(e,p),er=roomAt(e.x,e.y),pr=roomAt(p.x,p.y);
   const see=!p.hidden&&d<8&&los(e.x,e.y,p.x,p.y);
+  const hw=(k,w)=>H.includes(k)?(G.known?w:Math.max(w,4)):0; // only its own habits, and until it is named they come thick and fast
   const o=[],add=(w,f)=>{if(w>0)o.push([w,f]);};
   add(3,()=>sfx.knock(e.x,e.y));
-  add(t==='widow'?3:1.5,()=>{sfx.whisper(e.x,e.y);if(d<6)p.res-=2;});
-  if(er&&G.lights[er.id])add(t==='umbral'?6:3,()=>{G.flick[er.id]=1.4;G.fOff[er.id]=Math.random()<(t==='umbral'?.8:.35);});
-  if(pr&&G.lights[pr.id]&&d<10)add(t==='umbral'?5:.8,()=>{setLight(pr.id,false);say('The light goes out.');});
+  add(1.5,()=>{sfx.whisper(e.x,e.y);if(d<6)p.res-=2;});
+  if(er&&G.lights[er.id])add(2,()=>{G.flick[er.id]=1.4;G.fOff[er.id]=false;}); // any of them can make a light flicker; only two put lights out
+  const out=id=>{const r=roomById(id),[sx,sy]=swPos(r);setLight(id,false);if(hears(sx/T,sy/T,11)&&!habit('dark','A light went out, and nobody touched the switch.',`The light in the ${r.name} switched itself off. Nobody was near the switch.`))say('The light goes out.');};
+  if(er&&G.lights[er.id])add(hw('dark',t==='umbral'?6:3),()=>out(er.id));
+  else if(pr&&G.lights[pr.id]&&d<10)add(hw('dark',t==='umbral'?5:2),()=>out(pr.id));
   const lc=G.candles.filter(c=>c.lit&&dist(c,e)<6);
-  if(lc.length)add(t==='umbral'?7:1.2,()=>snuff(pick(lc)));
-  if(see)add(t==='rattler'?7:.5,()=>throwAt(e.x,e.y,p));
-  else if(t==='rattler')add(3,()=>{sfx.crash(e.x,e.y);G.shards.push({x:e.x,y:e.y,o:pick(['cup','plate','book']),r:rand(0,6)});if(G.shards.length>40)G.shards.shift();});
-  if(see&&d<7)add(2+G.stage,()=>{e.vis=1.8;for(const q of live())if(!q.hidden&&dist(q,e)<8&&los(q.x,q.y,e.x,e.y))q.res-=6;sfx.breathe(e.x,e.y);});
+  if(lc.length)add(hw('dark',t==='umbral'?7:3),()=>{const c=pick(lc);snuff(c);if(hears(c.x,c.y,9))habit('dark','A candle is snuffed out by nothing at all.',`A candle in ${where(c.x,c.y)} was snuffed out with nobody near it.`);});
+  if(see)add(hw('throw',t==='rattler'?7:3),()=>{throwAt(e.x,e.y,p);habit('throw','It throws something at you!',`Something was thrown at us in ${where(p.x,p.y)}, hard, from across the room.`);});
+  else add(hw('throw',t==='rattler'?3:2),()=>{sfx.crash(e.x,e.y);G.shards.push({x:e.x,y:e.y,o:pick(['cup','plate','book']),r:rand(0,6)});if(G.shards.length>40)G.shards.shift();if(hears(e.x,e.y,9))habit('throw','Something smashes on the floor nearby.',`Something was thrown down and smashed in ${where(e.x,e.y)}.`);});
+  if(!G.rite.on)add(hw('hum',t==='widow'?3:2),()=>{sfx.croon(e.x,e.y);G.fx.push({k:'hum',x:e.x,y:e.y,t:2.8,m:2.8});if(hears(e.x,e.y,8))habit('hum','Somebody is humming, close by.',`A voice hummed a slow tune in ${where(e.x,e.y)}. Nobody was there.`);});
+  if(see&&d<8)add(hw('show',2+G.stage),()=>{e.vis=1.8;for(const q of live())if(!q.hidden&&dist(q,e)<8&&los(q.x,q.y,e.x,e.y))q.res-=6;sfx.breathe(e.x,e.y);habit('show','It shows itself: a dark figure, standing there.',`It showed itself in ${where(e.x,e.y)}: a dark figure standing still, watching us.`);});
+  add(hw('steps',2),()=>{pace();if(hears(e.x,e.y,8))habit('steps','Slow footsteps pace the floor nearby.',`Slow footsteps paced up and down in ${where(e.x,e.y)}. Nobody was walking there.`);});
+  const od=DOORS.map((dr,i)=>i).filter(i=>DOORS[i].k==='room'&&!G.doors[i]&&Math.hypot(DOORS[i].x+.5-e.x,DOORS[i].y+.5-e.y)<7);
+  if(od.length)add(hw('doors',2.5),()=>{const i=pick(od),dr=DOORS[i];if(!closeDoor(i))return;sfx.slam(dr.x+.5,dr.y+.5);if(hears(dr.x+.5,dr.y+.5,10))habit('doors','A door swings shut by itself.',`A door by ${where(e.x,e.y)} swung shut by itself.`);});
   let q=Math.random()*o.reduce((s,x)=>s+x[0],0);
   for(const [w,f] of o){if((q-=w)<=0){f();break;}}
   for(const x of G.ps)x.res=Math.max(0,x.res);
@@ -1018,7 +1099,7 @@ function throwAt(ox,oy,p){
 }
 function tryHunt(forced){
   const e=G.ent;
-  if(G.type==='umbral'){const lit=live().map(p=>roomAt(p.x,p.y)).find(r=>r&&G.lights[r.id]);if(lit){setLight(lit.id,false);say('The lights die. It wants the dark.');e.cd=6;return;}}
+  if(G.type==='umbral'){const lit=live().map(p=>roomAt(p.x,p.y)).find(r=>r&&G.lights[r.id]);if(lit){setLight(lit.id,false);say('The lights die. It wants the dark.');habit('dark','The lights died by themselves.',`The light in the ${lit.name} died by itself, just as it stirred.`);e.cd=6;return;}}
   const near=forced&&G.rite.on?reader():null;
   const cr=G.crosses.find(c=>c.ch>0&&(dist(c,e)<5||(near&&dist(c,near)<5)));
   if(cr){cr.ch=0;e.cd=20;sfx.sizzle(cr.x,cr.y);G.fx.push({k:'flare',x:cr.x,y:cr.y,t:1,m:1});say('The crucifix burns black. The hunt is turned aside.','gold');return;}
@@ -1103,7 +1184,7 @@ const where=(x,y)=>{const r=roomAt(x,y);return r?`the ${r.name}`:'the yard';};
 function found(s,msg,detail){if(G.seen[s+'+'])return;G.ev[s]=1;G.seen[s+'+']=1;G.seen[s]=detail||msg;jlog('sign:'+s);say(msg+' (in your journal)','gold',6);sfx.chime();}
 function rule(s,msg,detail){if(G.seen[s+'-']||G.seen[s+'+'])return;G.ev[s]=-1;G.seen[s+'-']=1;G.seen[s]=detail||msg;jlog('sign:'+s);say(msg+' (in your journal)','',5);}
 function updEvidence(dt){
-  if(G.peace)return;
+  if(G.peace||!G.briefed)return; // it gives no sign of what it wants until you know what it is
   const e=G.ent,N=NEEDS[G.need],calm=e.state==='roam';
   for(const it of G.items){
     if(it.done||(it.k!=='recorder'&&it.k!=='board'))continue;
@@ -1138,7 +1219,7 @@ function splash(x,y){
   if(e.state!=='gone'&&Math.hypot(e.x-x,e.y-y)<1.5){
     sfx.shriek(e.x,e.y);
     if(huntOn()){
-      if(G.type==='widow'){endHunt();say('She shrieks and is gone. The hunt ends.','gold');}
+      if(G.type==='widow'){endHunt();say('It shrieks and is gone. The hunt ends.','gold');}
       else{e.stun=3;say('It recoils from the holy water.','gold');}
     }else{
       const s=farSpot(3,[lairRoom()]);if(s){e.x=s.x+.5;e.y=s.y+.5;}
@@ -1241,7 +1322,7 @@ function typeKey(ch){
   if(r.relight>0)return;
   const m=missing();
   if(m.length){sfx.buzz();say('You cannot go on. You need '+m[0]+'.','danger');return;}
-  if(G.type==='widow'&&G.sing.t>0){r.pos=wordStart(L,r.pos);p.res=Math.max(0,p.res-8);G.hurt=.5;sfx.buzz();say('She heard you. The word slips away.','danger');riteUI();return;}
+  if(G.type==='widow'&&G.sing.t>0){r.pos=wordStart(L,r.pos);p.res=Math.max(0,p.res-8);G.hurt=.5;sfx.buzz();say('It heard you. The word slips away.','danger');riteUI();return;}
   if(ch===L[r.pos]){
     if(r.need==='song')sfx.note(ch);else sfx.quill();
     r.pos++;while(L[r.pos]===' ')r.pos++;
@@ -1322,6 +1403,7 @@ function update(dt){
   for(const p of G.ps)updChan(p,dt);
   if(!simOn())return;
   updUnrest(dt);updEntity(dt);if(!simOn())return;
+  updHabits(dt);if(G.known&&!G.briefed&&live().some(p=>tile(Math.floor(p.x),Math.floor(p.y))==='T'))brief();
   updEvidence(dt);updProj(dt);updRite(dt);updFx(dt);
   if(G.pendTune>0){G.pendTune-=dt;if(G.pendTune<=0){sfx.piano(PIANO.x,PIANO.y-.6,1);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});}} // the piano answering your tune
   for(const p of G.ps)updRes(p,dt);
@@ -1474,7 +1556,10 @@ function drawEnt(now){
   if(e.bw>0)a*=e.bw/.7;
   if(a<.02)return 0;
   X.save();X.translate(e.x*T,e.y*T);X.globalAlpha=a;
-  if(G.type==='widow'){
+  if(!G.known){ // until it has a name, it is only a shape
+    const gr=X.createLinearGradient(0,-18,0,20);gr.addColorStop(0,'rgba(6,6,10,.96)');gr.addColorStop(1,'rgba(6,6,10,.5)');
+    X.fillStyle=gr;X.beginPath();X.moveTo(0,-8);X.bezierCurveTo(11,-5,10,12,8,20);X.lineTo(-8,20);X.bezierCurveTo(-10,12,-11,-5,0,-8);X.fill();circ(0,-12,5.5);
+  }else if(G.type==='widow'){
     const sw=Math.sin(now*.004)*2;
     X.fillStyle='rgba(205,215,235,.8)';X.beginPath();X.moveTo(0,-16);X.bezierCurveTo(13,-8,12+sw,12,4+sw,20);X.lineTo(-4+sw,20);X.bezierCurveTo(-12+sw,12,-13,-8,0,-16);X.fill();
     X.fillStyle='rgba(235,240,250,.9)';circ(0,-11,6);X.fillStyle='rgba(20,24,36,.85)';ell(0,-10,3.5,4.2);
@@ -1580,7 +1665,7 @@ function drawGlows(now,ea){
     glow(s.x,s.y,1,[160,220,235],.2*s.vis);
   }
   for(const x of g.fx){const k=x.t/x.m;if(x.k==='splash')glow(x.x,x.y,1.6,[120,200,255],.35*k);else if(x.k==='flare')glow(x.x,x.y,1.8,[255,225,170],.45*k);else if(x.k==='spark')glow(x.x,x.y,.5,[255,255,255],.6*k);}
-  if(ea>.3&&anySees(g.ent.x,g.ent.y,99)){const e=g.ent,ty=TYPES[g.type],ey=e.y+ty.eyeY;glow(e.x-.09,ey,.14,ty.eye,.9*ea);glow(e.x+.09,ey,.14,ty.eye,.9*ea);}
+  if(ea>.3&&anySees(g.ent.x,g.ent.y,99)){const e=g.ent,ty=TYPES[g.type],kn=g.known,ey=e.y+(kn?ty.eyeY:-.38),ec=kn?ty.eye:[190,190,200],ek=kn?.9:.45;glow(e.x-.09,ey,.14,ec,ek*ea);glow(e.x+.09,ey,.14,ec,ek*ea);}
   ctx.globalCompositeOperation='source-over';
 }
 function drawFx(){
@@ -1590,6 +1675,8 @@ function drawFx(){
     else if(x.k==='smoke'){X.fillStyle=`rgba(160,160,170,${.35*k})`;circ(x.x*T+Math.sin(k*9)*3,(x.y-(1-k)*.8)*T,3+(1-k)*4);}
     else if(x.k==='blink'){X.strokeStyle=`rgba(205,225,255,${.6*k})`;X.lineWidth=2;X.beginPath();X.arc(x.x*T,x.y*T,4+(1-k)*22,0,Math.PI*2);X.stroke();}
     else if(x.k==='scratch'){X.strokeStyle=`rgba(230,220,200,${.5*k})`;X.lineWidth=1.2;for(let i=0;i<3;i++){X.beginPath();X.arc(x.x*T,x.y*T,6+(1-k)*14+i*5,0,Math.PI*2);X.stroke();}}
+    else if(x.k==='hum'){if(live().some(p=>dist(p,x)<9)){ctx.font='15px Georgia,serif';ctx.fillStyle=`rgba(190,215,255,${k})`;ctx.fillText('\u266a',x.x*T-9+Math.sin(k*8)*4,(x.y-.5-(1-k)*.9)*T);ctx.fillText('\u266a',x.x*T+6-Math.sin(k*8)*4,(x.y-.2-(1-k)*.7)*T);}}
+    else if(x.k==='print'){if(x.m-x.t>x.d&&live().some(p=>dist(p,x)<9)){ctx.save();ctx.translate(x.x*T,x.y*T);ctx.rotate(x.a);ctx.fillStyle=`rgba(200,208,230,${.5*Math.min(1,x.t/1.5)})`;ctx.beginPath();ctx.ellipse(0,x.s?4:-4,5,2.6,0,0,Math.PI*2);ctx.fill();ctx.restore();}}
     else if(x.k==='notes'){ctx.font='16px Georgia,serif';ctx.fillStyle=`rgba(242,179,71,${k})`;ctx.fillText('\u266a',x.x*T-10,(x.y-(1-k)*.8)*T);ctx.fillText('\u266b',x.x*T+6,(x.y-.3-(1-k)*.6)*T);}
   }
   for(const it of G.items)if(it.k==='board'&&it.show>0&&it.word){
@@ -1637,7 +1724,7 @@ function render(now){
 /* ---------- sidebar & screens ---------- */
 function set(id,html){if(cache[id]!==html){cache[id]=html;$(id).innerHTML=html;}}
 function possible(n){
-  if(G.wrong.includes(n))return false;
+  if(!TYPES[G.type].wants.includes(n)||G.wrong.includes(n))return false; // each kind of spirit can only want three things
   if(G.tuneAns===1)return n==='song'; // the piano answered its tune
   if(G.tuneAns===-1&&n==='song')return false;
   const s=NEEDS[n].signs;
@@ -1652,7 +1739,7 @@ function riteUI(){
   const m=missing();let foot=r.need==='song'?'Type the notes to play them. Esc steps away.':'Type the words. Esc steps away.';
   if(m.length)foot=`<em class="bad">You cannot go on: ${m[0]}.</em>`;
   else if(r.relight>0)foot='Relighting a candle...';
-  else if(G.type==='widow'&&G.sing.t>0)foot='<em class="bad">She is singing. Be silent.</em>';
+  else if(G.type==='widow'&&G.sing.t>0)foot='<em class="bad">It is singing. Be silent.</em>';
   else if(G.type==='widow'&&G.sing.warn>0)foot='<em class="warn">A hum rises. Stop typing.</em>';
   if(G.candles.some(c=>!c.lit&&dist(c,reader())<3.5)&&r.relight<=0)foot+=' <kbd>Enter</kbd> relights a candle.';
   set('riteFoot',foot);
@@ -1672,19 +1759,21 @@ function hud(){
   $('meters').hidden=$('journal').hidden=!play;
   $('toasts').classList.toggle('low',!!G&&G.rite.on&&reader().y>11);
   if(!play){
-    set('case',`<h4>No case open</h4><p>Pick a case on the board. The first team's report tells you what haunts the house. What it wants is up to you.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.'}</p>`);
+    set('case',`<h4>No case open</h4><p>Take the case on the board. Nobody knows what haunts the house. Find out what it is, then what it wants.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.'}</p>`);
     set('toasts','');return;
   }
   const ty=TYPES[G.type],u=G.unrest,col=u>=75?'var(--red)':u>=50?'#ff9a4a':u>=25?'var(--gold)':'var(--blue)';
-  set('case',`<h4>${ty.name}</h4><p>The house of <b>${G.name}</b>${G.lairKnown?`. It lingers in the ${lairRoom().name}`:''}.</p><div class="m"><span>Unrest</span><div class="bar"><i style="width:${Math.round(u)}%;background:${G.peace?'var(--blue)':col}"></i></div><small>${G.peace?'At peace':STAGES[G.stage]}</small></div>${satchel()}`);
+  set('case',`<h4>${G.known?ty.name:'Unknown spirit'}</h4><p class="part">${G.peace?'At peace':G.briefed?'Part two: what does it want?':G.known?'Go back to the truck for its file':'Part one: what is it?'}</p><p>The house of <b>${G.name}</b>${G.lairKnown?`. It lingers in the ${lairRoom().name}`:''}.</p><div class="m"><span>Unrest</span><div class="bar"><i style="width:${Math.round(u)}%;background:${G.peace?'var(--blue)':col}"></i></div><small>${G.peace?'At peace':STAGES[G.stage]}</small></div>${satchel()}`);
   set('meters',G.ps.map(p=>{
     const c=p.res<35?'var(--red)':p.res<60?'var(--gold)':'var(--blue)';
     const tag=p.down?' <em class="bad">taken</em>':p.carry?' <em>carrying the remains</em>':p.hidden?' <em>hiding</em>':G.rite.on&&G.rite.reader===p.i?' <em>speaking</em>':inZone(p.x,p.y)?' <em>at the truck</em>':'';
     const hands=p.slots.map((s,j)=>`<div class="hs${p.sel===j?' on':''}${s?'':' empty'}">${(G.online?p.i===ME:p.i===0)?`<kbd>${j+1}</kbd>`:''}${s?ICON[s.k]:''}<span>${s?label(s):'Empty hand'}</span></div>`).join('');
     return `<div class="pl p${p.i}">${G.coop?`<div class="pn"><i class="dot p${p.i}"></i>${pname(p)}${G.online&&p.i===ME?' <em>you</em>':''}${tag}</div>`:''}<div class="m"><span>Resolve</span><div class="bar"><i style="width:${Math.round(p.res)}%;background:${c}"></i></div><small></small></div><div class="m"><span>Breath</span><div class="bar thin"><i style="width:${Math.round(p.st)}%"></i></div><small></small></div><div class="hands">${hands}</div></div>`;
   }).join(''));
-  const left=NEED_KEYS.filter(possible);
-  set('journal',`<div class="jh"><h4>Journal</h4><button class="btn sm" data-act="journal">Read it <kbd>J</kbd>${G.unread?`<i class="who">${G.unread} new</i>`:''}</button></div><div class="signs">${SIGN_KEYS.map(k=>`<button class="sg ${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}" data-sign="${k}" title="Click to mark it yourself"><b>${SIGNS[k].n}</b><small>${SIGNS[k].how}</small></button>`).join('')}</div><h5>What it might want${left.length===1?': only one left':''}</h5><ul class="needs">${NEED_KEYS.map(n=>`<li class="${possible(n)?(left.length===1?'only':''):'x'}${G.wrong.includes(n)?' wrong':''}"><b>${NEEDS[n].n}</b> <span>${NEEDS[n].signs.map(s=>SIGNS[s].n).join(', ')}</span></li>`).join('')}</ul>`);
+  const opts=ty.wants,left=opts.filter(possible),fit=TYPE_KEYS.filter(typeFits);
+  const jh=`<div class="jh"><h4>Journal</h4><button class="btn sm" data-act="journal">Read it <kbd>J</kbd>${G.unread?`<i class="who">${G.unread} new</i>`:''}</button></div>`;
+  if(!G.briefed)set('journal',`${jh}<div class="signs">${HABIT_KEYS.map(k=>`<div class="sg ${G.hab[k]===1?'yes':G.hab[k]===-1?'no':''}"><b>${HABITS[k].n}</b><small>${HABITS[k].how}</small></div>`).join('')}</div><h5>${G.known?'What it is':fit.length===2?'What it might be: one of two':'What it might be'}</h5><ul class="needs">${TYPE_KEYS.map(t=>`<li class="${typeFits(t)?(fit.length===1?'only':''):'x'}"><b>${TYPES[t].name}</b> <span>${TYPES[t].habits.map(h=>HABITS[h].n).join(', ')}</span></li>`).join('')}</ul>`);
+  else set('journal',`${jh}<div class="signs">${SIGN_KEYS.map(k=>`<button class="sg ${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}" data-sign="${k}" title="Click to mark it yourself"><b>${SIGNS[k].n}</b><small>${SIGNS[k].how}</small></button>`).join('')}</div><h5>What ${the(G.type)} might want${left.length===1?': only one left':''}</h5><ul class="needs">${opts.map(n=>`<li class="${possible(n)?(left.length===1?'only':''):'x'}${G.wrong.includes(n)?' wrong':''}"><b>${NEEDS[n].n}</b> <span>${NEEDS[n].signs.map(s=>SIGNS[s].n).join(', ')}</span></li>`).join('')}</ul>`);
   set('toasts',(G.mode==='play'||(NET.on&&OVL.has(G.mode)))?G.msgs.map(m=>`<p class="${m.c}">${m.s}</p>`).join(''):'');
   if(G.mode==='truck'&&(G.ttab||0)>0&&++truckN%10===0){const h=SCREENS.truck();if(h!==cache.truckHTML){cache.truckHTML=h;$('ovl').innerHTML=h;}} // the plan and the map keep themselves up to date
 }
@@ -1701,6 +1790,12 @@ const SIGN_MEANING={
 const listNeeds=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
 const SIGN_TOOL={whisper:'recorder',echo:'lantern',board:'board',music:'note',scratch:'claw',photo:'frame'};
 const SKETCH={ // little drawings taped into the journal
+  h_throw:'<svg viewBox="0 0 24 24"><path d="M9 9h9v5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z" fill="#2a1e14" transform="rotate(-20 13 13)"/><path d="M2 8h4M1 12h5M3 16h3" stroke="#2a1e14" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  h_dark:'<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="none" stroke="#2a1e14" stroke-width="1.8"/><path d="M9.5 19h5M10.5 21.5h3" stroke="#2a1e14" stroke-width="1.6" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#5a1d1d" stroke-width="2" stroke-linecap="round"/></svg>',
+  h_hum:'<svg viewBox="0 0 24 24"><path d="M2 15c2-4 4 4 6 0s4 4 6 0" fill="none" stroke="#2a1e14" stroke-width="1.8" stroke-linecap="round"/><path d="M17.5 16V5l4-1" fill="none" stroke="#2a1e14" stroke-width="1.6"/><circle cx="15.6" cy="16" r="2.2" fill="#2a1e14"/></svg>',
+  h_show:'<svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3.4" fill="#2a1e14"/><path d="M12 10c5 1 5 8 5.5 12h-11C7 18 7 11 12 10z" fill="#2a1e14"/></svg>',
+  h_steps:'<svg viewBox="0 0 24 24"><ellipse cx="8" cy="16" rx="3" ry="5" fill="#2a1e14"/><circle cx="8" cy="8.5" r="1.8" fill="#2a1e14"/><ellipse cx="16.5" cy="11" rx="3" ry="5" fill="#2a1e14"/><circle cx="16.5" cy="3.6" r="1.7" fill="#2a1e14"/></svg>',
+  h_doors:'<svg viewBox="0 0 24 24"><path d="M5 21V3h9l5 2v16z" fill="none" stroke="#2a1e14" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v18" stroke="#2a1e14" stroke-width="1.6"/><circle cx="11.5" cy="12.5" r="1.2" fill="#2a1e14"/></svg>',
   note:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="#2a1e14" stroke-width="1.8"/><circle cx="6.5" cy="18" r="2.8" fill="#2a1e14"/><circle cx="17.5" cy="16" r="2.8" fill="#2a1e14"/></svg>',
   claw:'<svg viewBox="0 0 24 24"><path d="M5 4l5 16M10 3l4 17M15 4l4 15" stroke="#5a1d1d" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>',
   frame:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1" fill="#6a4a30"/><rect x="6.5" y="5.5" width="11" height="13" fill="#c8b08a"/><circle cx="12" cy="10" r="2.6" fill="#5a4a3a"/><path d="M8 17c1-3 7-3 8 0" fill="#5a4a3a"/></svg>',
@@ -1714,15 +1809,29 @@ function plan(){ // the floor plan, as if the first team sketched it
   if(!planURL){try{const c=document.createElement('canvas');c.width=576;c.height=400;c.getContext('2d').drawImage(mapCv,0,0,576,400);planURL=c.toDataURL('image/jpeg',.82);}catch(err){}}
   return planURL;
 }
-function entryData(k){
+function entryData(k){ // a clue that this kind of spirit has no use for says so, once you know what it is
+  const d=entryRaw(k),w={letter:'letter',locket:'keepsake',music:'song',confession:'truth',remains:'burial',floorboard:'burial'}[k.split(':')[1]];
+  if(k.startsWith('clue:')&&w&&G.briefed&&!TYPES[G.type].wants.includes(w))d.mean=`${TYPES[G.type].name} has no use for this. It is not one of the three things it can want.`;
+  return d;
+}
+function entryRaw(k){
   const [kind,key]=k.split(':'),n=G.name,fb=G.floorboard,at=where(fb.x+.5,fb.y+.5);
+  if(kind==='habit'){
+    const yes=G.hab[key]===1,ts=TYPE_KEYS.filter(t=>TYPES[t].habits.includes(key)).map(the);
+    return {icon:pic('h_'+key),title:HABITS[key].n,obs:[G.hseen[key]||''],mean:yes?`Only two kinds of spirit do this: ${ts.join(' and ')}.`:`So it is not ${ts.join(' or ')}.`,stamp:yes?'':'RULED OUT'};
+  }
+  if(kind==='type'){
+    const t=TYPES[G.type];
+    if(key==='is')return {title:`It is ${the(G.type)}`,obs:[`${t.kind}. ${t.story}`,`Its habits: ${listNeeds(t.habits.map(h=>HABITS[h].n.toLowerCase()))}.`],mean:'Go back to the truck. Its file is on the whiteboard, and the tools for asking what it wants come off the shelves.',stamp:'NAMED'};
+    return {title:`The file on ${the(G.type)}`,obs:t.rules.slice(),mean:`${t.name} only ever wants one of three things: ${listNeeds(t.wants.map(x=>NEEDS[x].n.toLowerCase()))}. The signs say which.`};
+  }
   if(kind==='sign'){
     const yes=!!G.seen[key+'+'],needs=NEED_KEYS.filter(x=>NEEDS[x].signs.includes(key)).map(x=>NEEDS[x].n.toLowerCase());
     return {icon:pic(SIGN_TOOL[key]),title:SIGNS[key].n,obs:[G.seen[key]||''],mean:yes?`${SIGN_MEANING[key]} Points to ${listNeeds(needs)}.`:`So it is not ${listNeeds(needs)}.`,stamp:yes?'':'RULED OUT'};
   }
   if(kind==='wrong')return {title:`${NEEDS[key].n}?`,obs:[`We offered it ${NEEDS[key].n.toLowerCase()}. It was not what it wanted, and its anger jumped.`],mean:'Crossed off. Look again at the signs.',stamp:'WRONG'};
   switch(key){
-    case 'lair':return {snap:pic('frost'),title:'Where it lingers',obs:[`Breath fogs in the ${lairRoom().name}. Colder still by a faint frost on the floor: the cold spot.`],mean:'Leave the recorder and the board there, and hold the lantern up there. A keepsake, a letter, the truth or a vigil all happen at the cold spot.'};
+    case 'lair':return {snap:pic('frost'),title:'Where it lingers',obs:[`Breath fogs in the ${lairRoom().name}. Colder still by a faint frost on the floor: the cold spot.`],mean:G.briefed?'Leave the recorder and the board there, and hold the lantern up there. A keepsake, a letter, the truth or a vigil all happen at the cold spot.':'This is the place to watch and listen. Switch the light on here and leave the door open: what it does next says what it is.'};
     case 'letter':{const got=[0,1,2].filter(i=>G.read['page'+i]),miss=[0,1,2].filter(i=>!got.includes(i)).map(i=>i+1);return {snap:pic('page'),title:`Its letter, ${got.length} of 3 pages`,obs:[...got.map(i=>`Page ${i+1}: "${LETTERS[G.letter][i].replace('{N}',n)}"`),miss.length?`Still missing: page ${miss.join(' and ')}.`:'All three pages found.'],mean:'If it wants its letter read: all three pages, read aloud at the cold spot.'};}
     case 'locket':return {snap:pic('locket'),title:'A silver locket',obs:[`A tiny photograph of ${n} inside, and a curl of hair tied with thread. The clasp is worn smooth.`],mean:'If it wants its keepsake: bring the locket to the cold spot.'};
     case 'music':return {snap:pic('music'),title:'Sheet music',obs:[`"For ${n}." Soft at the folds, played often. In the margin: "the parlor piano, Sundays."`,`The notes: ${G.notes.join(' / ')}`],mean:'If it wants its song: play it at the parlor piano. When the piano plays by itself, it plays the first phrase. Play that phrase back yourself: if it wants its song, the piano answers.'};
@@ -1741,24 +1850,31 @@ function satchelList(){
   return l.length?l.map(([k,s])=>`<div class="ob"><span class="ico">${pic(k)}</span>${s}</div>`).join(''):'<div class="none">Empty. Clues you pick up go here.</div>';
 }
 function journalHTML(){
-  const t=TYPES[G.type],tab=G.jtab||0,since=G.jsince||0;
+  const t=TYPES[G.type],tab=G.jtab||0,since=G.jsince||0,two=G.briefed;
   const entry=e=>{const d=entryData(e.k);return `<div class="je2">${d.snap?`<div class="snap">${d.snap}</div>`:''}<div class="tt">${d.icon?`<span class="ico">${d.icon}</span>`:''}${d.title}${d.stamp?`<span class="stamp">${d.stamp}</span>`:''}${e.t>since?'<span class="newm">new</span>':''}<span class="tm">${fmt(e.t)}</span></div>${d.obs.map(o=>`<div class="ob">${o}</div>`).join('')}${d.mean?`<div class="mn">${d.mean}</div>`:''}</div>`;};
   let L='',R='';
   if(tab===0){
     const ents=G.log.slice().sort((a,b)=>b.t-a.t);
-    L=`<h3>Findings</h3>${ents.length?ents.map(entry).join(''):'<p class="none">Nothing yet. Find the room where your breath fogs. Leave a recorder and a spirit board there, and hold up the lantern.</p>'}`;
-    R=`<h3>Evidence</h3>${SIGN_KEYS.map(k=>{const st=G.ev[k];return `<button class="ev ${st===1?'yes':st===-1?'no':''}" data-act="sign" data-sign="${k}"><span class="bx">${st===1?'\u2713':st===-1?'\u2717':''}</span><span class="ico">${pic(SIGN_TOOL[k])}</span><span><span class="nm">${SIGNS[k].n}</span><small>${SIGNS[k].how}</small></span></button>`;}).join('')}<p class="hint">Tap a box to mark it yourself.</p><h3>In the satchel</h3>${satchelList()}`;
+    L=`<h3>Findings</h3>${ents.length?ents.map(entry).join(''):'<p class="none">Nothing yet. Find the room where your breath fogs, then watch and listen. What it does tells you what it is.</p>'}`;
+    if(two)R=`<h3>Evidence</h3>${SIGN_KEYS.map(k=>{const st=G.ev[k];return `<button class="ev ${st===1?'yes':st===-1?'no':''}" data-act="sign" data-sign="${k}"><span class="bx">${st===1?'\u2713':st===-1?'\u2717':''}</span><span class="ico">${pic(SIGN_TOOL[k])}</span><span><span class="nm">${SIGNS[k].n}</span><small>${SIGNS[k].how}</small></span></button>`;}).join('')}<p class="hint">Tap a box to mark it yourself.</p><h3>In the satchel</h3>${satchelList()}`;
+    else R=`<h3>Its habits</h3>${HABIT_KEYS.map(k=>{const st=G.hab[k];return `<div class="ev ${st===1?'yes':st===-1?'no':''}"><span class="bx">${st===1?'\u2713':st===-1?'\u2717':''}</span><span class="ico">${pic('h_'+k)}</span><span><span class="nm">${HABITS[k].n}</span><small>${HABITS[k].how}</small></span></div>`;}).join('')}<p class="hint">Ticked off as you witness them. Two name it.</p><h3>In the satchel</h3>${satchelList()}`;
+  }else if(tab===1&&!two){
+    const fit=TYPE_KEYS.filter(typeFits);
+    const card=x=>{const y=TYPES[x];return `<div class="wc ${typeFits(x)?(fit.length===1?'only':''):'x'}"><div class="tt">${y.name}</div><div class="sgs">${y.habits.map(h=>`<span class="${G.hab[h]===1?'y':G.hab[h]===-1?'n':''}"><span class="ico">${pic('h_'+h)}</span>${HABITS[h].n}</span>`).join('')}</div><div class="hw">${y.kind}. ${y.tag}</div></div>`;};
+    L=`<h3>What it might be</h3>${TYPE_KEYS.slice(0,2).map(card).join('')}`;
+    R=`<h3>&nbsp;</h3>${TYPE_KEYS.slice(2).map(card).join('')}<p class="hunch">${G.known?`It is ${the(G.type)}. Back to the truck for its file.`:fit.length===2?'One of two. One more habit names it.':'Any two habits name it.'}</p>`;
   }else if(tab===1){
-    const left=NEED_KEYS.filter(possible);
+    const opts=t.wants,left=opts.filter(possible),never=NEED_KEYS.filter(x=>!opts.includes(x));
     const card=x=>`<div class="wc ${possible(x)?(left.length===1?'only':''):'x'}"><div class="tt">${NEEDS[x].n}</div><div class="sgs">${NEEDS[x].signs.map(s=>`<span class="${G.ev[s]===1?'y':G.ev[s]===-1?'n':''}"><span class="ico">${pic(SIGN_TOOL[s])}</span>${SIGNS[s].n}</span>`).join('')}</div><div class="hw">${NEEDS[x].how}</div></div>`;
-    L=`<h3>What it might want</h3>${NEED_KEYS.slice(0,3).map(card).join('')}`;
-    R=`<h3>&nbsp;</h3>${NEED_KEYS.slice(3).map(card).join('')}<p class="hunch">${left.length===1?`It must be ${NEEDS[left[0]].n.toLowerCase()}.`:left.length?`${left.length} still possible. Keep looking.`:'Nothing fits. Check the boxes on the Findings page.'}</p>`;
+    L=`<h3>What ${the(G.type)} might want</h3>${opts.slice(0,2).map(card).join('')}`;
+    R=`<h3>&nbsp;</h3>${card(opts[2])}<p class="hunch">${left.length===1?`It must be ${NEEDS[left[0]].n.toLowerCase()}.`:left.length?`${left.length} still possible. Keep looking.`:'Nothing fits. Check the boxes on the Findings page.'}</p><p class="hint">${t.name} never wants ${listNeeds(never.map(x=>NEEDS[x].n.toLowerCase()))}.</p>`;
   }else{
     const r=G.lairKnown?lairRoom():null,pct=(v,m)=>(v/m*100).toFixed(2)+'%';
-    L=`<div class="memo">${CLIP}<h4>FIELD REPORT: ${t.name.toUpperCase()}</h4><p>${t.kind}. ${t.story}</p><ul>${t.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p>We know what it is. We could not find out what it wants. That is your job.</p></div>`;
+    if(two)L=`<div class="memo">${CLIP}<h4>FILE: ${t.name.toUpperCase()}</h4><p>${t.kind}. ${t.story}</p><ul>${t.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p>It only ever wants one of three things: ${listNeeds(t.wants.map(x=>NEEDS[x].n.toLowerCase()))}. Which one is your job.</p></div>`;
+    else L=`<div class="memo">${CLIP}<h4>FIELD NOTES: ${G.known?t.name.toUpperCase():'UNKNOWN'}</h4>${G.known?`<p>It is ${the(G.type)}. The full file is on the whiteboard in the truck, with the tools for part two.</p>`:`<p>Nobody knows what haunts this house. Four kinds of spirit linger in places like it, and each has habits it cannot help.</p><ul>${TYPE_KEYS.map(x=>`<li>${TYPES[x].name}: ${TYPES[x].habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}.</li>`).join('')}</ul><p>Two habits witnessed will name it. Then come back to the truck.</p>`}</div>`;
     R=`<h3>The house</h3><div class="plan"><img alt="Floor plan of the house" src="${plan()}">${r?`<span class="ring" style="left:${pct(r.x-.5,MW)};top:${pct(r.y-.5,MH)};width:${pct(r.w+1,MW)};height:${pct(r.h+1,MH)}"></span>`:''}<span class="xm" style="left:${pct(23.2,MW)};top:${pct(21.6,MH)}">truck</span></div><div class="ob">The house of ${G.name}.</div><div class="ob">${r?`It lingers in the ${r.name}, circled.`:'We still do not know which room it keeps to.'}</div><div class="mn">Its mood: ${G.peace?'at peace':STAGES[G.stage].toLowerCase()}. ${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far.</div>`;
   }
-  const tabs=['Findings','Wants','Report'].map((x,i)=>`<button class="jtab t${i}${i===tab?' on':''}" data-act="jtab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
+  const tabs=['Findings',two?'Wants':'What it is','Report'].map((x,i)=>`<button class="jtab t${i}${i===tab?' on':''}" data-act="jtab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
   return `<div class="jb"><div class="jsp"><section class="jpg l">${L}</section><section class="jpg r">${R}</section></div><div class="jtabs">${tabs}<button class="jtab tc" data-act="closeJournal">Close (J)</button></div></div>`;
 }
 function openJournal(){if(G.mode!=='play')return;G.mode='journal';G.jsince=G.jlast||0;G.jlast=G.stats.time;G.unread=0;screen('journal');}
@@ -1793,21 +1909,22 @@ const keyRows=rows=>rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 function truckGear(){
   const here=G.ps.filter(p=>!p.down&&inZone(p.x,p.y)&&(!G.online||p.i===ME)); // online, the truck screen is your own
   const gear=GEAR.map(k=>{
-    const n=CONS.has(k)?'Always stocked':`${G.truck[k]||0} in the truck`;
-    const can=CONS.has(k)||G.truck[k]>0;
+    const lock=LATER.has(k)&&!G.briefed;
+    const n=lock?'For part two: kept back until you know what it is':CONS.has(k)?'Always stocked':`${G.truck[k]||0} in the truck`;
+    const can=!lock&&(CONS.has(k)||G.truck[k]>0);
     return `<div class="gi">${ICON[k]}<span>${IT[k].n}<small>${GEAR_NOTE[k]}. ${n}</small></span>${here.map(p=>`<button class="btn sm${G.coop&&p.i?' ghost':''}" data-act="take" data-k="${k}" data-p="${p.i}"${can?'':' disabled'}>Take${G.coop&&!G.online?` P${p.i+1}`:''}</button>`).join('')}</div>`;
   }).join('');
   const hands=here.map(p=>`<h3>${G.coop&&!G.online?pname(p):'Your hands'}</h3>${p.slots.map((s,j)=>s?`<button class="slotb" data-act="stow" data-p="${p.i}" data-s="${j}">${ICON[s.k]}${label(s)}<small>Put back</small></button>`:'<div class="slotb empty">Empty hand</div>').join('')}`).join('');
   const stash=G.truck.stash.length?`<h3>Stored in the truck</h3>${G.truck.stash.map((s,i)=>`<button class="slotb" data-act="unstash" data-i="${i}" data-p="${here[0]?here[0].i:0}">${ICON[s.k]}${label(s)}<small>Take</small></button>`).join('')}`:'';
-  return `<p class="small" style="text-align:center">Each of you can carry three things. Clues you find go in your satchel and never take a hand. Anything the job needs is always here, so come back whenever you run low.</p>
+  return `<p class="small" style="text-align:center">Each of you can carry three things. Clues you find go in your satchel and never take a hand. ${G.briefed?'Anything the job needs is always here, so come back whenever you run low.':'The recorder, the spirit board and the lantern are for asking what it wants: they come out once you know what it is.'}</p>
     <div class="tk"><div><h3>Gear</h3>${gear}</div><div>${hands}${stash}</div></div>`;
 }
 /* inside the truck: the gear, the plan on the whiteboard, and the map on the wall.
    For now it tells you everything, so the game can be learned. Harder settings can take pieces of it away later. */
 function truckHTML(){
-  const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap();
+  const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap(),ptitle=G.briefed?`The file on ${the(G.type)}`:'The plan';
   const tabs=['Gear','The plan','The map'].map((x,i)=>`<button class="segb${i===tab?' on':''}" data-act="ttab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
-  return `<div class="scr truck"><h2>${['The gear shelves','The plan','The map'][tab]}</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
+  return `<div class="scr truck"><h2>${['The gear shelves',ptitle,'The map'][tab]}</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
     <p style="text-align:center"><button class="btn" data-act="closeTruck">Step back</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
 }
 function roomOf(k){const it=G.items.find(x=>x.k===k);return it?where(it.x,it.y):'';}
@@ -1822,14 +1939,26 @@ function howToGive(need){ // the last step, spelled out: what to fetch, from whe
     at='the grave beside the truck';
     get=G.ps.some(p=>p.carry)?'The remains are in your arms.':fb.open?`The remains are in ${roomOf('remains')||fbAt}: lift them with E. You cannot run while you carry them.`:`Take the crowbar. The loose floorboard is in ${fbAt}: stand on it and use the crowbar, then lift the remains with E.`;
   }else get=`Take candles from the truck and set four down around the cold spot. ${G.candles.filter(c=>c.lit&&dist(c,G.heart)<3.2).length} of 4 are lit there now.`;
-  return `It wants ${NEEDS[need].n.toLowerCase()}. ${get} Then stand at ${at}, press E, and type the ${need==='song'?'notes':'words'} that appear. If it hunts while you speak, stop and hide: you can come back and carry on from the same line.`;
+  const lit=G.type==='umbral'?(need==='burial'?' The Umbral leaves you no light to read by out there: set a candle down by the grave first.':' The Umbral puts out the lights, and you need light to read by: keep a candle burning beside you.'):'';
+  return `It wants ${NEEDS[need].n.toLowerCase()}. ${get} Then stand at ${at}, press E, and type the ${need==='song'?'notes':'words'} that appear.${lit} If it hunts while you speak, stop and hide: you can come back and carry on from the same line.`;
 }
 function coach(){ // the plan on the whiteboard: every step, which are done, and what to do right now
-  const left=NEED_KEYS.filter(possible),lair=G.lairKnown?lairRoom().name:'',room=lair?'the '+lair:'the room it keeps to',st=[];
-  const names=a=>listNeeds(a.map(n=>NEEDS[n].n.toLowerCase())),sg=a=>listNeeds(a.map(k=>SIGNS[k].n.toLowerCase()));
+  const lair=G.lairKnown?lairRoom().name:'',room=lair?'the '+lair:'the room it keeps to',st=[];
   const unseen=ROOMS.filter(r=>r.id!=='hall'&&!G.been[r.id]).map(r=>'the '+r.name);
-  st.push({t:'Take gear from the shelves',done:G.ps.some(q=>q.slots.some(Boolean))||G.items.some(it=>!IT[it.k].found),d:'You each have three hands. A good first load is a recorder, the spirit board and the lantern. Come back for holy water, salt, candles or a crucifix when it turns angry.'});
-  st.push({t:'Find the room it keeps to',done:!!lair,d:lair?`It lingers in the ${lair}. The faint frost on the floor there is the cold spot.`:`Walk the house until your breath fogs: that is the room. ${unseen.length?`Nobody has looked in ${listNeeds(unseen)} yet.`:'You have been in every room: go back and stand in each one for a moment.'}`});
+  const find={t:'Find the room it keeps to',done:!!lair,d:lair?`It lingers in the ${lair}. The faint frost on the floor there is the cold spot.`:`Walk the house until your breath fogs: that is the room. ${unseen.length?`Nobody has looked in ${listNeeds(unseen)} yet.`:'You have been in every room: go back and stand in each one for a moment.'}`};
+  if(!G.briefed){ // part one: what is it?
+    const fit=TYPE_KEYS.filter(typeFits),hn=a=>listNeeds(a.map(k=>HABITS[k].n.toLowerCase()));
+    const got=HABIT_KEYS.filter(k=>G.hab[k]===1),out=HABIT_KEYS.filter(k=>G.hab[k]===-1);
+    st.push({t:'Take what you need',done:!!lair||G.ps.some(q=>q.slots.some(Boolean))||G.items.some(it=>!IT[it.k].found),d:'Part one needs very little. Candles are useful: set one down near it and see whether it gets snuffed. Holy water or salt will keep you alive if it turns on you. The recorder, the spirit board and the lantern are for part two.'});
+    st.push(find);
+    st.push({t:'Watch what it does',done:G.known,d:`${got.length?`Witnessed: ${hn(got)}. `:''}${out.length?`Ruled out: ${hn(out)}. `:''}Stay close to ${room}, and watch and listen. Two things you can test yourself: switch on the light in ${room} (E at the switch beside the door) and see whether it goes out, and leave the door open and see whether it shuts. Throwing, humming, pacing and showing itself happen by themselves.`});
+    st.push({t:'Name it',done:G.known,d:G.known?`It is ${the(G.type)}.`:fit.length===2?`It is ${the(fit[0])} or ${the(fit[1])}. One more habit settles it.`:'Each kind of spirit has three habits, and any two kinds share only one. So two habits are enough to name it: the chart beside this shows which. The journal (J) keeps count for you.'});
+    st.push({t:'Come back for its file',done:false,d:'Once it has a name, this whiteboard shows how that kind of spirit hunts and the three things it can want, and the tools for finding out which come off the shelves. That is part two.'});
+    return st;
+  }
+  const left=NEED_KEYS.filter(possible),names=a=>listNeeds(a.map(n=>NEEDS[n].n.toLowerCase())),sg=a=>listNeeds(a.map(k=>SIGNS[k].n.toLowerCase()));
+  st.push({t:'Take the tools',done:left.length===1||G.ps.some(q=>q.slots.some(x=>x&&LATER.has(x.k)))||G.items.some(it=>LATER.has(it.k)),d:'The recorder, the spirit board and the lantern are on the shelves now: one hand each. Come back for holy water, salt, candles or a crucifix when it turns angry.'});
+  if(!lair)st.push(find);
   const how={whisper:`drop a recorder (G) in ${room}`,board:`drop the spirit board (G) in ${room}`,echo:`stand in ${room} holding the lantern`};
   const todo=['whisper','board','echo'].filter(k=>G.ev[k]===0),got=SIGN_KEYS.filter(k=>G.ev[k]===1),out=SIGN_KEYS.filter(k=>G.ev[k]===-1);
   st.push({t:'Test for signs',done:!todo.length||left.length===1,d:`${got.length?`Found: ${sg(got)}. `:''}${out.length?`Ruled out: ${sg(out)}. `:''}${todo.length?`Still to try: ${listNeeds(todo.map(k=>how[k]))}. Each tool answers within a few seconds of the ghost passing close, or tells you there is nothing.`:'All three tools have given their answer.'} Piano music, scratching and fallen photos happen by themselves, so listen, and glance at the walls.`});
@@ -1843,19 +1972,31 @@ function coach(){ // the plan on the whiteboard: every step, which are done, and
     if(left.includes('song')&&!G.tuneAns)d3+=' You can also sit at the parlor piano and play the first line of its tune: if it wants its song, the piano answers.';
     d3+=' Guessing wrong makes it much angrier and starts a hunt.';
   }
-  st.push({t:'Work out what it wants',done:left.length===1,d:d3});
+  st.push({t:'Work out which it wants',done:left.length===1,d:d3});
   st.push({t:'Give it what it wants',done:G.peace,d:left.length===1?howToGive(left[0]):'Once only one want is left, this board says exactly what to fetch, from where, and where to take it.'});
   st.push({t:'Come back to the truck',done:false,d:G.peace?'It is at peace. Walk back here and the job is done.':'Once it is at peace, walk back here to finish the job.'});
   return st;
 }
+const coachTitle=()=>G.briefed?TYPES[G.type].name.toUpperCase():'WHAT IS IT?'; // the heading on the whiteboard
 function truckPlan(){
-  const st=coach(),now=st.findIndex(x=>!x.done),left=NEED_KEYS.filter(possible);
-  const chart=`<table class="chart"><thead><tr><th>It might want</th>${SIGN_KEYS.map(k=>`<th class="${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}">${SIGNS[k].n}</th>`).join('')}</tr></thead><tbody>${NEED_KEYS.map(n=>`<tr class="${possible(n)?(left.length===1?'only':''):'x'}"><td>${NEEDS[n].n}</td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  const st=coach(),now=st.findIndex(x=>!x.done),steps=`<ol class="steps">${st.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><b>${x.t}</b>${x.d}</li>`).join('')}</ol>`;
   const closets=DOORS.filter(d=>d.k==='closet').map(d=>(roomAt(d.x,d.y)||{name:''}).name).filter(Boolean);
-  const mood=G.peace?'<b>It is at peace.</b>':`<b>Its mood: ${STAGES[G.stage].toLowerCase()}.</b> ${['Hunts are unlikely yet.','It may start to hunt.','Expect hunts.','It hunts often now.','It will not stop hunting.'][G.stage]} ${TIPS[G.type]}`;
-  return `<div class="tk"><div><h3>What to do</h3><ol class="steps">${st.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><b>${x.t}</b>${x.d}</li>`).join('')}</ol></div>
-    <div><h3>Signs and wants</h3><div class="table">${chart}</div><p class="small" style="margin:.5em 0 0">Each want shows exactly three signs. Gold signs are found, struck ones are ruled out, faded rows no longer fit.</p>
-    <div class="warnbox">${mood}<br>When it hunts, the front door slams shut and it searches room by room. It does not know where you are: stay out of its sight, shut doors behind you, or shut yourself in a closet. There is one in the ${listNeeds(closets)}. It cannot leave the house.</div></div></div>`;
+  const hunts=`When it hunts, the front door slams shut and it searches room by room. It does not know where you are: stay out of its sight, shut doors behind you, or shut yourself in a closet. There is one in the ${listNeeds(closets)}. It cannot leave the house.`;
+  const odds=['Hunts are unlikely yet.','It may start to hunt.','Expect hunts.','It hunts often now.','It will not stop hunting.'][G.stage];
+  if(!G.briefed){
+    const fit=TYPE_KEYS.filter(typeFits);
+    const chart=`<table class="chart"><thead><tr><th>It might be</th>${HABIT_KEYS.map(k=>`<th class="${G.hab[k]===1?'yes':G.hab[k]===-1?'no':''}">${HABITS[k].n}</th>`).join('')}</tr></thead><tbody>${TYPE_KEYS.map(t=>`<tr class="${typeFits(t)?(fit.length===1?'only':''):'x'}"><td>${TYPES[t].name}</td>${HABIT_KEYS.map(k=>TYPES[t].habits.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}</tr>`).join('')}</tbody></table>`;
+    return `<div class="tk"><div><h3>Part one: what is it?</h3>${steps}</div>
+    <div><h3>Habits and spirits</h3><div class="table">${chart}</div><p class="small" style="margin:.5em 0 0">Each kind of spirit has three habits. Gold habits you have witnessed, struck ones are ruled out, faded rows no longer fit. Any of them will knock, whisper, make a light flicker or push a door open: those tell you nothing.</p>
+    <div class="warnbox"><b>Its mood: ${STAGES[G.stage].toLowerCase()}.</b> ${odds}<br>${hunts}</div></div></div>`;
+  }
+  const t=TYPES[G.type],opts=t.wants,left=opts.filter(possible);
+  const chart=`<table class="chart"><thead><tr><th>It might want</th>${SIGN_KEYS.map(k=>`<th class="${G.ev[k]===1?'yes':G.ev[k]===-1?'no':''}">${SIGNS[k].n}</th>`).join('')}</tr></thead><tbody>${opts.map(n=>`<tr class="${possible(n)?(left.length===1?'only':''):'x'}"><td>${NEEDS[n].n}</td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}</tr>`).join('')}</tbody></table>`;
+  const mood=G.peace?'<b>It is at peace.</b>':`<b>Its mood: ${STAGES[G.stage].toLowerCase()}.</b> ${odds} ${TIPS[G.type]}`;
+  return `<div class="tk"><div><h3>Part two: what does it want?</h3>${steps}</div>
+    <div><h3>${t.name}</h3><p class="small" style="margin:0 0 .4em">${t.kind}. ${t.story}</p><ul class="rules file">${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <h3>The three things it can want</h3><div class="table">${chart}</div><p class="small" style="margin:.5em 0 0">Each want shows exactly three signs. Gold signs are found, struck ones are ruled out, faded rows no longer fit.</p>
+    <div class="warnbox">${mood}<br>${hunts}</div></div></div>`;
 }
 function truckMap(){
   const pct=(v,m)=>(v/m*100).toFixed(1)+'%',pos=(x,y)=>`left:${pct(x,MW)};top:${pct(y,MH)}`,r=G.lairKnown?lairRoom():null;
@@ -1873,28 +2014,29 @@ function truckMap(){
     <div><h3>Its unrest so far</h3>${graph}<p class="small" style="margin:.4em 0 .9em">${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p><h3>The team</h3>${who}</div></div>`;
 }
 const SCREENS={
-  title:()=>{const best=k=>[BEST[k]?`Best ${fmt(BEST[k])}`:'',BEST[k+'-2']?`co-op ${fmt(BEST[k+'-2'])}`:''].filter(Boolean).join(', ');return `<div class="scr">
+  title:()=>{const done=TYPE_KEYS.flatMap(k=>[BEST[k]?`${TYPES[k].name} ${fmt(BEST[k])}`:'',BEST[k+'-2']?`${TYPES[k].name}, co-op ${fmt(BEST[k+'-2'])}`:'']).filter(Boolean);return `<div class="scr">
     <h2>Last Rites</h2>
-    <p class="lede">The first team found out what haunts the house. You are sent in to find out what it wants.</p>
-    <div class="cases">${Object.entries(TYPES).map(([k,t])=>`<button class="case" data-act="case" data-k="${k}"><b>${t.name}</b><span>${t.kind}</span><em>${t.tag}</em>${best(k)?`<small>${best(k)}</small>`:''}</button>`).join('')}</div>
+    <p class="lede">Something haunts the house. Find out what it is. Then find out what it wants.</p>
+    <div class="cases one"><button class="case" data-act="case" data-k="random"><b>Take the case</b><span>A house, a name on a headstone, and something that will not leave. Nobody knows what it is.</span><em>Part one: name it. Part two: lay it to rest.</em>${done.length?`<small>Laid to rest so far: ${done.join('; ')}</small>`:''}</button></div>
     <div class="opts">
       <div class="seg" role="group" aria-label="Players"><button class="segb${OPT.coop?'':' on'}" data-act="players" data-n="1" aria-pressed="${!OPT.coop}">1 player</button><button class="segb${OPT.coop?' on':''}" data-act="players" data-n="2" aria-pressed="${OPT.coop}">2 players</button></div>
       <label><input type="checkbox" id="optGentle"${OPT.gentle?' checked':''}> Gentle pace</label>
       <label>Flicker <select id="optFlicker">${['full','soft','off'].map(v=>`<option value="${v}"${OPT.flicker===v?' selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>
-      <button class="btn ghost" data-act="case" data-k="random">Random case</button>
     </div>
     <div class="opts net">${NET.on?'<p class="path">Your friend is connected. Pick a case for the two of you.</p>':NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>'}</div>
     <p class="small">${OPT.coop?'Two players, one screen, one keyboard: Player 1 on WASD and the mouse, Player 2 on the arrow keys or a controller. ':''}Fixed overhead view: the camera never moves, bobs, shakes or zooms. Headphones help.${matchMedia('(pointer:coarse)').matches?' This game needs a keyboard and mouse.':''}</p>
   </div>`;},
-  brief:()=>{const t=TYPES[G.type];return `<div class="scr">
-    <p class="kicker">The first team's report${G.coop?', for two':''}</p>
-    <h2>${t.name}</h2>
-    <p class="lede">${t.kind}. ${t.story}</p>
-    <p>The house belonged to <b class="path">${G.name}</b>. We know what haunts it. Nobody knows what it wants.</p>
-    <ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
-    <p>Find the room where your breath fogs, gather evidence, and search the house. The journal beside the game narrows down what it wants. The longer you take, the angrier it gets.</p>
+  brief:()=>{return `<div class="scr">
+    <p class="kicker">The case${G.coop?', for two':''}</p>
+    <h2>The house of ${G.name}</h2>
+    <p class="lede">Something is still in there. Nobody knows what.</p>
+    <ul class="rules">
+      <li><b>Part one: find out what it is.</b> Four kinds of spirit linger in houses like this one, and each has habits it cannot help: what it throws, what it does to lights and doors, what you hear and what you see. Find the room where your breath fogs, then watch and listen. Two habits will name it.</li>
+      <li><b>Part two: give it what it wants.</b> Come back to the truck once it has a name. Its file says which three things that kind of spirit can want, and the tools on the shelves tell you which one it is.</li>
+      <li>The longer you take, the angrier it gets. Part one is the calm before that.</li>
+    </ul>
     ${G.coop?(G.online?DUO_NET:DUO):''}
-    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Choose another case</button>'}
+    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Back to the board</button>'}
   </div>`;},
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
   truck:truckHTML,
@@ -1902,13 +2044,13 @@ const SCREENS={
   pause:()=>`<div class="scr"><h2>${NET.on?'Controls':'Paused'}</h2><p class="lede">${NET.on?'Online, the house does not wait. Your partner is still in there.':'The house waits for you.'}</p>
     <div class="pk"><div><h3 class="c1">${G.coop&&!G.online?'Player 1':'Controls'}</h3><dl>${keyRows(KEYS_P1(!G.coop||G.online))}</dl></div>${G.coop&&!G.online?`<div><h3 class="c2">Player 2</h3><dl>${keyRows(KEYS_P2)}</dl></div>`:''}</div>
     <button class="btn" data-act="resume">Resume</button>${guest()?'':'<button class="btn ghost" data-act="title">Abandon the case</button>'}</div>`,
-  win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} wanted ${NEEDS[G.need].want.toLowerCase()}, and you gave it.</p>
-    <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
-    ${hostOnly('<button class="btn" data-act="title">Take another case</button><button class="btn ghost" data-act="retry">Same ghost, new house</button>')}</div>`;},
-  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
-    ${hostOnly('<button class="btn" data-act="retry">Try this ghost again</button><button class="btn ghost" data-act="title">Choose another case</button>')}</div>`,
-  fail:()=>`<div class="scr"><h2>Job abandoned</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
-    ${hostOnly('<button class="btn" data-act="retry">Try this ghost again</button><button class="btn ghost" data-act="title">Choose another case</button>')}</div>`,
+  win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} was ${the(G.type)}, and wanted ${NEEDS[G.need].want.toLowerCase()}. You gave it.</p>
+    <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${fmt(s.named)}</b><span>To name it (${Math.round(s.named/Math.max(1,s.time)*100)}% of the job)</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`;},
+  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>${G.known?'':'You never learned what it was. '}It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`,
+  fail:()=>`<div class="scr"><h2>Job abandoned</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It was ${the(G.type)}. It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`,
 };
 function screen(k){
   const o=$('ovl');
@@ -1940,12 +2082,13 @@ $('ovl').addEventListener('click',e=>{
   else if(act==='unstash'){unstash(+b.dataset.i,pi);screen('truck');}
   else if(act==='leave'){if(!G.leaveArm){G.leaveArm=true;screen('truck');}else{G.mode='fail';screen('fail');}}
   else if(act==='title')toTitle();
-  else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(G.type);screen('brief');}
+  else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(pick(TYPE_KEYS));screen('brief');} // a new house, and nobody knows what is in it
   else netClick(act);
 });
 $('ovl').addEventListener('change',e=>{if(e.target.id==='optGentle')OPT.gentle=e.target.checked;if(e.target.id==='optFlicker')OPT.flicker=e.target.value;});
 $('side').addEventListener('click',e=>{if(e.target.closest('[data-act="journal"]')){if(G)openJournal();return;}const b=e.target.closest('[data-sign]');if(!b||!G||atTitle())return;const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';hud();});
-$('ents').innerHTML=Object.values(TYPES).map(t=>`<div><b>${t.name}</b><span>${t.kind}. ${t.tag}</span><ul>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`).join('');
+$('ents').innerHTML=Object.values(TYPES).map(t=>`<div><b>${t.name}</b><span>${t.kind}. ${t.tag}</span><ul><li>Habits: ${t.habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}.</li><li>Can want: ${t.wants.map(n=>NEEDS[n].n.toLowerCase()).join(', ')}.</li>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`).join('');
+$('habitTable').innerHTML=`<table><thead><tr><th>What it is</th>${HABIT_KEYS.map(k=>`<th>${HABITS[k].n}</th>`).join('')}<th>What it can want</th></tr></thead><tbody>${TYPE_KEYS.map(t=>`<tr><td><b>${TYPES[t].name}</b></td>${HABIT_KEYS.map(k=>TYPES[t].habits.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${TYPES[t].wants.map(n=>NEEDS[n].n).join(', ')}</td></tr>`).join('')}</tbody></table>`;
 $('needTable').innerHTML=`<table><thead><tr><th>What it wants</th>${SIGN_KEYS.map(k=>`<th>${SIGNS[k].n}</th>`).join('')}<th>How to give it</th></tr></thead><tbody>${NEED_KEYS.map(n=>`<tr><td><b>${NEEDS[n].n}</b></td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${NEEDS[n].how}</td></tr>`).join('')}</tbody></table>`;
 
 /* ---------- keyboard & mouse ---------- */
@@ -2076,6 +2219,9 @@ const sfx={
   pour(){noise(1.3,{g:.04,ft:'highpass',f:5200,att:.2});},
   creak(x,y){const [p,v]=pv(x,y);tone(160,.7,{type:'sawtooth',g:.03*v,f2:120,pan:p,lp:700,att:.15});},
   breathe(x,y){const [p,v]=pv(x,y);noise(1.2,{g:.06*v,ft:'bandpass',f:600,f2:300,q:1,pan:p,att:.5,wet:.6});},
+  croon(x,y){const [p,v]=pv(x,y);[392,440,392,329.6,349.2,392].forEach((f,i)=>tone(f,.5,{g:.04*v,at:i*.44,att:.15,pan:p,vib:4,wet:.75,lp:1500}));},
+  tread(x,y){const [p,v]=pv(x,y);for(let i=0;i<6;i++){const at=i*.5+(i>2?.4:0);tone(72,.16,{g:.3*v,f2:44,pan:p,at,wet:.25});noise(.09,{g:.1*v,ft:'lowpass',f:220,pan:p,at});}},
+  slam(x,y){const [p,v]=pv(x,y);tone(120,.3,{g:.4*v,f2:50,pan:p});noise(.22,{g:.25*v,ft:'lowpass',f:700,pan:p});},
   hum(){tone(220,1.6,{g:.05,att:1,f2:233,wet:.6});tone(330,1.6,{g:.02,att:1.2,wet:.6});},
   song(faint,x,y){let p=0,v=1;if(faint){[p,v]=pv(x,y);v*=.35;}[440,523.3,493.9,440,392,440].forEach((f,i)=>tone(f,.62,{g:.05*v,at:i*.55,att:.12,pan:p,vib:6,wet:.8}));},
   win(){[261.6,329.6,392,523.3].forEach((f,i)=>tone(f,4,{g:.05,att:.3,at:i*.15,wet:.8}));},
@@ -2340,6 +2486,7 @@ function frame(dt,now){ // one step of everything; the loop below calls it once 
     else{if(A.c&&A.hum)A.hum.gain.setTargetAtTime(0,A.c.currentTime,.2);if(G.mode==='title'&&mouse.on)G.ps[0].a=Math.atan2(mouse.y-G.ps[0].y,mouse.x-G.ps[0].x);}
     if(NET.on)netHostTick(dt);
   }
+  if(!atTitle())showFile();
   render(now);
   hudT-=dt;if(hudT<=0){hudT=.1;hud();ambience();}
 }
@@ -2353,7 +2500,7 @@ function start(d){
   try{if(d.OPT)Object.assign(OPT,d.OPT);if(d.BEST)Object.assign(BEST,d.BEST);}catch(err){}
   buildMap();
   const s=d.G;
-  if(s&&s.v===6&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','brief','truck','journal'].includes(s.mode)){G=s;if(G.mode!=='brief')G.mode='pause';screen(G.mode);}
+  if(s&&s.v===7&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','brief','truck','journal'].includes(s.mode)){G=s;if(G.mode!=='brief')G.mode='pause';screen(G.mode);}
   else toTitle();
   window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','brief','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
   try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other
