@@ -2746,6 +2746,7 @@ function guestTick(dt){ // each frame on the friend's screen
   NET.link.send({t:'i',cid:G.cid,x:p.x,y:p.y,a:p.a,pt:p.pt||0,st:p.st,tired:p.tired,sel:p.sel,light:p.light,run:!!p.run,tp:NET.tp,acts:NET.acts.splice(0)});
 }
 
+const BOOKSP=[[0.0015,0.021,0.682,0.415,0.324],[0.0239,0.0405,0.436,0.3,0.248],[0.0435,0.0737,0.371,0.34,0.284],[0.0767,0.1108,0.705,0.442,0.349],[0.1138,0.1489,0.442,0.49,0.355],[0.1519,0.1802,0.521,0.35,0.299],[0.1831,0.2144,0.513,0.498,0.307],[0.2173,0.2544,0.314,0.322,0.326],[0.2573,0.2915,0.647,0.346,0.291],[0.2944,0.3257,0.312,0.359,0.259],[0.3286,0.3589,0.378,0.304,0.254],[0.3618,0.4009,0.466,0.322,0.268],[0.4038,0.4448,0.638,0.409,0.321],[0.4478,0.4644,0.446,0.423,0.388],[0.4673,0.521,0.465,0.298,0.237],[0.5239,0.5532,0.413,0.444,0.334],[0.5562,0.5854,0.352,0.391,0.285],[0.5884,0.6167,0.397,0.268,0.232],[0.6196,0.6499,0.536,0.305,0.254],[0.6528,0.6636,0.398,0.416,0.383],[0.6665,0.6812,0.369,0.367,0.233],[0.6841,0.7026,0.353,0.349,0.274],[0.7056,0.7329,0.619,0.393,0.328],[0.7358,0.7739,0.439,0.462,0.324],[0.7769,0.7905,0.513,0.39,0.352],[0.7935,0.8247,0.509,0.341,0.264],[0.8276,0.8481,0.424,0.432,0.3],[0.8511,0.8638,0.354,0.348,0.341],[0.8667,0.8784,0.105,0.094,0.08],[0.8813,0.9155,0.503,0.332,0.277],[0.9185,0.9487,0.284,0.299,0.28],[0.9517,0.9644,0.4,0.261,0.256],[0.9673,0.9985,0.409,0.228,0.197]];
 const ARTK=['siding','planks','roof','grass','gravel','metal','tread','plywood','tree','weeds','bush','stone','decor','i_board','door','furn','wall','floor_wood','ceiling','floor_carpet','floor_tile','fabric','brick','rugs','wall_tile','wall_floral','wall_stripe','wall_study','wall_willow','curtain','tufted','enamel','books','photo0','photo1','photo2','widow','rattler','umbral','keeper','i_recorder','i_lantern','i_crowbar','i_water','i_salt','i_candle','i_candle1','i_cross','i_page','i_locket','i_music','i_confession','i_remains','widow_h','rattler_h','umbral_h','keeper_h','pal0','pal1'];
 /* ================= first-person 3D view =================
    The rules of the game above never change here: this part only swaps the picture and the controls.
@@ -2917,6 +2918,24 @@ function wallFace(B,x,z,dx,dz,c,y0=0,y1=WH){
   else if(dx<0)Q(B,x,y0,z,x,y0,z+1,x,y1,z+1,x,y1,z,-1,0,0,c,1,0,z*k,v0,(z+1)*k,v1);
   else if(dz>0)Q(B,x,y0,z+1,x+1,y0,z+1,x+1,y1,z+1,x,y1,z+1,0,0,1,c,1,0,x*k,v0,(x+1)*k,v1);
   else Q(B,x+1,y0,z,x,y0,z,x,y1,z,x+1,y1,z,0,0,-1,c,1,0,(x+1)*k,v0,x*k,v1);
+}
+// Real mouldings on a wall face (the designer, 2026-12-24: "Build the batch"): a skirting board, the rail over the panelling and a cornice under the ceiling
+// stand out from the wall and catch the torch, instead of only being painted on it. Each wears the same strip of the wall's own picture, so every room's match
+// its wall. l, h: what the low and the high end of the face run into: 0 a wall, 1 a doorway with its casing (stop short of it), 2 an outside corner (carry round it).
+const MOULD={sk:[0,58/1024*WH,.035],rail:[(1-686/1024)*WH,(1-656/1024)*WH,.045],corn:[WH-.115,WH,.085]}; // from, to, and how far out (as you see it)
+function mould(B,x,z,dx,dz,c,y0,y1,l,h){
+  const k=HS/2,ax=dz!==0,pl=ax?(dz>0?z+1:z):(dx>0?x+1:x),lo=ax?x:z,P=(a,q)=>ax?[a,pl+dz*q]:[pl+dx*q,a],vOf=y=>1-y/WH;
+  const strip=([ya,yb,dw],cove)=>{
+    const q=dw/HS,a0=lo+(l===2?-q:l===1&&!cove?.125:0),a1=lo+1+(h===2?q:h===1&&!cove?-.125:0),A=P(a0,q),Z=P(a1,q),A0=P(a0,0),Z0=P(a1,0),u0=a0*k,u1=a1*k;
+    if(cove){Q(B,A0[0],ya,A0[1],Z0[0],ya,Z0[1],Z[0],yb,Z[1],A[0],yb,A[1],dx*(yb-ya),-dw,dz*(yb-ya),c,1,0,u0,vOf(ya),u1,vOf(yb));return;} // a slope from the wall out to the ceiling
+    Q(B,A[0],ya,A[1],Z[0],ya,Z[1],Z[0],yb,Z[1],A[0],yb,A[1],dx,0,dz,c,1,0,u0,vOf(ya),u1,vOf(yb));                             // its face,
+    Q(B,A0[0],yb,A0[1],Z0[0],yb,Z0[1],Z[0],yb,Z[1],A[0],yb,A[1],0,1,0,c,1,0,u0,vOf(yb-.012),u1,vOf(yb-.012));                  // its top,
+    if(ya>0)Q(B,A0[0],ya,A0[1],Z0[0],ya,Z0[1],Z[0],ya,Z[1],A[0],ya,A[1],0,-1,0,c,1,0,u0,vOf(ya+.012),u1,vOf(ya+.012));         // its underside,
+    for(const [E0,E,n,on,u] of [[A0,A,-1,l===1,u0],[Z0,Z,1,h===1,u1]])if(on)Q(B,E0[0],ya,E0[1],E[0],ya,E[1],E[0],yb,E[1],E0[0],yb,E0[1],ax?n:0,0,ax?0:n,c,1,0,u,vOf(ya),u,vOf(yb)); // and an end where it stops at a door
+  };
+  if(y0<=0)strip(MOULD.sk);
+  if(y0<=MOULD.rail[0]&&y1>=MOULD.rail[1]-.001)strip(MOULD.rail);
+  if(y1>=WH)strip(MOULD.corn,true);
 }
 // a point on one wall of a floor tile, and which way that wall faces: 'u' is the tile's north wall
 function wallSpot(x,z,s,off){
@@ -3246,9 +3265,20 @@ function furn3(S,c,x0,z0,x1,z1,tiles){ // furniture: wood, cloth and brick are p
     tbox(W,x0,0,z0,x1,top,z0+.06,col,K,{up:1});tbox(W,x0,0,z0,x0+.07,top,z0+dp,col,K,{up:1});tbox(W,x1-.07,0,z0,x1,top,z0+dp,col,K,{up:1});tbox(W,x0,top-.07,z0,x1,top,z0+dp,col,K,{bot:true});
     for(let i=0;i<4;i++){
       const y=.12+.74*i;tbox(W,x0+.07,y-.12,z0+.06,x1-.07,y,z0+dp,col,K);
-      if(HAVE('books')){ // a run of old spines (art/surfaces/books.jpg), a different stretch of it on each shelf
-        const h=3.6/HS,o=i*.37+x0*.11;Q(S.books,x0+.07,y,z0+.4,x1-.07,y,z0+.4,x1-.07,y+.6,z0+.4,x0+.07,y+.6,z0+.4,0,0,1,[1.2,1.16,1.1],1,0,x0/h+o,1,x1/h+o,0);
-        Q(F,x0+.07,y+.6,z0+.06,x1-.07,y+.6,z0+.06,x1-.07,y+.6,z0+.4,x0+.07,y+.6,z0+.4,0,1,0,C3('#15100c'));continue; // the dark along the tops of the books
+      if(HAVE('books')&&typeof BOOKSP!=='undefined'&&BOOKSP.length){ // Every book is its own block, wearing its own spine from the run of old spines
+        // (art/surfaces/books.jpg; BOOKSP says where each one is). They differ in height and in how far they are pushed in, and now and then one is missing.
+        const zb=z0+.08,pg=C3('#a89f8a'),tn=[1.2,1.16,1.1];
+        for(let bx=x0+.09,n=(i*11+Math.floor(x0)*5)%BOOKSP.length,j=0;;n++,j++){
+          const [u0,u1,cr,cg,cb]=BOOKSP[n%BOOKSP.length],bw=(u1-u0)*3.6/HS;if(bx+bw>x1-.09)break;
+          if(hash(j,i+31)>.035){
+            const bh=.47+hash(j,i*5+1)*.13,zs=z0+.36+hash(j,i+9)*.07,c=[cr*.62,cg*.62,cb*.62],xe=bx+bw;
+            Q(S.books,bx,y,zs,xe,y,zs,xe,y+bh,zs,bx,y+bh,zs,0,0,1,tn,1,0,u0,1,u1,0);                                  // its spine
+            Q(F,bx,y+bh,zb,xe,y+bh,zb,xe,y+bh,zs,bx,y+bh,zs,0,1,0,pg);                                               // the top of its pages
+            Q(F,bx,y,zb,bx,y,zs,bx,y+bh,zs,bx,y+bh,zb,-1,0,0,c);Q(F,xe,y,zb,xe,y,zs,xe,y+bh,zs,xe,y+bh,zb,1,0,0,c);  // its two boards
+          }
+          bx+=bw+.003/HS;
+        }
+        continue;
       }
       for(let bx=x0+.1,n=0;bx<x1-.24;n++){
         const bw=.08+hash(n,i*7+3)*.07,bh=.42+hash(n,i+11)*.2,bd=.3+hash(n,i+5)*.1;
@@ -3283,7 +3313,11 @@ function furn3(S,c,x0,z0,x1,z1,tiles){ // furniture: wood, cloth and brick are p
     const E=S.enamel,wh=[1.14,1.14,1.12],a=x0+.08,b=z0+.1,e=x1-.08,f=z1-.1,t=.11,hh=.92,zm=(b+f)/2;
     tbox(E,a,0,b,e,hh,b+t,wh,1);tbox(E,a,0,f-t,e,hh,f,wh,1);tbox(E,a,0,b+t,a+t,hh,f-t,wh,1);tbox(E,e-t,0,b+t,e,hh,f-t,wh,1);
     txy(E,.34,a+t,b+t,e-t,f-t,1,[.78,.8,.82],1);
-    for(const s of [-1,1]){box(F,e-.2,hh,zm+s*.2-.04,e-.12,hh+.2,zm+s*.2+.04,C3('#b59b5a'));box(F,e-.32,hh+.14,zm+s*.2-.03,e-.12,hh+.2,zm+s*.2+.03,C3('#b59b5a'));}
+    for(const s of [-1,1]){ // brass taps: a pillar, a spout over the bath, a cross head to turn
+      const m=mk(F,e-.06,hh,zm+s*.2);
+      m.tube(0,0,0,.02,.04,.03,MC.brassD,{n:8,caps:1});m.tube(0,0,.02,.17,.022,.02,MC.brass,{n:8,caps:0});m.rod([0,.15,0],[-.16,.13,0],.018,.015,MC.brass,{n:6,caps:1});m.rod([-.16,.13,0],[-.165,.09,0],.015,.016,MC.brass,{n:6,caps:1});
+      m.tube(0,0,.17,.215,.016,.016,MC.brass,{n:6,caps:1});m.rod([0,.2,-.05],[0,.2,.05],.009,.009,MC.brassD,{n:5});m.rod([-.05,.2,0],[.05,.2,0],.009,.009,MC.brassD,{n:5});
+    }
   }
   else if(c==='p'){ // upright piano against the north wall, keys toward the room
     const bl=C3('#141118'),lac=wd('#1d1820');
@@ -3295,7 +3329,13 @@ function furn3(S,c,x0,z0,x1,z1,tiles){ // furniture: wood, cloth and brick are p
     tbox(B,x0,0,z0,x0+.36,1.9,z0+.62,br,KB);tbox(B,x1-.36,0,z0,x1,1.9,z0+.62,br,KB);tbox(B,x0+.36,1.3,z0,x1-.36,1.9,z0+.62,br,KB,{bot:true});
     tbox(W,x0-.12,1.9,z0,x1+.12,2.12,z0+.72,wd('#3d2a22'),K,{bot:true});tbox(B,x0+.12,2.12,z0,x1-.12,WH,z0+.42,[.76,.64,.59],KB);
     Q(B,x0+.36,0,z0+.03,x1-.36,0,z0+.03,x1-.36,1.3,z0+.03,x0+.36,1.3,z0+.03,0,0,1,dk,1,0,(x0+.36)/KB,0,(x1-.36)/KB,1.3/KB); // the back of the firebox, black with soot
-    box(F,x0+.5,0,z0+.22,x1-.5,.14,z0+.36,C3('#2a1810'));box(F,x0+.6,.1,z0+.34,x1-.62,.24,z0+.46,C3('#33200f'));
+    { // logs in the grate: round, with the paler wood showing at their sawn ends
+      const m=mk(F,(x0+x1)/2,0,z0+.32),bk=C3('#2a1a10'),cut=C3('#7a5a3a');
+      for(const [a,b,r] of [[[-.5,.075,-.02],[.48,.075,0],.075],[[-.44,.07,.15],[.46,.08,.13],.065],[[-.4,.19,.07],[.38,.2,.05],.06]]){
+        m.rod(a,b,r,r*.92,bk,{n:8,caps:0});m.rod(a,[a[0]-.002,a[1],a[2]],r,r,cut,{n:8,caps:1});m.rod(b,[b[0]+.002,b[1],b[2]],r*.92,r*.92,cut,{n:8,caps:1});
+      }
+      Q(F,x0+.4,.004,z0+.06,x1-.4,.004,z0+.06,x1-.4,.004,z0+.6,x0+.4,.004,z0+.6,0,1,0,C3('#15100d'));  // ash under them
+    }
   }
 }
 function buildTruck(S){ // the truck you walk into from the back: a rack of shelves on your left, the whiteboard and the map on your right, the cab ahead
@@ -3303,14 +3343,28 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
   const F=S.flat,M=S.metal,KM=1.6,mt=h=>tintOf(h,1.67),body=mt('#2c3a4a'),inner=mt('#5d6872'),dark=mt('#2a3540'),shelf=mt('#69757f'),x0=24,x1=28,xc=29,zr=22.42,zs=24.97,HT=TRUCKH,RT=TRUCKH+.25;
   const glass=C3('#0a0f15'),red=C3('#ff3a2a'),fit=Math.min(1,HS/1.5); // fit: drawn narrower than 150%, the boards and crates shrink with the truck instead of running into each other
   // outside. The truck stands between the house wall and the fence: its back, its front, its roof, and (through the parlor window) one side can be seen.
-  txx(M,xc,22,25,0,RT,1,body,KM);wq(F,xc+.012,23.5,1,0,1.9,2.9,2.5,glass);                                    // the front, and its windscreen
-  for(const zz of [22.45,24.55])wq(F,xc+.014,zz,1,0,.75,.95,.3,[1,.95,.8],1,.25);                               // headlamps, off
-  box(F,xc,.28,22.05,xc+.16,.52,24.95,C3('#15191e'));                                                         // front bumper
+  txx(M,xc,22,25,0,RT,1,body,KM);                                                                              // the front
+  { // seen from the parlor's east window: the windscreen in its frame with two wipers, round headlamps either side of a slatted grille, the bumper
+    const dk=C3('#15191e'),ch=C3('#8d9299');
+    wq(F,xc+.012,23.5,1,0,1.9,2.9,2.5,glass);
+    for(const [ya,yb,za,zb] of [[1.84,1.9,22.2,24.8],[2.9,2.96,22.2,24.8],[1.84,2.96,22.2,22.26],[1.84,2.96,24.74,24.8],[1.84,2.96,23.47,23.53]])box(F,xc,ya,za,xc+.03,yb,zb,dk,{bot:true});
+    for(const zz of [22.95,24.2]){const m=mk(F,xc+.03,1.93,zz,-Math.PI/2);m.rod([0,0,.01],[-.5,.5,.01],.012,.01,dk,{n:4,caps:0});m.rod([-.5,.5,.012],[-.62,.38,.012],.016,.016,dk,{n:4});}
+    for(const zz of [22.45,24.55]){const m=mk(F,xc,.86,zz,-Math.PI/2);m.rod([0,0,0],[0,0,.06],.16,.145,ch,{n:14,caps:0});m.rod([0,0,.03],[0,0,.05],.13,.13,[1,.95,.8],{n:14,caps:1,e:.25});}
+    for(let i=0;i<6;i++)box(F,xc,.62+i*.085,22.85,xc+.03,.66+i*.085,24.15,dk,{bot:true});
+    box(F,xc,.28,22.05,xc+.16,.52,24.95,dk);for(const zz of [22.7,24.3])box(F,xc+.16,.24,zz-.05,xc+.2,.56,zz+.05,ch);
+  }
   txy(M,RT,x0,22,xc,25,1,body,KM);txz(M,22.03,x0,xc,0,RT,-1,body,KM);                                          // the roof, and the side against the house
   txx(M,x0,22,23,0,RT,-1,body,KM);txx(M,x0,23,25,HT,RT,-1,body,KM);                                            // the back: the panel beside the doorway, the header over it
   tbox(M,x0-.08,.1,22.05,x0-.01,RT-.1,22.95,body,KM);                                                          // one back door folded flat against the panel,
   tbox(M,x0-.97,.1,24.9,x0-.01,RT-.1,24.965,body,KM);                                                          // the other swung wide, along the fence
-  wq(F,x0-.012,23.25,-1,0,HT+.07,HT+.19,.16,red,1,1);wq(F,x0-.012,24.75,-1,0,HT+.07,HT+.19,.16,red,1,1);       // marker lamps over the doorway
+  { // the back, as you walk up to it: round red lamps and a plate over the doorway, amber markers along the roof edge, ribs and hinges on both doors
+    const dk=C3('#1e2832'),ch=C3('#8d9299');
+    for(const zz of [23.22,24.78]){const m=mk(F,x0,HT+.125,zz,Math.PI/2);m.rod([0,0,0],[0,0,.03],.085,.085,ch,{n:12,caps:0});m.rod([0,0,.012],[0,0,.036],.07,.06,red,{n:12,caps:1,e:1});}
+    box(F,x0-.014,HT+.05,23.8,x0,HT+.2,24.2,C3('#d2ccb2'));box(F,x0-.018,HT+.1,23.86,x0-.014,HT+.15,24.14,C3('#2a2c30'));
+    for(const zz of [23.6,24,24.4])box(F,x0-.02,RT-.09,zz-.035,x0,RT-.04,zz+.035,C3('#f2a23a'),{e:.6});
+    for(const y of [.55,1.55,2.75]){box(F,x0-.096,y,22.08,x0-.08,y+.05,22.92,dk);box(F,x0-.95,y,24.884,x0-.03,y+.05,24.9,dk);}
+    for(const y of [.5,1.7,2.9]){box(F,x0-.1,y,22.04,x0-.07,y+.12,22.09,ch);box(F,x0-.07,y,24.87,x0-.01,y+.12,24.9,ch);}
+  }
   box(F,x0-.1,1.2,22.42,x0-.08,1.3,22.58,C3('#15191e'));                                                       // the handle of the folded door
   box(F,x0-.2,0,23,x0,.09,25,C3('#15191e'),{bot:false});                                                       // the step at the back,
   for(let i=0;i<8;i++)Q(F,x0+.005,.002,23+i*.25,x0+.1,.002,23+i*.25,x0+.1,.002,23.125+i*.25,x0+.005,.002,23.125+i*.25,0,1,0,C3('#c9a227')); // and the yellow marks along the sill
@@ -3397,8 +3451,16 @@ function growGrass(B){
   }
 }
 // Everything that only dresses the house: paintings, curtains, what stands on the tables, weeds along the fence. None of it is part of the rules.
+const CLOCKD=.13; // how far the hall clock's case stands out from the wall
 function dress(S){
   const F=S.flat,D=S.decor;
+  { // the hall clock: a wall clock in a dark wooden case, the dial above, an open window below for the pendulum to swing in
+    const m=mk(F,CLOCK.x,0,8.002),wd=C3('#2c1d13'),wd2=C3('#23160e'),ink=C3('#17120e'),d=CLOCKD;
+    m.box(-.27,1.42,0,-.225,2.72,d,wd);m.box(.225,1.42,0,.27,2.72,d,wd);m.box(-.31,2.72,0,.31,2.8,d+.03,wd2);m.box(-.2,2.8,0,.2,2.87,d,wd2);m.box(-.31,1.36,0,.31,1.42,d+.03,wd2);
+    m.box(-.225,1.42,0,.225,2.72,.012,C3('#0e0a08'));m.box(-.225,2.1,.012,.225,2.72,d-.03,wd);m.box(-.225,2.06,.012,.225,2.1,d,wd2);
+    m.rod([0,2.38,d-.03],[0,2.38,d-.022],.2,.2,C3('#e6dcc4'),{n:24,caps:1,e:.1});m.rod([0,2.38,d-.03],[0,2.38,d-.006],.216,.206,MC.brassD,{n:24,caps:0});
+    for(let i=0;i<12;i++){const a=i/12*6.283,r0=i%3?.172:.16;m.rod([Math.sin(a)*r0,2.38+Math.cos(a)*r0,d-.02],[Math.sin(a)*.188,2.38+Math.cos(a)*.188,d-.02],.006,.006,ink,{n:4,caps:0});}
+  }
   if(HAVE('decor')){
     const hang=(px,pz,nx,nz,k,wd,y0)=>{ // a painting, and the soft shadow it throws on the wall
       const q=DECPX[k],h=wd*q[3]/q[2],w=wd/2/HS,tx=nz*w,tz=-nx*w,[u0,v0,u1,v1]=duv(k),[g0,h0,g1,h1]=uv('glow'),sx=px-nx*.012,sz=pz-nz*.012,m=1.22;
@@ -3493,6 +3555,22 @@ function truckTex(now){ // repaint the two boards about once a second while anyo
   paintBoard();paintTMap();
   for(const [t,c] of [[R3.TX.board,BOARD],[R3.TX.tmap,TMAP]]){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);}
 }
+// The garden fence, board by board (it was one flat sheet with planks drawn on it): boards of uneven height with gaps between them, nailed to two rails on
+// posts, seen from inside the yard. P(a,q) is the point a along the fence and q out from it into the yard; n the way it faces; al the way a runs.
+function fence(S,P,n,al,a0,a1,seed){
+  const W=S.wood,FH=2.6,bw=.27/HS,gap=.014/HS,th=.03/HS,fc=[.29,.25,.22],rc=[.27,.235,.205],pt=(a,y,q)=>{const [x,z]=P(a,q);return [x,y,z];};
+  const quad=(p,q,r,t,nn,c,u0,v0,u1,v1)=>Q(W,p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2],t[0],t[1],t[2],nn[0],nn[1],nn[2],c,1,0,u0,v0,u1,v1);
+  let i=0;
+  for(let a=a0;a<a1-.03;a+=bw+gap,i++){
+    if(hash(i,seed+13)<.014)continue;                                                                                     // a board gone
+    const b=Math.min(a+bw,a1),h1=FH+(hash(i,seed)-.5)*.2,h2=h1+(hash(i,seed+3)-.5)*.08,si=Math.floor(hash(i,seed+7)*8),u0=si/8+.006,u1=(si+1)/8-.006,k=.8+hash(i,seed+11)*.36,c=fc.map(v=>v*k),ce=c.map(v=>v*.55);
+    quad(pt(a,0,0),pt(b,0,0),pt(b,h2,0),pt(a,h1,0),n,c,u0,1,u1,1-h1/WH);                                                   // its face
+    quad(pt(a,0,0),pt(a,0,-th),pt(a,h1,-th),pt(a,h1,0),[-al[0],0,-al[2]],ce,u0,1,u0+.01,1-h1/WH);quad(pt(b,0,0),pt(b,0,-th),pt(b,h2,-th),pt(b,h2,0),al,ce,u1-.01,1,u1,1-h2/WH); // its edges, seen through the gaps
+  }
+  const bx=(aa,ab,qa,qb,ya,yb,up)=>{const p=P(aa,qa),q=P(ab,qb);tbox(W,Math.min(p[0],q[0]),ya,Math.min(p[1],q[1]),Math.max(p[0],q[0]),yb,Math.max(p[1],q[1]),rc,.55,up?{up:1,bot:true}:{});};
+  for(const y of [.42,1.96])bx(a0,a1,0,.06/HS,y,y+.12,true);                                                               // the two rails
+  for(let a=a0+.09;a<a1;a+=a1-a0<5?a1-a0-.18:4)bx(a-.07/HS,a+.07/HS,.06/HS,.2/HS,0,FH-.14,false);                          // the posts
+}
 function buildWorld(){
   const S={map:mkB(80),wall:mkB(700),wood:mkB(200),side:mkB(60),stone:mkB(2),board:mkB(2),tmap:mkB(2),flat:mkB(3000),fwood:mkB(60),ftile:mkB(8),fcarp:mkB(40),ceil:mkB(4),furn:mkB(500),fab:mkB(60),brick:mkB(40),items:mkB(24),
     metal:mkB(120),tread:mkB(8),grass:mkB(120),gravel:mkB(16),roof:mkB(4),enamel:mkB(40),books:mkB(8),ply:mkB(8),blades:mkB(36000),
@@ -3513,21 +3591,37 @@ function buildWorld(){
   for(let z=22;z<MH;z++)for(let x=0;x<MW;x++){ // the yard: grass, the gravel path to the door, and the steel floor of the truck
     const t=MAP[z][x];if(t==='T')fl(S.tread,x,z,x+1,z+1,[1.1,1.1,1.16],1.2);else if(t===',')fl(S.gravel,x,z,x+1,z+1,[1.12,1.1,1.05],3);else fl(S.grass,x,z,x+1,z+1,[.66,.72,.6],2.6); // the ground under the blades
   }
-  tbox(S.gravel,GRAVE.x-.38,0,GRAVE.y-.45,GRAVE.x+.38,.1,GRAVE.y+.5,[.62,.5,.42],2);    // the mound of the grave
+  { // the grave: a rounded mound of turned earth (it was a flat slab)
+    const gx0=GRAVE.x-.42,gx1=GRAVE.x+.42,gz0=GRAVE.y-.48,gz1=GRAVE.y+.54,NX=8,NZ=10,ec=[.6,.49,.41],k=HS/2;
+    const hg=(u,v)=>.2*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.7)*Math.pow(Math.max(0,Math.sin(Math.PI*v)),.6)*(.9+.2*hash(Math.round(u*40),Math.round(v*40)));
+    const P=(i,j)=>{const u=i/NX,v=j/NZ,e=.04,x=gx0+(gx1-gx0)*u,z=gz0+(gz1-gz0)*v,edge=i===0||j===0||i===NX||j===NZ;
+      return [x,edge?0:hg(u,v),z,-(hg(u+e,v)-hg(u-e,v))/(2*e*(gx1-gx0)*HS),1,-(hg(u,v+e)-hg(u,v-e))/(2*e*(gz1-gz0)*HS)];};
+    const put=q=>V(S.gravel,q[0],q[1],q[2],q[3],q[4],q[5],q[0]*k,q[2]*k,ec,1,0);
+    for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const a=P(i,j+1),b=P(i+1,j+1),c=P(i+1,j),d=P(i,j);put(a);put(b);put(c);put(a);put(c);put(d);}
+  }
   RUGS.forEach(([x,y,w,h,col],i)=>{ // rugs: old patterned wool (art/surfaces/rugs.jpg), or failing that plain carpet with a border
     if(HAVE('rugs')){const [px,py,pw,ph]=RUGPX[i];Q(S.rugs,x,.006,y+h,x+w,.006,y+h,x+w,.006,y,x,.006,y,0,1,0,[1.28,1.25,1.2],1,0,(px+1)/1152,(py+ph-1)/768,(px+pw-1)/1152,(py+1)/768);}
     else{fl(S.fcarp,x,y,x+w,y+h,lit(col,.85/.76),.7,.008);fl(S.fcarp,x+.16,y+.16,x+w-.16,y+h-.16,lit(col,1.12/.76),.7,.014);}
   });
+  const solid=(x,z)=>x<0||z<0||x>=MW||z>=MH||MAP[z][x]==='#'; // the map's own walls. Not opaque(): that counts a shut door, and the house can be rebuilt (- and =) while doors are shut
+  const meets=(x,z,dx,dz,sg)=>{ // what one end of a wall face runs into, for its mouldings (sg -1: the low end, 1: the high end)
+    const tx=dz!==0?sg:0,tz=dz!==0?0:sg;
+    if(solid(x+dx+tx,z+dz+tz)||solid(x+tx,z+tz))return 0;  // the next wall round an inside corner, or more of the same wall
+    return roomAt(x+tx,z+tz)?2:1;                           // a gap: a corner to carry round (a closet's mouth), or a doorway
+  };
   for(let z=0;z<22;z++)for(let x=0;x<MW;x++){
-    if(opaque(x,z)){
+    if(solid(x,z)){
       for(const [dx,dz] of D8.slice(0,4)){
-        const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=MW||nz>=MH||opaque(nx,nz))continue;
+        const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=MW||nz>=MH||solid(nx,nz))continue;
         const win=z===21&&WINX.has(x)&&dx===0; // a window: the wall is left open between sill and head, on the yard side and the room side
         if(nz>=22){if(win){wallFace(S.side,x,z,dx,dz,C3('#5d6470'),0,WY0);wallFace(S.side,x,z,dx,dz,C3('#5d6470'),WY1,WH);}else wallFace(S.side,x,z,dx,dz,C3('#5d6470'));continue;}
         const r=roomAt(nx,nz);
         if(!r)jamb(S.furn,x,z,dx,dz,TRIM,DOORH);
-        else if(win){wallFace(WB(r),x,z,dx,dz,WALLC[r.id],0,WY0);wallFace(WB(r),x,z,dx,dz,WALLC[r.id],WY1,WH);}
-        else wallFace(WB(r),x,z,dx,dz,WALLC[r.id]);
+        else{
+          const l=meets(x,z,dx,dz,-1),h=meets(x,z,dx,dz,1);
+          if(win){wallFace(WB(r),x,z,dx,dz,WALLC[r.id],0,WY0);wallFace(WB(r),x,z,dx,dz,WALLC[r.id],WY1,WH);mould(WB(r),x,z,dx,dz,WALLC[r.id],0,WY0,l,h);mould(WB(r),x,z,dx,dz,WALLC[r.id],WY1,WH,l,h);}
+          else{wallFace(WB(r),x,z,dx,dz,WALLC[r.id]);mould(WB(r),x,z,dx,dz,WALLC[r.id],0,WH,l,h);}
+        }
       }
       if(z===21&&WINX.has(x)){ // the opening itself: lined with wood, with glazing bars on the yard side. You can see in, and out.
         const kk=KW/HS,pc=C3('#8d877b'),zo=21.93,zi=21.99,ym=(WY0+WY1)/2;
@@ -3541,9 +3635,9 @@ function buildWorld(){
     }else if(!roomAt(x,z)){ // a doorway: the wall carries on above it, with a wooden frame round the opening
       Q(S.furn,x,DOORH,z,x+1,DOORH,z,x+1,DOORH,z+1,x,DOORH,z+1,0,-1,0,TRIM,1,0,x/KW,z/KW,(x+1)/KW,(z+1)/KW);
       for(const [dx,dz] of D8.slice(0,4)){
-        const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=MW||nz>=MH||opaque(nx,nz))continue;
+        const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=MW||nz>=MH||solid(nx,nz))continue;
         const r=roomAt(nx,nz);
-        if(nz>=22)wallFace(S.side,x,z,dx,dz,C3('#5d6470'),DOORH,WH);else wallFace(WB(r),x,z,dx,dz,r?WALLC[r.id]:WALLC.hall,DOORH,WH);
+        if(nz>=22)wallFace(S.side,x,z,dx,dz,C3('#5d6470'),DOORH,WH);else{wallFace(WB(r),x,z,dx,dz,r?WALLC[r.id]:WALLC.hall,DOORH,WH);mould(WB(r),x,z,dx,dz,r?WALLC[r.id]:WALLC.hall,DOORH,WH,0,0);}
         const px=x+.5+dx*.52,pz=z+.5+dz*.52,tx=-dz*.56,tz=dx*.56;
         wqt(S.furn,px,pz,dx,dz,DOORH-.02,DOORH+.16,1.24,TRIM,false);wqt(S.furn,px+tx,pz+tz,dx,dz,0,DOORH+.16,.12,TRIM,true);wqt(S.furn,px-tx,pz-tz,dx,dz,0,DOORH+.16,.12,TRIM,true); // the casing round the opening
       }
@@ -3551,13 +3645,11 @@ function buildWorld(){
   }
   for(const d of DOORS)if(d.k==='closet'){ // closets are alcoves in the wall: the wall carries on above each closet door, with a wooden frame
     const r=roomAt(d.x-1,d.y),col=r?WALLC[r.id]:WALLC.hall;
-    wallFace(WB(r),d.x,d.y,-1,0,col,DOORH,WH);wallFace(WB(r),d.x-1,d.y,1,0,col,DOORH,WH);
+    wallFace(WB(r),d.x,d.y,-1,0,col,DOORH,WH);wallFace(WB(r),d.x-1,d.y,1,0,col,DOORH,WH);mould(WB(r),d.x,d.y,-1,0,col,DOORH,WH,0,0);
     wqt(S.furn,d.x-.02,d.y+.5,-1,0,DOORH-.02,DOORH+.16,1.1,TRIM,false);
   }
-  const fc=C3('#4a4038'),FH=2.6,fv=1-FH/WH;                                              // garden fence
-  Q(S.wood,0,0,MH,MW,0,MH,MW,FH,MH,0,FH,MH,0,0,-1,fc,1,0,0,1,MW*HS/2,fv);
-  Q(S.wood,0,0,22,0,0,MH,0,FH,MH,0,FH,22,1,0,0,fc,1,0,0,1,1.5*HS,fv);
-  Q(S.wood,MW,0,22,MW,0,MH,MW,FH,MH,MW,FH,22,-1,0,0,fc,1,0,0,1,1.5*HS,fv);
+  fence(S,(a,q)=>[a,MH-q],[0,0,-1],[1,0,0],0,24,1);fence(S,(a,q)=>[a,MH-q],[0,0,-1],[1,0,0],29,MW,2);                // the garden fence: along the back, either side of the truck,
+  fence(S,(a,q)=>[q,a],[1,0,0],[0,0,1],22,MH,3);fence(S,(a,q)=>[MW-q,a],[-1,0,0],[0,0,1],22,MH,4);                   // and down both ends of the yard
   const rf=C3('#1d1d24');                                                                // roof, eaves, chimney
   Q(S.roof,-.6,WH,22.5,MW+.6,WH,22.5,MW+.6,WH+3.5,10,-.6,WH+3.5,10,0,.963,.27,[.95,.95,1.02],1,0,0,5,(MW+1.2)*HS/2.6,0); // slates, in courses
   Q(F,-.6,WH,22,MW+.6,WH,22,MW+.6,WH,22.5,-.6,WH,22.5,0,-1,0,rf);
@@ -3745,7 +3837,7 @@ function fpMoments(){ // the few times your head is turned for you, once each: s
   CAM.wasSit=sit;
 }
 // The tools are shapes of their own (gear3). The clues are pictures: FLAT gives each one's size and turn as it lies on the floor.
-const FLAT={page:[.52,.25],confession:[.54,-.2],music:[.6,.15],locket:[.36,.4],remains:[1.15,.1]},GEAR3=new Set(GEAR);
+const FLAT={page:[.52,.25],confession:[.54,-.2],music:[.6,.15]},GEAR3=new Set(GEAR);
 function thing3(F,k,x,z,now,it){ // anything that can lie on the floor
   const key='i_'+k,AL=R3.D.alpha,AD=R3.D.add;
   if(GEAR3.has(k)){
@@ -3762,6 +3854,7 @@ function thing3(F,k,x,z,now,it){ // anything that can lie on the floor
     else gear3(F,k,x,0,z,rot);
     return;
   }
+  if(k==='locket'||k==='remains'){prop3(F,k,x,.012,z,it?it.id*1.3:.4,{s:k==='locket'?1.5:1.05});return;} // these two are shapes too (prop3)
   if(ARTIN[key]&&FLAT[k]){const [s,r]=FLAT[k];fq(AL,x,z,s/HS,s/HS,r+(it?it.id*1.3:0),.014,WHITE,1,.16,key);return;}
   const pale=C3('#e4dcc6'),gold=C3('#d8b25a');
   if(k==='page')fq(F,x,z,.36,.46,.25,.02,pale);
@@ -3774,7 +3867,8 @@ function thing3(F,k,x,z,now,it){ // anything that can lie on the floor
 // sways, and it is drawn last, over everything, so a wall you stand against cannot cut into it. s: its size; rt, dn, fw: how far right of, below and in front
 // of your eyes it sits; yaw, pitch, roll: how it is turned in your hand.
 const HANDS={recorder:{s:.3,yaw:-.5,pitch:.25,dn:.36,rt:.38},lantern:{s:.38,dn:.39,rt:.4},board:{s:.26,pitch:1,yaw:-.25,dn:.29,rt:.34},crowbar:{s:.42,roll:1.05,dn:.3,rt:.4},
-  water:{s:.55,dn:.38,rt:.4},salt:{s:.55,dn:.38,rt:.38},candle:{s:.5,dn:.39,rt:.4},cross:{s:.36,dn:.4,rt:.4,yaw:-.3}};
+  water:{s:.55,dn:.38,rt:.4},salt:{s:.55,dn:.38,rt:.38},candle:{s:.5,dn:.39,rt:.4},cross:{s:.36,dn:.4,rt:.4,yaw:-.3},
+  remains:{s:.6,dn:.47,rt:.04,yaw:.3,pitch:.45,fw:.7}}; // the remains are carried in both arms, low in the middle of the view
 function hand3(k){
   const h=HANDS[k],B=R3.D.hand;if(!h)return;
   const mix=(a,ka,b,kb)=>[a[0]*ka+b[0]*kb,a[1]*ka+b[1]*kb,a[2]*ka+b[2]*kb];
@@ -3783,13 +3877,58 @@ function hand3(k){
   const X2=mix(X1,Math.cos(ya),Z0,-Math.sin(ya)),Z2=mix(X1,Math.sin(ya),Z0,Math.cos(ya));
   const Y3=mix(Y1,Math.cos(pi),Z2,Math.sin(pi)),Z3=mix(Y1,-Math.sin(pi),Z2,Math.cos(pi));
   const rt=h.rt===undefined?.34:h.rt,dn=h.dn,fw=h.fw||.62;
-  gear3(B,k,CAM.x+CAM.fx*fw+CAM.rx*rt-CAM.ux*dn,EYE+CAM.fy*fw-CAM.uy*dn,CAM.z+CAM.fz*fw+CAM.rz*rt-CAM.uz*dn,0,{s:h.s,ax:[X2,Y3,Z3],pic:R3.D.handp,lamp:k==='recorder'?C3('#5a1820'):null,lampE:0,lit:.75});
+  const hx=CAM.x+CAM.fx*fw+CAM.rx*rt-CAM.ux*dn,hy=EYE+CAM.fy*fw-CAM.uy*dn,hz=CAM.z+CAM.fz*fw+CAM.rz*rt-CAM.uz*dn;
+  if(GEAR3.has(k))gear3(B,k,hx,hy,hz,0,{s:h.s,ax:[X2,Y3,Z3],pic:R3.D.handp,lamp:k==='recorder'?C3('#5a1820'):null,lampE:0,lit:.75});
+  else prop3(B,k,hx,hy,hz,0,{s:h.s,ax:[X2,Y3,Z3]});
   for(let i=0;i<B.n;i+=VS){B.f[i+8]*=.7;B.f[i+9]*=.7;B.f[i+10]*=.7;if(B.f[i+12]<.1)B.f[i+12]=.1;} // so close to your torch it would glare: toned down, and never quite lost in the dark
+}
+// The small things that are not tools, as shapes: what the thing throws (a cup, a plate, a book) and, further down, two of the clues.
+const PC={china:C3('#e6e1d4'),chinaD:C3('#bdb7a8'),cover:C3('#6a2a2a'),pages:C3('#cfc6ae'),silver:C3('#b9bcc2'),silverD:C3('#7d8088'),cloth:C3('#8b8d88'),clothD:C3('#6c6e6a'),cord:C3('#a08c62')};
+function prop3(B,k,x,y,z,rot=0,o={}){
+  const m=mk(B,x,y,z,rot,o.s||1,o.tilt||0,o.ax);
+  if(k==='cup'){
+    m.tube(0,0,0,.012,.03,.034,PC.china,{n:8,caps:2});m.tube(0,0,.012,.085,.034,.048,PC.china,{n:10,caps:0});m.tube(0,0,.012,.085,.03,.044,PC.chinaD,{n:10,caps:0,inside:1});
+    m.rod([.046,.066,0],[.076,.05,0],.007,.007,PC.china,{n:4,caps:0});m.rod([.076,.05,0],[.05,.022,0],.007,.007,PC.china,{n:4,caps:0});
+  }else if(k==='plate'){
+    m.tube(0,0,0,.006,.085,.09,PC.china,{n:14,caps:2});m.tube(0,0,.006,.024,.09,.15,PC.china,{n:14,caps:0});m.tube(0,0,.006,.024,.085,.146,PC.chinaD,{n:14,caps:0,inside:1});
+  }else if(k==='book'){
+    m.box(-.11,0,-.15,.11,.05,.15,PC.cover);m.box(-.1,.006,-.142,.114,.044,.142,PC.pages);m.box(-.114,0,-.15,-.09,.05,.15,PC.cover);
+  }else if(k==='bit'){ // one piece of broken china: a thin wedge, lying where it fell
+    const w=o.w||.05,d=o.d||.035;m.quad([-w,.01,-d],[w,.012,-d*.5],[w*.6,.016,d],[-w*.8,.01,d*.7],[0,1,0],PC.china);m.quad([-w,.0,-d],[w,.0,-d*.5],[w,.012,-d*.5],[-w,.01,-d],[0,0,-1],PC.chinaD);m.quad([w*.6,0,d],[-w*.8,0,d*.7],[-w*.8,.01,d*.7],[w*.6,.016,d],[0,0,1],PC.chinaD);
+  }else if(k==='locket'){ // a silver locket on its chain, lying where it was hidden
+    m.tube(0,0,0,.012,.085,.095,PC.silverD,{n:14,caps:2});m.tube(0,0,.012,.03,.095,.07,PC.silver,{n:14,caps:1});m.tube(0,0,.03,.034,.045,.045,PC.silverD,{n:10,caps:1});
+    m.rod([0,.012,-.095],[0,.012,-.13],.012,.012,PC.silver,{n:5,caps:0});
+    let q=[0,.01,-.13];for(let i=1;i<=9;i++){const t=i/9,nq=[Math.sin(t*3.6)*.16,.01,-.13-t*.22+Math.sin(t*7)*.03];m.rod(q,nq,.006,.006,PC.silverD,{n:4,caps:0});q=nq;}
+  }else if(k==='remains'){ // what is left of them: a long bundle wrapped in old cloth and tied with cord
+    m.rod([-.44,.14,0],[.4,.15,.02],.13,.15,PC.cloth,{n:10,caps:0});m.rod([-.56,.11,0],[-.44,.14,0],.05,.13,PC.clothD,{n:10,caps:2});m.rod([.4,.15,.02],[.54,.12,.03],.15,.06,PC.clothD,{n:10,caps:1});
+    for(const [a,r] of [[-.28,.146],[0,.156],[.24,.162]])m.rod([a-.012,.14+(a+.44)*.012,0],[a+.012,.14+(a+.44)*.012,0],r,r,PC.cord,{n:10,caps:0});
+    m.rod([-.3,.27,.02],[.26,.29,.03],.008,.008,PC.cord,{n:4,caps:0});
+  }
+}
+// One face of a door, with its four panels really sunk into it (they used to be only painted on a flat slab). P(u,y,q) gives the point u across the door
+// (0 to 1), y up it and q sunk into it; n is the way the face looks, al the way u runs across it. The picture is the same one, laid over the real shape.
+const DCL=[30/256,118/256,138/256,226/256],DRW=[44/512,236/512,292/512,452/512]; // where the panels are on the door's picture: across it, and down it
+function doorFace(DD,P,n,al,h,t){
+  const r=.022/HS,na=[-al[0],0,-al[2]];
+  const q4=(u0,v0,u1,v1,q)=>{const a=P(u0,h*(1-v1),q),b=P(u1,h*(1-v1),q),c=P(u1,h*(1-v0),q),d=P(u0,h*(1-v0),q);Q(DD,a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2],n[0],0,n[2],t,1,0,u0,v1,u1,v0);};
+  const w4=(ua,va,ub,vb,nn)=>{const a=P(ua,h*(1-va),0),b=P(ub,h*(1-vb),0),c=P(ub,h*(1-vb),r),d=P(ua,h*(1-va),r);Q(DD,a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2],nn[0],nn[1],nn[2],t,1,0,ua,va,ub,vb);}; // one side of a sunk panel
+  q4(0,0,DCL[0],1,0);q4(DCL[1],0,DCL[2],1,0);q4(DCL[3],0,1,1,0);                                                   // the three stiles, floor to top
+  for(const [c0,c1] of [[DCL[0],DCL[1]],[DCL[2],DCL[3]]]){
+    q4(c0,0,c1,DRW[0],0);q4(c0,DRW[1],c1,DRW[2],0);q4(c0,DRW[3],c1,1,0);                                           // the rails between them
+    for(const [r0,r1] of [[DRW[0],DRW[1]],[DRW[2],DRW[3]]]){
+      q4(c0,r0,c1,r1,r);w4(c0,r0,c0,r1,al);w4(c1,r0,c1,r1,na);w4(c0,r0,c1,r0,[0,-1,0]);w4(c0,r1,c1,r1,[0,1,0]);   // a panel: its field, sunk, and the four sides of the hollow
+    }
+  }
+}
+function knob3(B,x,y,z,nx,nz){ // a round brass door knob on its rose, standing out the way nx,nz points
+  const m=mk(B,x,y,z,Math.atan2(-nx,nz));
+  m.rod([0,0,0],[0,0,.012],.05,.046,MC.brassD,{n:10,caps:1});m.rod([0,0,.012],[0,0,.052],.013,.013,MC.brass,{n:6,caps:0});
+  m.rod([0,0,.052],[0,0,.078],.022,.04,MC.brass,{n:10,caps:0});m.rod([0,0,.078],[0,0,.104],.04,.024,MC.brass,{n:10,caps:1});
 }
 function scene3D(now){
   const g=G,D=R3.D,F=D.flat,AD=D.add,AL=D.alpha,p=g.ps[ME]||g.ps[0],f=FK(),hunting=huntOn(),title=atTitle();
   F.n=AD.n=AL.n=0;D.door.n=0;D.hand.n=D.handp.n=0;
-  {const hl=p&&!p.carry&&p.slots?p.slots[p.sel]:null;if(hl&&!title&&g.mode!=='lose'&&g.mode!=='win'&&!p.hidden&&!p.down&&g.piano!==ME)hand3(hl.k);}
+  {const hl=p?(p.carry?{k:p.carry}:p.slots&&p.slots[p.sel]):null;if(hl&&!title&&g.mode!=='lose'&&g.mode!=='win'&&!p.hidden&&!p.down&&g.piano!==ME)hand3(hl.k);}
   let n=0;
   const pl=(x,y,z,r,cr,cg,cb,sh)=>{if(n>=NPL)return;PLp.set([x,y,z,r],n*4);PLc.set([cr,cg,cb,sh],n*4);n++;};
   const near=(x,z,r)=>Math.hypot(x-CAM.x,z-CAM.z)<r;
@@ -3811,44 +3950,46 @@ function scene3D(now){
       m.tube(0,0,-.82,-.66,.06,.06,on?[1,.96,.84]:[.5,.5,.48],{n:8,caps:2,e:on?1:0});
     }
     const [sx,sy,sd]=r.sw,[px,pz,nx,nz]=wallSpot(sx,sy,sd,.015);
-    wq(F,px,pz,nx,nz,1.62,1.9,.17/HS,C3('#cfc6b2'));
-    wq(F,px+nx*.006,pz+nz*.006,nx,nz,1.72,1.8,.06/HS,C3('#f2b347'),1,g.lights[r.id]?.15:1);
+    { // the switch: a plate standing off the wall and a brass lever, up when the lamp is on (it glows a little when off, so you can find it)
+      const m=mk(F,px-nx*.014,1.76,pz-nz*.014,Math.atan2(-nx,nz)),on=!!g.lights[r.id];
+      m.box(-.085,-.14,0,.085,.14,.016,C3('#cfc6b2'));m.box(-.03,-.06,.016,.03,.06,.022,C3('#8d8672'));
+      m.rod([0,0,.02],[0,on?.055:-.055,.062],.014,.011,C3('#f2b347'),{n:6,caps:1,e:on?.15:1});
+    }
     if(!g.lights[r.id]&&!title)spr(AD,'glow',px+nx*.03,1.76,pz+nz*.03,.3,.3,[.95,.7,.28],.5,1);
   });
   for(let i=0;i<38;i++){ // the piano's white keys, each one dipping when it is played
     const kx=31.07+i*.0753,d=clamp(1-(now-PK[i])/260,0,1)*.035;
     box(F,kx+.004,.99,16.52,kx+.071,1.04-d,16.86,d>0?[.86,.8,.62]:C3('#e8e4da'));
   }
-  { // the hall clock: a pale face in a dark case, a brass pendulum under it. It keeps time, and stops while the thing hunts.
-    const cx=CLOCK.x,z=8.07,cy=2.38,s=AT.clk,k=1/HS,ink=C3('#17120e');
-    box(F,cx-.27*k,1.42,8,cx+.27*k,2.72,z,C3('#2c1d13'));box(F,cx-.31*k,2.72,8,cx+.31*k,2.8,z+.03,C3('#23160e'));
-    Q(F,cx-.2*k,cy-.2,z+.004,cx+.2*k,cy-.2,z+.004,cx+.2*k,cy+.2,z+.004,cx-.2*k,cy+.2,z+.004,0,0,1,C3('#e6dcc4'),1,.1);
-    Q(F,cx-.15*k,1.5,z+.004,cx+.15*k,1.5,z+.004,cx+.15*k,2.08,z+.004,cx-.15*k,2.08,z+.004,0,0,1,C3('#0e0a08'));
-    const hand=(a,l,w)=>{const sx=Math.sin(a),sy=Math.cos(a),px=sy*w/2,py=-sx*w/2;Q(F,cx-px*k,cy-py,z+.008,cx+px*k,cy+py,z+.008,cx+(px+sx*l)*k,cy+py+sy*l,z+.008,cx+(sx*l-px)*k,cy+sy*l-py,z+.008,0,0,1,ink);};
-    hand((11+42/60)/12*6.283,.11,.026);hand((42+s/60)/60*6.283,.17,.018);
-    const sw=Math.sin(s*Math.PI)*.08;
-    Q(F,cx+(sw*.1-.006)*k,2.06,z+.006,cx+(sw*.1+.006)*k,2.06,z+.006,cx+(sw+.006)*k,1.66,z+.006,cx+(sw-.006)*k,1.66,z+.006,0,0,1,C3('#8a6a2a'));
-    Q(F,cx+(sw-.045)*k,1.58,z+.008,cx+(sw+.045)*k,1.58,z+.008,cx+(sw+.045)*k,1.67,z+.008,cx+(sw-.045)*k,1.67,z+.008,0,0,1,C3('#c9a86a'),1,.2);
+  { // the hall clock's hands and pendulum (its case is part of the house: see dress). It keeps time, and stops while the thing hunts.
+    const t=AT.clk,m=mk(F,CLOCK.x,2.38,8.002),ink=C3('#17120e'),zd=CLOCKD-.012,hand=(a,l,r)=>m.rod([0,0,zd],[Math.sin(a)*l,Math.cos(a)*l,zd],r,r*.45,ink,{n:4,caps:0});
+    hand((11+42/60)/12*6.283,.115,.014);hand((42+t/60)/60*6.283,.172,.01);m.rod([0,0,zd-.004],[0,0,zd+.006],.018,.018,MC.brassD,{n:8,caps:1});
+    const sw=Math.sin(t*Math.PI)*.085;
+    m.rod([sw*.1,-.3,.06],[sw,-.72,.06],.007,.007,MC.brassD,{n:4,caps:0});m.rod([sw,-.76,.05],[sw,-.76,.068],.055,.055,MC.brass,{n:12,caps:1,e:.15});
   }
   DOORS.forEach((d,i)=>{ // every door, standing open or shut
-    const shut=!!g.doors[i],x=d.x,z=d.y,h=DOORH-.03,col=d.k==='front'?[.17,.125,.095]:[.21,.158,.12],gd=C3('#c9a86a'); // a dark stain, the same wood as the frames
-    const leaf=(xa,za,xb,zb)=>{ // a door: a thin slab, with the panelled door picture on both of its faces
-      box(F,xa,0,za,xb,h,zb,col.map(v=>v*.55));
-      const t=col.map(v=>Math.min(1.7,v*1.67)),o=.004,DD=D.door;
-      if(xb-xa<zb-za){Q(DD,xa-o,0,za,xa-o,0,zb,xa-o,h,zb,xa-o,h,za,-1,0,0,t,1,0,0,1,1,0);Q(DD,xb+o,0,zb,xb+o,0,za,xb+o,h,za,xb+o,h,zb,1,0,0,t,1,0,0,1,1,0);}
-      else{Q(DD,xa,0,zb+o,xb,0,zb+o,xb,h,zb+o,xa,h,zb+o,0,0,1,t,1,0,0,1,1,0);Q(DD,xb,0,za-o,xa,0,za-o,xa,h,za-o,xb,h,za-o,0,0,-1,t,1,0,0,1,1,0);}
+    const shut=!!g.doors[i],x=d.x,z=d.y,h=DOORH-.03,col=d.k==='front'?[.17,.125,.095]:[.21,.158,.12]; // a dark stain, the same wood as the frames
+    const leaf=(xa,za,xb,zb,kn)=>{ // a door: its four panels are really sunk into each face (doorFace), and it has a round brass knob on both sides. kn: where along it the knob is
+      const t=col.map(v=>Math.min(1.7,v*1.67)),ed=col.map(v=>v*.55),o=.004,DD=D.door,y=1.4;
+      if(xb-xa<zb-za){ // it stands across x: its faces look along x
+        Q(F,xa,0,za,xb,0,za,xb,h,za,xa,h,za,0,0,-1,ed);Q(F,xa,0,zb,xb,0,zb,xb,h,zb,xa,h,zb,0,0,1,ed);Q(F,xa,h,za,xb,h,za,xb,h,zb,xa,h,zb,0,1,0,ed); // its three edges
+        doorFace(DD,(u,yy,q)=>[xa-o+q,yy,za+(zb-za)*u],[-1,0,0],[0,0,1],h,t);doorFace(DD,(u,yy,q)=>[xb+o-q,yy,zb-(zb-za)*u],[1,0,0],[0,0,-1],h,t);
+        knob3(F,xa-o,y,kn,-1,0);knob3(F,xb+o,y,kn,1,0);
+      }else{
+        Q(F,xa,0,za,xa,0,zb,xa,h,zb,xa,h,za,-1,0,0,ed);Q(F,xb,0,za,xb,0,zb,xb,h,zb,xb,h,za,1,0,0,ed);Q(F,xa,h,za,xb,h,za,xb,h,zb,xa,h,zb,0,1,0,ed);
+        doorFace(DD,(u,yy,q)=>[xa+(xb-xa)*u,yy,zb+o-q],[0,0,1],[1,0,0],h,t);doorFace(DD,(u,yy,q)=>[xb-(xb-xa)*u,yy,za-o+q],[0,0,-1],[-1,0,0],h,t);
+        knob3(F,kn,y,zb+o,0,1);knob3(F,kn,y,za-o,0,-1);
+      }
     };
     if(d.k==='closet'){
       if(shut){
         if(p.hidden&&Math.floor(p.x)===x&&Math.floor(p.y)===z)return; // shut in here yourself, you peer out past your own door
-        leaf(x-.01,z+.03,x+.07,z+.97);wq(F,x-.02,z+.82,-1,0,1.42,1.5,.05,gd);
-      }else if(d.hs>0)leaf(x-.96,z+.91,x-.02,z+.99);else leaf(x-.96,z+.01,x-.02,z+.09);
+        leaf(x-.01,z+.03,x+.07,z+.97,z+.84);
+      }else if(d.hs>0)leaf(x-.96,z+.91,x-.02,z+.99,x-.84);else leaf(x-.96,z+.01,x-.02,z+.09,x-.84);
     }else if(d.ns){
-      if(shut){leaf(x+.03,z+.46,x+.97,z+.54);wq(F,x+.84,z+.45,0,-1,1.42,1.5,.05,gd);wq(F,x+.84,z+.55,0,1,1.42,1.5,.05,gd);}
-      else leaf(x+.03,z+.04,x+.11,z+.96);
+      if(shut)leaf(x+.03,z+.46,x+.97,z+.54,x+.85);else leaf(x+.03,z+.04,x+.11,z+.96,z+.85);
     }else{
-      if(shut){leaf(x+.46,z+.03,x+.54,z+.97);wq(F,x+.45,z+.84,-1,0,1.42,1.5,.05,gd);wq(F,x+.55,z+.84,1,0,1.42,1.5,.05,gd);}
-      else leaf(x+.04,z+.03,x+.96,z+.11);
+      if(shut)leaf(x+.46,z+.03,x+.54,z+.97,z+.85);else leaf(x+.04,z+.03,x+.96,z+.11,x+.85);
     }
   });
   let torch=0; // your torch falters when it is hunting, or close
@@ -3867,13 +4008,19 @@ function scene3D(now){
   for(const c of g.crosses){
     gear3(F,'cross',c.x,0,c.y,Math.atan2(CAM.z-c.y,CAM.x-c.x)-Math.PI/2,{s:1.25,burnt:!c.ch,e:.1}); // it stands facing you; burnt black once it has turned a hunt aside
    if(c.ch>0)spr(AD,'glow',c.x,.5,c.y,.9,.9,[1,.82,.47],.14,1);}
-  for(const c of g.circles){ // salt rings
+  for(const c of g.circles){ // salt rings: a ring of little heaps, with gaps where it has been broken
     for(let i=0;i<40;i++){
       const a=i/40*Math.PI*2,gap=c.hp<=0?hash(i,7)<.6:c.hp===1?hash(i,3)<.35:c.hp===2?hash(i,5)<.15:false;if(gap)continue;
-      const jr=c.r+(hash(i,11)-.5)*.12;fq(F,c.x+Math.cos(a)*jr,c.y+Math.sin(a)*jr,.1,.1,a,.012,c.hp>0?C3('#ece8de'):C3('#8a867e'));
+      const jr=c.r+(hash(i,11)-.5)*.12,hh=.028+hash(i,17)*.022;
+      mk(F,c.x+Math.cos(a)*jr,.012,c.y+Math.sin(a)*jr,a).tube(0,0,0,hh,.05+hash(i,19)*.025,0,c.hp>0?C3('#ece8de'):C3('#8a867e'),{n:5,caps:0});
     }
   }
-  for(const s of g.shards){const col=s.o==='book'?C3('#6a2a2a'):C3('#e8e2d6');for(let i=0;i<4;i++){const a=s.r+i*1.7,d=.1+i*.06;fq(F,s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,.09,.07,a,.012,col);}}
+  for(const s of g.shards){ // what is left where a thrown thing landed
+    if(s.o==='book'){prop3(F,'book',s.x,.012,s.y,s.r);continue;}
+    const n=s.o==='plate'?6:5;
+    if(s.o==='cup')prop3(F,'cup',s.x,.05,s.y,s.r,{tilt:1.5});                              // most of the cup, on its side
+    for(let i=0;i<n;i++){const a=s.r+i*6.283/n+hash(i,3)*.5,d=(s.o==='plate'?.05:.1)+i*.035;prop3(F,'bit',s.x+Math.cos(a)*d/HS,.012,s.y+Math.sin(a)*d/HS,a*2.3,{w:s.o==='plate'?.05+hash(i,5)*.03:.025+hash(i,7)*.015,d:s.o==='plate'?.04:.02});}
+  }
   for(const ph of g.photos){ // framed photos, hanging or face down on the floor
     if(!ph.fallen){
       const [px,pz,nx,nz]=wallSpot(PHX(ph),ph.y,ph.s,.02),pk='photo'+(ph.x*7+ph.y*3)%3;
@@ -3898,9 +4045,9 @@ function scene3D(now){
     if(IT[it.k].found&&near(it.x,it.y,7))spr(AD,'glow',it.x,.2,it.y,.55,.55,[1,.97,.88],.24+.18*Math.sin(now*.006+it.id),1); // clues catch the eye
   }
   if(g.offer)thing3(F,g.offer.k,g.offer.x,g.offer.y,now,null);
-  for(const q of g.proj){ // things in the air
-    if(q.k==='water'){const y=.15+1.4*clamp(q.d/3,0,1);box(F,q.x-.05,y,q.y-.05,q.x+.05,y+.16,q.y+.05,C3('#8fd0ff'),{bot:true,e:.4});}
-    else{const col=q.o==='book'?C3('#6a2a2a'):C3('#e8e4da'),s=q.o==='cup'?.08:.14,hh=q.o==='plate'?.03:q.o==='cup'?.08:.05;box(F,q.x-s,1.75,q.y-s,q.x+s,1.75+hh*2,q.y+s,col,{bot:true});}
+  for(const q of g.proj){ // things in the air, turning over as they fly
+    if(q.k==='water'){const y=.15+1.4*clamp(q.d/3,0,1);gear3(F,'water',q.x,y,q.y,now*.012,{s:1.1});}
+    else prop3(F,q.o,q.x,1.75,q.y,now*.011+q.x,{tilt:now*.008+q.y,s:1.15});
   }
   for(const s of g.echoes)if(s.vis>0){
     if(g.story&&ARTIN[g.type]){const gh=GHA[g.type],h=gh.h*.92;spr(AL,g.type,s.x,gh.y+h/2,s.y,h/2,h,[.7,.9,1],s.vis*.6,.9,true);} // in a story, the echo is the ghost itself as it was
