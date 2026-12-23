@@ -30,8 +30,9 @@ kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3
 #case p{margin:0 0 8px;color:var(--dim)}
 #case b{color:var(--gold);font-weight:600}
 #case .part{color:var(--gold);font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px}
-.cases.one{grid-template-columns:minmax(0,1fr);max-width:32em;margin-inline:auto}
-.cases.one .case{text-align:center;padding:1em 1.2em}
+.start{display:grid;justify-items:center;gap:.45em;margin:1.1em 0 1em}
+.start small{color:var(--blue)}
+.btn.go{font:400 1.6em/1.1 'IM Fell English SC',Georgia,serif;padding:.5em 1.7em;margin:0;letter-spacing:.02em}
 .rules.file{margin:.3em 0 1em;max-width:none;font-size:15px}
 div.ev{cursor:default}
 .signs.three{grid-template-columns:1fr}
@@ -111,14 +112,7 @@ div.ev{cursor:default}
 .code{font:400 clamp(40px,8cqi,72px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.3em;color:var(--gold);margin:.1em 0 .3em;padding-left:.3em;user-select:all;-webkit-user-select:all}
 #joinCode{font:400 32px/1.2 'IM Fell English SC',Georgia,serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:8em;max-width:100%;padding:.2em .3em;background:#161722;color:var(--gold);border:1px solid var(--line);border-radius:8px}
 .opts.net{margin-top:.4em}
-.btn:focus-visible,.case:focus-visible,.segb:focus-visible,.slotb:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:1em 0 .8em;text-align:left}
-@container (max-width:760px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.case{min-height:44px;background:rgba(16,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:.75em .9em;color:var(--ink);display:grid;gap:.15em;align-content:start;text-align:left;font-size:max(14px,.92em)}
-.case:hover{border-color:var(--gold);background:rgba(28,24,18,.95)}
-.case b{font:400 1.45em/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold)}
-.case span{color:var(--dim)}
-.case small{color:var(--blue)}
+.btn:focus-visible,.segb:focus-visible,.slotb:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .opts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em 1.2em}
 .opts label{display:flex;align-items:center;gap:.45em;min-height:44px}
 .opts input{width:20px;height:20px;accent-color:var(--gold)}
@@ -778,7 +772,8 @@ function newGame(type,mode='brief',sk=''){
   const echoes=st?[{x:st.seat.x,y:st.seat.y,vis:0}]:[{x:heart.x+rand(-.6,.6),y:heart.y+rand(-.6,.6),vis:0},need==='burial'?{x:fb.x+.5,y:fb.y+.5,vis:0}:need==='keepsake'?{x:items[3].x,y:items[3].y,vis:0}:{x:e2.x+.5,y:e2.y+.5,vis:0}];
   const notes=[5,5,6].map(n=>Array.from({length:n},()=>pick('CDEFGAB'.split(''))).join(' '));
   const g={v:9,story:sk,beats:{see:0,hear:0,ask:0},bye:null,byeSay:0,hab:Object.fromEntries(HABIT_KEYS.map(k=>[k,0])),hseen:{},known:false,briefed:false,test:{dark:0,doors:0},doors:DOORS.map(()=>0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
-    name:st?st.name:pick(NAMES),killer:pick(KILLERS),letter:Math.floor(Math.random()*LETTERS.length),notes,
+    name:st?st.name:pick(NAMES.filter(n=>!Object.values(STORIES).some(s=>s.name===n))),killer:pick(KILLERS), // a name that belongs to a written case is kept for that case
+    letter:Math.floor(Math.random()*LETTERS.length),notes,
     unrest:0,stage:0,peace:false,lair:lair.id,lairKnown:false,heart,scratch,echoes,
     floorboard:{x:fb.x,y:fb.y,open:false},items,nid,
     photos:PHOTOS.map(([x,y,s])=>({x,y,s,fallen:false,seen:false})),
@@ -1893,7 +1888,7 @@ function hud(){
   $('meters').hidden=$('journal').hidden=!play;
   $('toasts').classList.toggle('low',!!G&&G.rite.on&&reader().y>11);
   if(!play){
-    set('case',`<h4>No case open</h4><p>Take the case on the board. Nobody knows what haunts the house. Find out what it is, then what it wants.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.'}</p>`);
+    set('case',`<h4>No case open</h4><p>Take the case to begin. Nobody knows what haunts the house. Find out what it is, then what it wants.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.'}</p>`);
     set('toasts','');return;
   }
   const ty=TYPES[G.type],u=G.unrest,col=u>=75?'var(--red)':u>=50?'#ff9a4a':u>=25?'var(--gold)':'var(--blue)';
@@ -2344,13 +2339,13 @@ const SCREENS={
   title:()=>{const done=TYPE_KEYS.flatMap(k=>[BEST[k]?`${TYPES[k].name} ${fmt(BEST[k])}`:'',BEST[k+'-2']?`${TYPES[k].name}, co-op ${fmt(BEST[k+'-2'])}`:'']).filter(Boolean);return `<div class="scr">
     <h2>Last Rites</h2>
     <p class="lede">Something haunts the house. Find out what it is. Then find out what it wants.</p>
-    <div class="cases one"><button class="case" data-act="case" data-k="random"><b>Take the case</b><span>A house, a name on a headstone, and something that will not leave. Nobody knows what it is.</span>${done.length?`<small>Laid to rest so far: ${done.join('; ')}</small>`:''}</button><button class="case" data-act="case" data-k="story:agnes"><b>The house on Harbour Row</b><span>A case with a story. After you find out what it is, you find out who it was.</span></button></div>
+    <div class="start"><button class="btn go" data-act="case">Take the case</button>${done.length?`<small>Laid to rest so far: ${done.join('; ')}</small>`:''}</div>
     <div class="opts">
       <div class="seg" role="group" aria-label="Players"><button class="segb${OPT.coop?'':' on'}" data-act="players" data-n="1" aria-pressed="${!OPT.coop}">1 player</button><button class="segb${OPT.coop?' on':''}" data-act="players" data-n="2" aria-pressed="${OPT.coop}">2 players</button></div>
       <label><input type="checkbox" id="optGentle"${OPT.gentle?' checked':''}> Gentle pace</label>
       <label>Flicker <select id="optFlicker">${['full','soft','off'].map(v=>`<option value="${v}"${OPT.flicker===v?' selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>
     </div>
-    <div class="opts net">${NET.on?'<p class="path">Your friend is connected. Pick a case for the two of you.</p>':NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>'}</div>
+    <div class="opts net">${NET.on?'<p class="path">Your friend is connected. Take the case when you are both ready.</p>':NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>'}</div>
     <p class="small">${OPT.coop?'Two players, one screen, one keyboard: Player 1 on WASD and the mouse, Player 2 on the arrow keys or a controller. ':''}Fixed overhead view: the camera never moves, bobs, shakes or zooms. Headphones help.${matchMedia('(pointer:coarse)').matches?' This game needs a keyboard and mouse.':''}</p>
   </div>`;},
   brief:()=>{return `<div class="scr">
@@ -2363,7 +2358,7 @@ const SCREENS={
       <li>The longer you take, the angrier it gets. Part one is the calm before that.</li>
     </ul>
     ${G.coop?(G.online?DUO_NET:DUO):''}
-    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Back to the board</button>'}
+    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Back to the title</button>'}
   </div>`;},
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
   truck:truckHTML,
@@ -2373,11 +2368,11 @@ const SCREENS={
     <button class="btn" data-act="resume">Resume</button>${guest()?'':'<button class="btn ghost" data-act="drop">Drop the case</button>'}</div>`,
   win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} was ${the(G.type)}, and wanted ${NEEDS[G.need].want.toLowerCase()}. You gave it.</p>
     <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${fmt(s.named)}</b><span>To name it (${Math.round(s.named/Math.max(1,s.time)*100)}% of the job)</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
-    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`;},
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the title</button>')}</div>`;},
   lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>${G.known?'':'You never learned what it was. '}It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
-    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`,
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the title</button>')}</div>`,
   fail:()=>`<div class="scr"><h2>Case dropped</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It was ${the(G.type)}. It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
-    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`,
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the title</button>')}</div>`,
 };
 function screen(k){
   const o=$('ovl');
@@ -2397,8 +2392,8 @@ $('ovl').addEventListener('click',e=>{
   if(act==='players'){OPT.coop=b.dataset.n==='2';screen('title');const nb=$('ovl').querySelector(`[data-n="${b.dataset.n}"]`);if(nb)nb.focus({preventScroll:true});}
   else if(act==='case'){
     const gi=$('optGentle'),fi=$('optFlicker');if(gi)OPT.gentle=gi.checked;if(fi)OPT.flicker=fi.value;
-    const k=b.dataset.k==='random'?pick(Object.keys(TYPES)):b.dataset.k;
-    G=k.startsWith('story:')?newGame('widow','brief',k.slice(6)):newGame(k);screen('brief');
+    let ask='';try{ask=new URLSearchParams(location.search).get('case')||'';}catch(err){} // ?case=agnes in the address asks for a written case, for testing
+    G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'brief',ask):newGame(pick(TYPE_KEYS));screen('brief'); // one start: the house decides which case it is, and a case that has a story tells it
   }else if(act==='enter')enterHouse();
   else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
   else if(act==='jtab')jtab(+b.dataset.t,true);
@@ -2733,12 +2728,12 @@ Object.assign(SCREENS,{
   online:()=>`<div class="scr"><h2>Host a case</h2>
     ${NET.code?`<p class="kicker">Your room code</p><p class="code">${NET.code}</p><p>Your friend opens the game, picks <b>Join a friend</b> and types this code. You are Player 1 and speak the farewell. Your friend is Player 2.</p>`:''}
     <p class="${NET.code?'small':'lede'}">${NET.status||'Waiting for your friend...'}</p>
-    ${NET.code?'<p class="small">The house lives on your computer, so keep the game open while you play.</p><button class="btn" data-act="netPlay">Pick a case while you wait</button><button class="btn ghost" data-act="copyCode">Copy the code</button>':''}<button class="btn ghost" data-act="netBack">Cancel</button></div>`,
+    ${NET.code?'<p class="small">The house lives on your computer, so keep the game open while you play.</p><button class="btn" data-act="netPlay">Go on while you wait</button><button class="btn ghost" data-act="copyCode">Copy the code</button>':''}<button class="btn ghost" data-act="netBack">Cancel</button></div>`,
   join:()=>`<div class="scr"><h2>Join a friend</h2><p class="lede">Type the room code your friend gave you.</p>
     <p><input id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" value="${NET.typed}"></p>
     <p class="small">${NET.status}</p>
     <button class="btn" data-act="joinGo">Join</button><button class="btn ghost" data-act="netBack">Back</button></div>`,
-  wait:()=>`<div class="scr"><h2>Connected</h2><p class="lede">You are Player 2. Your friend is choosing a case.</p>
+  wait:()=>`<div class="scr"><h2>Connected</h2><p class="lede">You are Player 2. The case starts when your friend takes it.</p>
     <p>You play on your own screen with the Player 1 controls: W A S D, the mouse and <kbd>E</kbd>.</p>
     <button class="btn ghost" data-act="netBack">Leave</button></div>`,
 });
