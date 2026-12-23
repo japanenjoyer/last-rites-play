@@ -125,7 +125,7 @@ div.ev{cursor:default}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .segb{min-height:44px;padding:.4em 1em;background:#161722;color:var(--dim);border:0;font-size:16px}
 .segb.on{background:var(--gold);color:#1a1206;font-weight:600}
-.truck{text-align:left}
+.truck{text-align:left;background:rgba(5,6,10,.5);box-shadow:0 0 0 100vmax rgba(5,6,10,.5)} /* what you stepped up to is still there behind it, dimmed further so it does not fight the page */
 .truck h2{text-align:center}
 .tk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin:.6em 0}
 @container (max-width:700px){.tk{grid-template-columns:minmax(0,1fr)}}
@@ -138,7 +138,10 @@ div.ev{cursor:default}
 .slotb svg{width:20px;height:20px;flex:none}
 .slotb small{margin-left:auto;color:var(--gold);font-size:13px}
 .slotb.empty{color:var(--dim)}
-.truck .ttabs{display:flex;width:max-content;max-width:100%;margin:.1em auto .8em}
+.truck .back{text-align:center;margin:.3em 0 0}
+.backb{min-height:44px;padding:.4em 1em;background:none;border:0;color:var(--dim);font-size:15px}
+.backb:hover{color:var(--ink)}
+.backb kbd{margin-right:.4em}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:st}
 .steps li{counter-increment:st;background:rgba(20,21,30,.9);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:8px;padding:.5em .8em .55em 2.7em;position:relative;color:var(--dim);font-size:15px;line-height:1.45}
 .steps li::before{content:counter(st);position:absolute;left:.7em;top:.5em;width:1.5em;height:1.5em;border-radius:50%;background:#262834;color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:.85em}
@@ -156,20 +159,27 @@ div.ev{cursor:default}
 .chart tr.only td:first-child{color:var(--gold);font-weight:600}
 .warnbox{background:rgba(20,21,30,.9);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:.5em .8em;margin-top:10px;font-size:15px;line-height:1.45}
 .warnbox b{color:var(--ink)}
-.tmap{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
-.tmap img{display:block;width:100%}
+.tk.mapk{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);align-items:start;gap:22px;margin-top:1em}
+@container (max-width:520px){.tk.mapk{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:521px) and (max-width:700px){.tk.mapk{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:14px}}
+.planbg{aspect-ratio:38/27;background-color:#e3d4b1;background-size:100% 100%}
+.tmap{position:relative;transform:rotate(-.35deg);box-shadow:0 12px 28px rgba(0,0,0,.6)}
 .tmap i{position:absolute;transform:translate(-50%,-50%);font-style:normal}
-.tmap .me{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #000}
+.tmap .me{width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #2a1c10,0 3px 5px rgba(0,0,0,.55)}
 .tmap .me.p1{background:var(--blue)}
-.tmap .lair{transform:none;border:2px dashed #cfe6ff;border-radius:6px}
-.tmap .un{transform:none;background:repeating-linear-gradient(45deg,rgba(0,0,0,.5) 0 6px,rgba(0,0,0,.25) 6px 12px)}
-.tmap .tag{font:600 11px/1 Inter,sans-serif;color:#fff;background:rgba(0,0,0,.62);padding:2px 5px;border-radius:4px;white-space:nowrap}
-.tmap .tag.c{color:#f2c27a}
-.tmap .tag.g{color:#9fe0b0}
+.tmap .tag{font:700 17px/1 Caveat,'Segoe Print',cursive;color:#263d5e;background:#f6efd9;padding:1px 6px 2px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:translate(-50%,-50%) rotate(-3deg)}
+.pinned{position:relative;background:#eee4c8;color:#2b241c;padding:13px 14px 12px;margin:0 4px 18px;box-shadow:0 8px 18px rgba(0,0,0,.5);transform:rotate(.7deg)}
+.pinned+.pinned{transform:rotate(-.9deg)}
+.pinned::before{content:'';position:absolute;left:50%;top:-5px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0c9a0,#b0403a 45%,#6e1c1a);box-shadow:1px 3px 3px rgba(0,0,0,.45)}
+.pinned h3{font:400 14px/1.2 'Special Elite','Courier New',monospace;color:#4a3d2e;letter-spacing:.05em;text-transform:uppercase;margin:2px 0 8px}
+.pinned p{margin:.35em 0 0;font:700 19px/1.15 Caveat,'Segoe Print',cursive;color:#263d5e}
+.pinned .m{color:#4a3d2e;font-size:14px;margin-top:4px}
+.pinned .bar{background:rgba(60,45,30,.22)}
+.pinned .bar i{background:#2f6690}
 .legend{display:flex;flex-wrap:wrap;gap:.3em 1em;margin:.5em 0 0;font-size:13px;color:var(--dim)}
 .legend span{display:inline-flex;align-items:center;gap:.35em}
 .legend i{width:11px;height:11px;border-radius:50%;background:var(--gold);display:inline-block}
-.ugraph{display:block;width:100%;height:auto;background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px}
+.ugraph{display:block;width:100%;height:auto;background:#f7f1de;border:1px solid rgba(60,45,30,.3)}
 .jb{position:relative;width:min(94cqi,1060px);height:62cqi;background:radial-gradient(120% 90% at 30% 15%,#5e3824,#3b2014 65%,#28140b);border-radius:12px;padding:1.4cqi 4.6cqi 1.4cqi 1.4cqi;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(255,220,170,.08);text-align:left}
 .jb::before{content:'';position:absolute;inset:.6cqi;border:1.5px dashed rgba(235,200,150,.3);border-radius:9px;pointer-events:none}
 .jsp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%;border-radius:4px;box-shadow:0 2px 0 #d6c8a6,0 4px 0 #c4b590,0 9px 18px rgba(0,0,0,.5)}
@@ -220,9 +230,6 @@ div.ev{cursor:default}
 .memo ul{padding-left:1.1em;margin:.4em 0}
 .memo .clip{position:absolute;top:-16px;right:30px;width:20px;height:52px}
 .plan{position:relative;background:#fbf7ee;padding:8px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(1.4deg);margin:6px 6px 20px}
-.plan img{display:block;width:100%;filter:grayscale(1) invert(.9) sepia(.55) contrast(1.15) brightness(.98)}
-.plan .ring{position:absolute;border:3px solid rgba(170,30,40,.78);border-radius:50%;margin:8px}
-.plan .xm{position:absolute;margin:8px;font:700 22px/1 Caveat,'Segoe Print',cursive;color:#a3263a;transform:rotate(-8deg)}
 .jtabs{position:absolute;right:.5cqi;top:3.4cqi;bottom:3.4cqi;display:flex;flex-direction:column;gap:.8cqi}
 .jtab{writing-mode:vertical-rl;min-width:44px;width:3.6cqi;min-height:max(44px,11cqi);border:0;border-radius:0 8px 8px 0;font:700 clamp(17px,1.9cqi,23px)/1 Caveat,'Segoe Print',cursive;color:#2a1e14;padding:10px 6px;box-shadow:2px 2px 6px rgba(0,0,0,.4);cursor:pointer;opacity:.8}
 .jtab.t0{background:#d2ad62}.jtab.t1{background:#b87a5e}.jtab.t2{background:#8d9aab}
@@ -621,15 +628,27 @@ function syncDoors(){ // keep the map of shut doors in step with the game
   DOORS.forEach((d,i)=>{SHUT[d.x+d.y*MW]=k&&G.doors[i]?1:0;});
 }
 // The truck is two tiles wide inside (the designer, 2026-12-23: "making the truck taller and wider"): shelves along one side, the boards along the other.
-const STATIONS=[{tab:0,x0:24.4,x1:27.6,y:23,label:'Take gear from the shelves'},{tab:1,x0:24.4,x1:25.8,y:25,label:'Read the plan on the whiteboard'},{tab:2,x0:26.2,x1:27.6,y:25,label:'Look at the map on the wall'}];
-function truckStation(p){ // inside the truck: the shelves, the whiteboard or the map, whichever you are nearest to and facing
+// Each is its own thing to walk up to (the designer, 2026-12-24: "lets make these separate interactions in the truck"): E looks at it, E steps back.
+// The fourth is the red button on the wall behind the cab: "a button on the truck that leaves the mission ... a big red button like Drop the case".
+const STATIONS=[{tab:0,x0:24.4,x1:27.6,y0:23,y1:23,label:'Take gear from the shelves'},{tab:1,x0:24.4,x1:25.8,y0:25,y1:25,label:'Read the plan on the whiteboard'},{tab:2,x0:26.2,x1:27.6,y0:25,y1:25,label:'Look at the map on the wall'},{tab:3,x0:28,x1:28,y0:23.3,y1:23.8,r:1.25,label:'Drop the case'}];
+let dropArm=0; // until when a second press of the red button ends the job
+function truckStation(p){ // inside the truck: the shelves, the whiteboard, the map or the red button, whichever you are nearest to and facing
   if(tile(Math.floor(p.x),Math.floor(p.y))!=='T')return null;
   let b=null,bs=9;
   for(const s of STATIONS){
-    const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,sc=d-1.25*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d; // across the wider truck, what you face counts for more than what you stand beside
-    if(d<2.3&&sc<bs){bs=sc;b=s;}
+    const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=clamp(p.y,s.y0,s.y1)-p.y,d=Math.hypot(dx,dy)||1,sc=d-1.25*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d; // across the wider truck, what you face counts for more than what you stand beside
+    if(d<(s.r||2.3)&&sc<bs){bs=sc;b=s;}
   }
-  return b&&{k:'truck',label:b.tab===1&&G.briefed?`Read the file on ${the(G.type)}`:b.label,o:b.tab};
+  if(!b)return null;
+  if(b.tab===3)return {k:'drop',label:guest()?'Drop the case (only the host can)':performance.now()<dropArm?'Press again: drop the case and drive away':b.label};
+  return {k:'truck',label:b.tab===1&&G.briefed?`Read the file on ${the(G.type)}`:b.label,o:b.tab};
+}
+function dropCase(i){ // the red button: one press arms it, a second within a few seconds ends the job
+  if(G.online&&i!==ME)return;
+  const n=performance.now();
+  sfx.click(G.ps[i].x,G.ps[i].y);
+  if(n>dropArm){dropArm=n+5000;say('Press it again to drop the case and drive away.','danger',5);return;}
+  dropArm=0;G.mode='fail';screen('fail');
 }
 function doorNear(p){let b=-1,bd=1.5;DOORS.forEach((d,i)=>{const dd=Math.hypot(d.x+.5-p.x,d.y+.5-p.y);if(dd<bd){bd=dd;b=i;}});return b;}
 function doorAsk(p,i){ // what E does to the door beside you
@@ -762,7 +781,7 @@ function newGame(type,mode='brief',sk=''){
     lights:{},flick:{},fOff:{},
     rite:{on:false,started:false,verse:0,pos:0,relight:0,reader:0,need:null,lines:[]},
     sing:{next:8,warn:0,t:0},throwT:4,snuffT:6,pendHunt:0,
-    msgs:[],hurt:0,flash:0,paper:'',leaveArm:false,
+    msgs:[],hurt:0,flash:0,paper:'',
     stats:{time:0,hunts:0,falters:0,revives:0,wrong:0,named:0}};
   if(g.gentle)g.ent.cd+=25;
   ROOMS.forEach(r=>{g.lights[r.id]=false;g.flick[r.id]=0;g.fOff[r.id]=false;});
@@ -790,7 +809,7 @@ function readPads(){
       else if(G.rite.on&&G.rite.reader===i){if(press(1))stepAway();if(press(0)||press(2))relight();}
       else{if(press(0))interact(i);if(press(2)||press(7))useItem(i);if(press(5))cycle(i,1);if(press(4))cycle(i,-1);if(press(3))torch(i);if(press(1))drop(i);}
       if(press(9))pause();if(press(8))openJournal();
-    }else if((G.mode==='pause'&&press(9))||(G.mode==='note'&&(press(0)||press(1)))||(G.mode==='truck'&&press(1))||(G.mode==='journal'&&(press(8)||press(1)))){G.mode='play';screen(null);}
+    }else if((G.mode==='pause'&&press(9))||(G.mode==='note'&&(press(0)||press(1)))||(G.mode==='truck'&&(press(1)||(press(0)&&G.ttab>0)))||(G.mode==='journal'&&(press(8)||press(1)))){G.mode='play';screen(null);}
     if(G.mode==='journal'){if(press(5))jtab(1);if(press(4))jtab(-1);}
     for(let n=0;n<gp.buttons.length;n++)prev[n]=b(n);
   }
@@ -834,7 +853,7 @@ function updPlayer(p,dt){
     const sp=(run?4.3:2.8)*(hv?.7:1)*Math.max(.35,len);
     move(p,mx/len*sp*dt,my/len*sp*dt);
     if(!mouseAim&&!(pad&&pad.aim!==null))p.a=Math.atan2(my,mx);
-    p.step+=sp*dt;if(p.step>(run?.8:.62)){p.step=0;sfx.step(run,p);}
+    p.step+=sp*dt;if(p.step>(run?1.55:1.4)){p.step=0;sfx.step(run,p);} // about two footfalls a second at a walk
   }
   if(!far){p.run=run;p.st=run?Math.max(0,p.st-32*dt):Math.min(100,p.st+(len?12:20)*dt);}
   if(guest())return; // what follows is the house's business, and the host's game runs the house
@@ -980,7 +999,7 @@ function canOffer(need){
 function interact(i){
   if(guest()){ // the truck opens on your own screen; everything else is asked of the host's game
     const nb=i===ME?nearby(G.ps[ME]):null;
-    if(nb&&nb.k==='truck'){G.mode='truck';G.ttab=nb.o;G.leaveArm=false;screen('truck');}else if(nb)NET.acts.push(['interact']);
+    if(nb&&nb.k==='truck'){G.mode='truck';G.ttab=nb.o;screen('truck');}else if(nb&&nb.k==='drop')say('Only the host can drop the case.');else if(nb)NET.acts.push(['interact']);
     return;
   }
   const p=G.ps[i];if(!p||p.down||p.chan||G.piano===i)return;
@@ -988,7 +1007,8 @@ function interact(i){
   const n=nearby(p);if(!n)return;
   if(n.k==='door')useDoor(p,n.o);
   else if(n.k==='pray'){if(huntOn()){say('Not while it hunts.','danger');return;}p.chan={k:'pray',t:0,dur:2.5,o:n.o.i};sfx.hum();}
-  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.ttab=n.o;G.leaveArm=false;screen('truck');}
+  else if(n.k==='truck'){if(G.online&&i!==ME)return;G.mode='truck';G.ttab=n.o;screen('truck');}
+  else if(n.k==='drop')dropCase(i);
   else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
   else if(n.k==='finale')beginFinale(i,n.need);
   else if(n.k==='pick')pickUp(i,n.o);
@@ -1126,7 +1146,7 @@ function showFile(){ // the first time you stand in the truck after it is named,
   if(!G.briefed||G.peace||fileSeen===G.cid||G.mode!=='play')return;
   const mine=G.online?[G.ps[ME]]:G.ps;
   if(!mine.some(p=>p&&!p.down&&tile(Math.floor(p.x),Math.floor(p.y))==='T'))return;
-  fileSeen=G.cid;G.mode='truck';G.ttab=1;G.leaveArm=false;screen('truck');
+  fileSeen=G.cid;G.mode='truck';G.ttab=1;screen('truck');
 }
 function doEvent(){
   const e=G.ent,t=G.type,H=TYPES[t].habits,p=nearestLive(e.x,e.y);if(!p)return;
@@ -1516,7 +1536,7 @@ function furn(c,x,y,w,h,tiles){
     case 'k':R(x,y+1,w,h-3,'#3a2418');for(let i=0;x+3+i*4<x+w-4;i++){const hh=hash(i,7);R(x+3+i*4,y+4+hh*5,3,h-12-hh*5,['#6a2a2a','#2f4a5a','#7a6a3a','#3a4a2a','#5a3a5a','#8a7a6a'][Math.floor(hash(i,3)*6)]);}break;
     case 'n':for(const [a,b] of tiles){R(a*T,b*T+1,T,T-2,'#7c766a');R(a*T,b*T+T-4,T,3,'#5c564c');}
       if(tiles.length===1){X.fillStyle='#cfd6da';ell(x+w/2,y+h/2,10,8);X.fillStyle='#93aeb8';ell(x+w/2,y+h/2,7,5);}
-      else{X.fillStyle='#2b2b2e';for(const [a,b] of [[3,11],[4,11]]){circ(a*T+10,b*T+10,5);circ(a*T+22,b*T+20,5);}}
+      else{X.fillStyle='#cfd6da';ell(3.5*T,11.5*T,10,8);X.fillStyle='#93aeb8';ell(3.5*T,11.5*T,7,5);X.fillStyle='#2b2b2e';for(const dx of [-7,7])for(const dy of [-7,7])circ(1.5*T+dx,12.5*T+dy,4);} // the basin in the top, and the four rings of the range
       break;
     case 's':R(x+2,y+3,w-4,h-6,'#3e5566');R(x+2,y+h-11,w-4,8,'#2e4252');R(x+2,y+3,7,h-6,'#2e4252');R(x+w-9,y+3,7,h-6,'#2e4252');for(let i=1;i<4;i++)R(x+9+i*(w-18)/4,y+5,1,h-16,'rgba(0,0,0,.3)');break;
     case 'u':X.fillStyle='#d7dadd';rr(x+2,y+3,w-4,h-6,12);X.fill();X.fillStyle='#9fc0cc';rr(x+7,y+8,w-14,h-16,9);X.fill();X.fillStyle='#8d969c';circ(x+w-10,y+h/2,3);break;
@@ -1530,6 +1550,7 @@ function furn(c,x,y,w,h,tiles){
       for(let i=0;i<8;i++)R(x+7+i*15,y+11,10,T-17,['#26262c','#a0e0e6','#7a5a3a','#c0392b','#8fd0ff','#ece8de','#efe5cf','#d8b25a'][i]);
       R(x+11,y+3*T-10,48,5,'#ecebe4');R(x+68,y+3*T-10,52,5,'#b9a57c');
       R(x-9,y+T-4,10,4,'#33414f');R(x-9,y+3*T-4,10,4,'#33414f');
+      R(x+w-T-5,y+1.55*T-8,5,16,'#c9a227');X.fillStyle='#7a1712';circ(x+w-T-5,y+1.55*T,4.6);X.fillStyle='#d8342a';circ(x+w-T-5.6,y+1.55*T-.6,3.4); // the red button behind the cab: drop the case
       break;
   }
 }
@@ -1879,10 +1900,170 @@ const SKETCH={ // little drawings taped into the journal
 };
 const CLIP='<svg class="clip" viewBox="0 0 20 52"><path d="M6 46V10a4 4 0 0 1 8 0v32a6 6 0 0 1-12 0V14" fill="none" stroke="#8a8f98" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const pic=k=>SKETCH[k]||ICON[k]||'';
-let planURL='';
-function plan(){ // the floor plan, as if the first team sketched it
-  if(!planURL){try{const c=document.createElement('canvas');c.width=576;c.height=400;c.getContext('2d').drawImage(mapCv,0,0,576,400);planURL=c.toDataURL('image/jpeg',.82);}catch(err){}}
-  return planURL;
+/* The survey plan: the map on the truck wall, and the same sheet in the journal.
+   The designer, 2026-12-24: "i dont think its necessary to show the furniture.. jus the house layout is fine and maybe we dont show anything specific
+   until they actually walk in the house and discover it.. so if they go into a room with a bed.. then on this map in the truck it will show the bed",
+   "labeling the closets isnt necessary.. they just need to exist, we will let the player figure out they are closets", and the old map (the game's own
+   picture, shrunk) was "a bit lack luster". So: the walls of the house printed on old paper, and everything else put in by the team as they find it.
+   A room is bare until one of you has stood in it; then it gets its name, a wash of colour and its furniture. A closet is drawn like any other
+   corner of the house, with a door and no word beside it. */
+const PM=1,PLW=MW+2*PM,PLH=MH+2*PM,PLK=32; // a margin of paper round the map, and how many dots of the sheet go to a tile
+const PLAN_AT={nursery:[5.1,4.2],master:[16.4,5.02],study:[29.6,3.1],hall:[17.5,9.08],kitchen:[6.5,18.8],living:[18.8,19.45],bath:[29,13.85],parlor:[30.2,20.5]}; // where each room's name is written
+const PLAN_WASH={nursery:'86,112,156',master:'150,64,80',study:'150,104,52',hall:'150,110,60',kitchen:'104,118,124',living:'156,96,48',bath:'84,132,154',parlor:'44,112,104'};
+let planCv=null,planKey='',planFonts=0,PLANF=null;
+try{Promise.all([document.fonts.load('700 24px Caveat'),document.fonts.load('20px "Special Elite"')]).then(()=>{planFonts=1;},()=>{planFonts=2;});}catch(err){} // the sheet is drawn again once its lettering has arrived
+function paintPlan(m,k){
+  const Wp=PLW*k,Hp=PLH*k,INK='#3a2a1f',PEN='#263d5e',LEAD='rgba(58,52,46,.9)',RED='#a3263a',PAPER='rgba(250,244,226,.6)',play=G&&!atTitle();
+  const seen=id=>play&&!!G.been[id],hand='"Caveat","Segoe Print","Comic Sans MS",cursive',type='"Special Elite","Courier New",monospace';
+  m.setTransform(1,0,0,1,0,0);m.globalAlpha=1;m.setLineDash([]);
+  // the paper: yellowed, darker toward its edges, foxed, folded in four, and ringed where a mug stood on it
+  m.fillStyle='#e3d4b1';m.fillRect(0,0,Wp,Hp);
+  let g=m.createRadialGradient(Wp*.48,Hp*.44,Hp*.15,Wp*.5,Hp*.5,Wp*.7);g.addColorStop(0,'rgba(255,249,228,.42)');g.addColorStop(1,'rgba(118,88,48,.36)');m.fillStyle=g;m.fillRect(0,0,Wp,Hp);
+  for(let i=0;i<8;i++){const x=hash(i,91)*Wp,y=hash(i,92)*Hp,r=(1.4+hash(i,93)*4)*k;g=m.createRadialGradient(x,y,r*.15,x,y,r);g.addColorStop(0,'rgba(132,98,54,.11)');g.addColorStop(.75,'rgba(132,98,54,.07)');g.addColorStop(1,'rgba(132,98,54,0)');m.fillStyle=g;m.fillRect(x-r,y-r,2*r,2*r);}
+  for(let i=0;i<1100;i++){m.fillStyle=`rgba(86,62,34,${(.05+hash(i,5)*.12).toFixed(3)})`;const s=(.02+hash(i,6)*.05)*k;m.fillRect(hash(i,3)*Wp,hash(i,4)*Hp,s,s);}
+  for(const [v,a] of [[1,Wp*.5],[0,Hp*.5]]){
+    m.fillStyle='rgba(255,250,232,.36)';if(v)m.fillRect(a-.03*k,0,.05*k,Hp);else m.fillRect(0,a-.03*k,Wp,.05*k);
+    m.fillStyle='rgba(84,60,34,.17)';if(v)m.fillRect(a+.02*k,0,.04*k,Hp);else m.fillRect(0,a+.02*k,Wp,.04*k);
+  }
+  m.strokeStyle='rgba(112,80,42,.17)';m.lineWidth=.13*k;m.beginPath();m.arc((PM+15.3)*k,(PM+23.55)*k,1.02*k,.5,5.9);m.stroke();
+  m.strokeStyle='rgba(84,60,34,.3)';m.lineWidth=Math.max(1,.06*k);m.strokeRect(.03*k,.03*k,Wp-.06*k,Hp-.06*k);
+  // from here on, one unit is one tile of the map
+  m.save();m.translate(PM*k,PM*k);m.scale(k,k);m.lineCap='round';m.lineJoin='round';
+  const txt=(s,x,y,size,col,o={})=>{m.save();m.translate(x,y);m.rotate(o.rot||0);m.scale(1/k,1/k);m.font=`${o.w||700} ${Math.round(size*k)}px ${o.f||hand}`;m.textAlign=o.al||'center';m.textBaseline='middle';m.fillStyle=col;m.fillText(s,0,0);m.restore();};
+  const rrp=(x,y,w,h,r)=>{m.beginPath();m.moveTo(x+r,y);m.arcTo(x+w,y,x+w,y+h,r);m.arcTo(x+w,y+h,x,y+h,r);m.arcTo(x,y+h,x,y,r);m.arcTo(x,y,x+w,y,r);m.closePath();};
+  const sk=()=>{m.fillStyle=PAPER;m.fill();m.strokeStyle=LEAD;m.lineWidth=.045;m.stroke();};                                  // a pencilled shape, lifted off the wash under it
+  const out=(lw=.028)=>{m.strokeStyle=LEAD;m.lineWidth=lw;m.stroke();};
+  const ln=(...p)=>{m.beginPath();for(let i=0;i<p.length;i+=4){m.moveTo(p[i],p[i+1]);m.lineTo(p[i+2],p[i+3]);}out();};
+  const dot=(x,y,r,solid)=>{m.beginPath();m.arc(x,y,r,0,6.3);if(solid){m.fillStyle=LEAD;m.fill();}else{m.fillStyle=PAPER;m.fill();out(.03);}};
+  const wall=(x,y)=>x>=0&&y>=0&&x<MW&&y<22&&MAP[y][x]==='#';
+  // the yard: grass in ticks, the gravel stippled, the fence a broken line
+  for(let y=22;y<MH;y++)for(let x=0;x<MW;x++){
+    const c=MAP[y][x];
+    if(c==='g'||c==='h'||c==='r'){m.strokeStyle='rgba(70,98,58,.5)';m.lineWidth=.03;m.beginPath();for(let i=0;i<3;i++){const gx=x+hash(x*5+i,y*3+1)*.86,gy=y+.2+hash(x*7+i,y*11+2)*.8,l=.1+hash(x+i,y)*.1;m.moveTo(gx,gy);m.lineTo(gx+.04,gy-l);m.moveTo(gx+.07,gy);m.lineTo(gx+.13,gy-l*.8);}m.stroke();}
+    else if(c===','){m.fillStyle='rgba(92,78,62,.5)';for(let i=0;i<8;i++){m.beginPath();m.arc(x+hash(x*3+i,y*5+7),y+hash(x*13+i,y+9),.025+hash(i,x+y)*.03,0,6.3);m.fill();}}
+  }
+  m.strokeStyle='rgba(58,42,31,.55)';m.lineWidth=.04;m.setLineDash([.34,.14,.05,.14]);m.beginPath();m.moveTo(.12,22.1);m.lineTo(.12,MH-.12);m.lineTo(MW-.12,MH-.12);m.lineTo(MW-.12,22.1);m.stroke();m.setLineDash([]);
+  // rooms somebody has stood in: a wash of the floor's colour, boards or tiles lightly ruled, the rug
+  for(const r of ROOMS){
+    if(!seen(r.id))continue;
+    m.fillStyle=`rgba(${PLAN_WASH[r.id]},.18)`;m.fillRect(r.x+.06,r.y+.06,r.w-.12,r.h-.12);
+    m.strokeStyle=r.fl==='tile'?'rgba(70,88,96,.2)':'rgba(110,78,44,.17)';m.lineWidth=.02;m.beginPath();
+    if(r.fl==='wood')for(let y=r.y+.5;y<r.y+r.h;y+=.5){m.moveTo(r.x+.1,y);m.lineTo(r.x+r.w-.1,y);}
+    else if(r.fl==='tile'){for(let y=r.y+1;y<r.y+r.h;y++){m.moveTo(r.x+.1,y);m.lineTo(r.x+r.w-.1,y);}for(let x=r.x+1;x<r.x+r.w;x++){m.moveTo(x,r.y+.1);m.lineTo(x,r.y+r.h-.1);}}
+    m.stroke();
+  }
+  for(const [x,y,w,h,c] of RUGS){
+    const r=roomAt(x+w/2,y+h/2);if(!r||!seen(r.id))continue;
+    m.globalAlpha=.22;m.fillStyle=c;rrp(x,y,w,h,.12);m.fill();m.globalAlpha=1;
+    rrp(x,y,w,h,.12);m.strokeStyle='rgba(58,52,46,.6)';m.lineWidth=.035;m.stroke();rrp(x+.2,y+.2,w-.4,h-.4,.08);m.lineWidth=.02;m.stroke();
+  }
+  // the walls, as printed: hatched between two inked lines
+  const P=new Path2D();for(let y=0;y<22;y++)for(let x=0;x<MW;x++)if(MAP[y][x]==='#')P.rect(x,y,1,1);
+  m.fillStyle='rgba(227,212,177,.75)';m.fill(P);m.fillStyle='rgba(74,54,38,.2)';m.fill(P);
+  m.save();m.clip(P);m.strokeStyle='rgba(58,42,31,.5)';m.lineWidth=.03;m.beginPath();for(let d=-22;d<MW;d+=.2){m.moveTo(d,0);m.lineTo(d+22,22);}m.stroke();m.restore();
+  m.strokeStyle=INK;m.lineWidth=.085;m.beginPath();
+  for(let y=0;y<22;y++)for(let x=0;x<MW;x++){
+    if(MAP[y][x]!=='#')continue;
+    if(!wall(x,y-1)){m.moveTo(x,y);m.lineTo(x+1,y);}if(!wall(x,y+1)){m.moveTo(x,y+1);m.lineTo(x+1,y+1);}
+    if(!wall(x-1,y)){m.moveTo(x,y);m.lineTo(x,y+1);}if(!wall(x+1,y)){m.moveTo(x+1,y);m.lineTo(x+1,y+1);}
+  }
+  m.stroke();
+  if(typeof WINS!=='undefined')for(const [wx] of WINS){ // first person has windows in the front wall: three fine lines in the thickness of it
+    const x=Math.floor(wx);m.fillStyle='#e6d8b6';m.fillRect(x+.03,21.2,1.94,.6);m.strokeStyle=INK;m.lineWidth=.03;m.beginPath();
+    for(const y of [21.2,21.5,21.8]){m.moveTo(x,y);m.lineTo(x+2,y);}m.moveTo(x,21);m.lineTo(x,22);m.moveTo(x+2,21);m.lineTo(x+2,22);m.stroke();
+  }
+  // every door, drawn the way plans draw them: the leaf standing open and the arc it swings through
+  m.strokeStyle=INK;
+  const leaf=(hx,hy,ex,ey,a0,a1,acw,lw=.055)=>{m.lineWidth=lw;m.beginPath();m.moveTo(hx,hy);m.lineTo(ex,ey);m.stroke();m.lineWidth=.022;m.beginPath();m.arc(hx,hy,.88,a0,a1,acw);m.stroke();};
+  for(const d of DOORS){
+    const {x,y}=d;
+    if(d.k==='closet'){const s=d.hs>0,hy=s?y+.94:y+.06;m.lineWidth=.06;m.beginPath();m.moveTo(x,y+.06);m.lineTo(x,y+.94);m.stroke();m.lineWidth=.022;m.beginPath();m.arc(x,hy,.88,s?-Math.PI/2:Math.PI/2,Math.PI,s);m.stroke();}
+    else if(d.ns){const into=d.k!=='front'&&(roomAt(x+.5,y+1.5)||{id:'hall'}).id!=='hall'?1:-1;leaf(x+.06,y+.5,x+.06,y+.5+into*.88,0,into*Math.PI/2,into<0,d.k==='front'?.075:.055);}
+    else leaf(x+.5,y+.06,x+1.38,y+.06,Math.PI/2,0,true);
+  }
+  { // the step at the front door
+    const f=DOORS[FRONT];if(f){m.lineWidth=.03;m.strokeStyle=INK;m.strokeRect(f.x-.1,f.y+1,1.2,.2);}
+  }
+  // what is in each room somebody has stood in, pencilled over the print
+  if(!PLANF){
+    PLANF=[];const sn=new Set();
+    for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+      const c=MAP[y][x];if('.#DCTg,r'.includes(c)||sn.has(x+y*MW))continue;
+      const tiles=[],st=[[x,y]];sn.add(x+y*MW);
+      while(st.length){const [a,b]=st.pop();tiles.push([a,b]);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy;if(tile(nx,ny)===c&&!sn.has(nx+ny*MW)){sn.add(nx+ny*MW);st.push([nx,ny]);}}}
+      let x0=MW,y0=MH,x1=0,y1=0;for(const [a,b] of tiles){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);}
+      PLANF.push({c,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,tiles,room:(roomAt(x0+.5,y0+.5)||{}).id});
+    }
+  }
+  for(const f of PLANF){
+    const {c,x,y,w,h}=f;
+    if(!f.room||!seen(f.room))continue;
+    switch(c){
+      case 'b':rrp(x+.08,y+.06,w-.16,h-.14,.1);sk();rrp(x+.3,y+.24,(w-.8)/2,.56,.1);sk();rrp(x+w/2+.1,y+.24,(w-.8)/2,.56,.1);sk();ln(x+.08,y+h*.42,x+w-.08,y+h*.42,x+.08,y+h*.42+.14,x+w-.08,y+h*.42+.14);break;
+      case 'c':{rrp(x+.1,y+.1,w-.2,h-.2,.08);sk();rrp(x+.26,y+.26,w-.52,h-.52,.06);out();const a=[];for(let i=x+.3;i<x+w-.25;i+=.2)a.push(i,y+.1,i,y+.26,i,y+h-.26,i,y+h-.1);ln(...a);break;}
+      case 't':rrp(x+.1,y+.1,w-.2,h-.2,.07);sk();
+        if(w*h<=1){dot(x+.5,y+.5,.17);dot(x+.5,y+.5,.06,1);}
+        else if(h>=2){dot(x+w*.3,y+h*.35,.17);dot(x+w*.7,y+h*.65,.17);}
+        else if(w>=3){rrp(x+.32,y+.28,.42,.34,.02);out(.025);dot(x+w-.45,y+.5,.15);}
+        break;
+      case 'k':{m.beginPath();m.rect(x+.02,y+.05,w-.04,h-.14);sk();const a=[];for(let i=0;x+.12+i*.13<x+w-.08;i++)a.push(x+.12+i*.13,y+.14+hash(i,7)*.2,x+.12+i*.13,y+h-.18);ln(...a);break;}
+      case 'n':{
+        const In=(a,b)=>f.tiles.some(t=>t[0]===a&&t[1]===b),e=[];
+        m.beginPath();for(const [a,b] of f.tiles)m.rect(a,b,1,1);m.fillStyle=PAPER;m.fill();
+        for(const [a,b] of f.tiles){if(!In(a,b-1))e.push(a,b+.03,a+1,b+.03);if(!In(a,b+1))e.push(a,b+.97,a+1,b+.97);if(!In(a-1,b))e.push(a+.03,b,a+.03,b+1);if(!In(a+1,b))e.push(a+.97,b,a+.97,b+1);}
+        m.beginPath();for(let i=0;i<e.length;i+=4){m.moveTo(e[i],e[i+1]);m.lineTo(e[i+2],e[i+3]);}out(.045);
+        const bx=f.tiles.length===1?x+.5:3.5,by=f.tiles.length===1?y+.5:11.5;m.beginPath();m.ellipse(bx,by+.04,.3,.24,0,0,6.3);out(.03);dot(bx,by-.3,.045,1); // a basin and its tap
+        if(f.tiles.length>1)for(const dx of [-.22,.22])for(const dy of [-.22,.22]){m.beginPath();m.arc(1.5+dx,12.5+dy,.12,0,6.3);out(.03);}               // the four rings of the range
+        break;}
+      case 's':{rrp(x+.06,y+.1,w-.12,h-.2,.1);sk();const a=[x+.3,y+h-.36,x+w-.3,y+h-.36,x+.3,y+.1,x+.3,y+h-.1,x+w-.3,y+.1,x+w-.3,y+h-.1];for(let i=1;i<4;i++)a.push(x+.3+i*(w-.6)/4,y+.14,x+.3+i*(w-.6)/4,y+h-.36);ln(...a);break;}
+      case 'u':rrp(x+.08,y+.1,w-.16,h-.2,.42);sk();rrp(x+.28,y+.3,w-.56,h-.6,.3);out(.03);dot(x+w-.5,y+h/2,.07,1);ln(x+.5,y+h/2-.12,x+.5,y+h/2+.12);break;
+      case 'p':{m.beginPath();m.rect(x+.04,y+.06,w-.08,h-.2);sk();m.beginPath();m.rect(x+.1,y+h-.44,w-.2,.3);m.fillStyle='rgba(255,252,240,.85)';m.fill();out(.03);
+        const a=[];for(let i=1;x+.1+i*.1<x+w-.14;i++)a.push(x+.1+i*.1,y+h-.44,x+.1+i*.1,y+h-.14);ln(...a);
+        m.lineWidth=.055;m.strokeStyle=LEAD;m.beginPath();for(let i=1;x+.1+i*.1<x+w-.14;i++)if(i%7!==3&&i%7!==0){m.moveTo(x+.1+i*.1,y+h-.42);m.lineTo(x+.1+i*.1,y+h-.28);}m.stroke();break;}
+      case 'f':m.beginPath();m.rect(x-.06,y,w+.12,h*.62);sk();m.beginPath();m.rect(x+.28,y+.1,w-.56,h*.52);m.fillStyle='rgba(58,42,31,.6)';m.fill();ln(x-.2,y+h*.62+.12,x+w+.2,y+h*.62+.12);break;
+    }
+  }
+  if(seen('hall')){dot(CLOCK.x,CLOCK.y,.15);ln(CLOCK.x,CLOCK.y,CLOCK.x,CLOCK.y-.1,CLOCK.x,CLOCK.y,CLOCK.x+.07,CLOCK.y+.03);}
+  // outside, in plain sight from the start: the headstone and its grave, and the truck with its back doors open
+  rrp(12.3,22.2,.4,.56,.16);sk();ln(12.5,22.3,12.5,22.64,12.4,22.42,12.6,22.42);
+  m.setLineDash([.09,.07]);m.beginPath();m.ellipse(GRAVE.x,GRAVE.y+.08,.36,.5,0,0,6.3);out(.03);m.setLineDash([]);
+  m.fillStyle='rgba(234,222,192,.94)';m.strokeStyle=INK;m.lineWidth=.06;rrp(24,22.06,4.06,2.9,.08);m.fill();m.stroke();rrp(28.06,22.24,.86,2.54,.26);m.fill();m.stroke();
+  m.lineWidth=.03;m.beginPath();m.moveTo(28.6,22.52);m.lineTo(28.6,24.5);m.moveTo(24.06,22.96);m.lineTo(28,22.96);m.stroke();
+  m.lineWidth=.06;m.beginPath();m.moveTo(24,22.1);m.lineTo(24,22.96);m.moveTo(24,24.94);m.lineTo(23.08,24.94);m.stroke();
+  txt('truck',26,22.52,.6,PEN,{rot:-.02});
+  // the names, in the team's own hand
+  for(const r of ROOMS)if(seen(r.id)){const [x,y]=PLAN_AT[r.id];txt(r.name[0].toUpperCase()+r.name.slice(1),x,y,1,PEN,{rot:(hash(r.x,r.y)-.5)*.07});}
+  // the cold spot, ringed twice in red pencil
+  if(play&&G.lairKnown){
+    const h=G.heart;m.strokeStyle='rgba(163,38,58,.82)';m.lineWidth=.07;
+    for(const [rx,ry,rot,a0] of [[1.22,1.02,.2,.3],[1.3,1.1,-.25,3.4]]){m.beginPath();m.ellipse(h.x,h.y,rx,ry,rot,a0,a0+6);m.stroke();}
+    txt('cold spot',h.x,h.y-1.42,.8,RED,{rot:-.05});
+  }
+  // the title block and the north point
+  {
+    const s=play?(G.story&&!G.known?'THE HOUSE ON '+STORIES[G.story].place.toUpperCase():'THE HOUSE OF '+G.name):'THE HOUSE';
+    m.fillStyle='rgba(234,222,192,.88)';m.fillRect(.5,22.5,10.6,2.1);m.strokeStyle=INK;m.lineWidth=.05;m.strokeRect(.5,22.5,10.6,2.1);m.lineWidth=.02;m.strokeRect(.6,22.6,10.4,1.9);
+    txt(s,.9,23.12,.5,INK,{f:type,w:400,al:'left'});txt('Ground floor. Filled in as the team finds it.',.9,23.72,.33,INK,{f:type,w:400,al:'left'});txt('From the deeds. Not to scale.',.9,24.2,.27,'rgba(58,42,31,.65)',{f:type,w:400,al:'left'});
+    const cx=32.6,cy=23.8;m.strokeStyle=INK;m.lineWidth=.03;m.beginPath();m.arc(cx,cy,.6,0,6.3);m.moveTo(cx,cy+.6);m.lineTo(cx,cy);m.moveTo(cx-.6,cy);m.lineTo(cx+.6,cy);m.stroke();
+    m.beginPath();m.moveTo(cx,cy-.84);m.lineTo(cx+.16,cy);m.lineTo(cx,cy-.14);m.lineTo(cx-.16,cy);m.closePath();m.fillStyle=INK;m.fill();txt('N',cx,cy-1.12,.42,INK,{f:type,w:400});
+  }
+  m.restore();
+  for(const px of [.55*k,Wp-.55*k]){ // two pins hold it to the board
+    const py=.55*k,r=.2*k;m.fillStyle='rgba(0,0,0,.3)';m.beginPath();m.arc(px+r*.3,py+r*.45,r,0,6.3);m.fill();
+    g=m.createRadialGradient(px-r*.3,py-r*.35,r*.1,px,py,r);g.addColorStop(0,'#f0c9a0');g.addColorStop(.5,'#b0403a');g.addColorStop(1,'#6e1c1a');m.fillStyle=g;m.beginPath();m.arc(px,py,r,0,6.3);m.fill();
+  }
+}
+function plan(){ // paints the sheet again only when something on it has changed, and hands it to the page as the picture behind every .planbg
+  const play=G&&!atTitle(),key=play?[G.cid,ROOMS.map(r=>G.been[r.id]?1:0).join(''),G.lairKnown?G.heart.x.toFixed(1)+','+G.heart.y.toFixed(1):'',G.known?1:0,planFonts].join('|'):'-'+planFonts;
+  if(key===planKey&&planCv)return planCv;
+  planKey=key;
+  try{
+    if(!planCv){planCv=document.createElement('canvas');planCv.width=PLW*PLK;planCv.height=PLH*PLK;}
+    paintPlan(planCv.getContext('2d'),PLK);
+    let st=$('planCss');if(!st){st=document.createElement('style');st.id='planCss';document.head.appendChild(st);}
+    st.textContent=`.planbg{background-image:url(${planCv.toDataURL('image/jpeg',.86)})}`;
+  }catch(err){}
+  return planCv;
 }
 function entryData(k){ // a clue that this kind of spirit has no use for says so, once you know what it is
   const d=entryRaw(k),w={letter:'letter',locket:'keepsake',music:'song',confession:'truth',remains:'burial',floorboard:'burial'}[k.split(':')[1]];
@@ -1952,10 +2133,10 @@ function journalHTML(){
     L=`<h3>What ${the(G.type)} might want</h3>${opts.slice(0,2).map(card).join('')}`;
     R=`<h3>&nbsp;</h3>${card(opts[2])}<p class="hunch">${left.length===1?`It must be ${NEEDS[left[0]].n.toLowerCase()}.`:left.length?`${left.length} still possible. Keep looking.`:'Nothing fits. Check the boxes on the Findings page.'}</p><p class="hint">${t.name} never wants ${listNeeds(never.map(x=>NEEDS[x].n.toLowerCase()))}.</p>`;
   }else{
-    const r=G.lairKnown?lairRoom():null,pct=(v,m)=>(v/m*100).toFixed(2)+'%';
+    const r=G.lairKnown?lairRoom():null;plan();
     if(two)L=`<div class="memo">${CLIP}<h4>FILE: ${t.name.toUpperCase()}</h4>${G.story?story().file.map(x=>`<p><b>${x}</b></p>`).join(''):''}<p>${t.kind}. ${t.story}</p><ul>${t.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p>It only ever wants one of three things: ${listNeeds(t.wants.map(x=>NEEDS[x].n.toLowerCase()))}. Which one is your job.</p></div>`;
     else L=`<div class="memo">${CLIP}<h4>FIELD NOTES: ${G.known?t.name.toUpperCase():'UNKNOWN'}</h4>${G.known?`<p>It is ${the(G.type)}. The full file is on the whiteboard in the truck, with the tools for part two.</p>`:`<p>Nobody knows what haunts this house. Four kinds of spirit linger in places like it, and each has habits it cannot help.</p><ul>${TYPE_KEYS.map(x=>`<li>${TYPES[x].name}: ${TYPES[x].habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}.</li>`).join('')}</ul><p>Two habits witnessed will name it. Then come back to the truck.</p>`}</div>`;
-    R=`<h3>The house</h3><div class="plan"><img alt="Floor plan of the house" src="${plan()}">${r?`<span class="ring" style="left:${pct(r.x-.5,MW)};top:${pct(r.y-.5,MH)};width:${pct(r.w+1,MW)};height:${pct(r.h+1,MH)}"></span>`:''}<span class="xm" style="left:${pct(23.2,MW)};top:${pct(21.6,MH)}">truck</span></div><div class="ob">${houseOf()}.</div><div class="ob">${r?`It lingers in the ${r.name}, circled.`:'We still do not know which room it keeps to.'}</div><div class="mn">Its mood: ${G.peace?'at peace':STAGES[G.stage].toLowerCase()}. ${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far.</div>`;
+    R=`<h3>The house</h3><div class="plan"><div class="planbg" role="img" aria-label="Floor plan of the house"></div></div><div class="ob">${houseOf()}.</div><div class="ob">${r?`It lingers in the ${r.name}: the cold spot is ringed in red.`:'We still do not know which room it keeps to.'}</div><div class="mn">Its mood: ${G.peace?'at peace':STAGES[G.stage].toLowerCase()}. ${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far.</div>`;
   }
   const tabs=['Findings',two?(G.story?'Who it was':'Wants'):'What it is','Report'].map((x,i)=>`<button class="jtab t${i}${i===tab?' on':''}" data-act="jtab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
   return `<div class="jb"><div class="jsp"><section class="jpg l">${L}</section><section class="jpg r">${R}</section></div><div class="jtabs">${tabs}<button class="jtab tc" data-act="closeJournal">Close (J)</button></div></div>`;
@@ -2002,13 +2183,14 @@ function truckGear(){
   return `<p class="small" style="text-align:center">Each of you can carry three things. Clues you find go in your satchel and never take a hand. ${G.briefed?'Anything the job needs is always here, so come back whenever you run low.':'The recorder, the spirit board and the lantern are for asking what it wants: they come out once you know what it is.'}</p>
     <div class="tk"><div><h3>Gear</h3>${gear}</div><div>${hands}${stash}</div></div>`;
 }
-/* inside the truck: the gear, the plan on the whiteboard, and the map on the wall.
+/* inside the truck: the gear, the plan on the whiteboard, and the map on the wall. Each is what you walked up to and nothing else:
+   there are no tabs to flip between them, and the key that opened it steps back from it ("if E views it, E exits it").
    For now it tells you everything, so the game can be learned. Harder settings can take pieces of it away later. */
 function truckHTML(){
   const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap(),ptitle=G.briefed?`The file on ${the(G.type)}`:'The plan';
-  const tabs=['Gear','The plan','The map'].map((x,i)=>`<button class="segb${i===tab?' on':''}" data-act="ttab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
-  return `<div class="scr truck"><h2>${['The gear shelves',ptitle,'The map'][tab]}</h2><div class="seg ttabs" role="group" aria-label="The truck">${tabs}</div>${body}
-    <p style="text-align:center"><button class="btn" data-act="closeTruck">Step back</button>${guest()?'':`<button class="btn ghost" data-act="leave">${G.leaveArm?'Really abandon the job?':'Abandon the job'}</button>`}</p></div>`;
+  const key=G.coop&&!G.online?`${kb('E')} or ${kb('.')}`:PADS[ME]&&padUsed[ME]?kb('B'):kb('E');
+  return `<div class="scr truck">${tab<2?`<h2>${['The gear shelves',ptitle][tab]}</h2>`:''}${body}
+    <p class="back"><button class="backb" data-act="closeTruck">${key} Step back</button></p></div>`;
 }
 function roomOf(k){const it=G.items.find(x=>x.k===k);return it?where(it.x,it.y):'';}
 function howToGive(need){ // the last step, spelled out: what to fetch, from where, and where to take it
@@ -2072,8 +2254,7 @@ function coach(){ // the plan on the whiteboard: every step, which are done, and
 const coachTitle=()=>G.briefed?TYPES[G.type].name.toUpperCase():'WHAT IS IT?'; // the heading on the whiteboard
 function truckPlan(){
   const st=coach(),now=st.findIndex(x=>!x.done),steps=`<ol class="steps">${st.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><b>${x.t}</b>${x.d}</li>`).join('')}</ol>`;
-  const closets=DOORS.filter(d=>d.k==='closet').map(d=>(roomAt(d.x,d.y)||{name:''}).name).filter(Boolean);
-  const hunts=`When it hunts, the front door slams shut and it searches room by room. It does not know where you are: stay out of its sight, shut doors behind you, or shut yourself in a closet. There is one in the ${listNeeds(closets)}. It cannot leave the house.`;
+  const hunts=`When it hunts, the front door slams shut and it searches room by room. It does not know where you are: stay out of its sight, shut doors behind you, or shut yourself in a closet. It cannot leave the house.`; // where the closets are is for the team to find
   const odds=['Hunts are unlikely yet.','It may start to hunt.','Expect hunts.','It hunts often now.','It will not stop hunting.'][G.stage];
   if(!G.briefed){
     const fit=TYPE_KEYS.filter(typeFits);
@@ -2099,20 +2280,18 @@ function truckPlan(){
     <h3>The three things it can want</h3><div class="table">${chart}</div><p class="small" style="margin:.5em 0 0">Each want shows exactly three signs. Gold signs are found, struck ones are ruled out, faded rows no longer fit.</p>
     <div class="warnbox">${mood}<br>${hunts}</div></div></div>`;
 }
-function truckMap(){
-  const pct=(v,m)=>(v/m*100).toFixed(1)+'%',pos=(x,y)=>`left:${pct(x,MW)};top:${pct(y,MH)}`,r=G.lairKnown?lairRoom():null;
+function truckMap(){ // the sheet pinned to the truck wall, with a pin for each of you and a slip for each tool left listening; beside it, two notes
+  plan();
+  const pct=v=>(v*100).toFixed(1)+'%',pos=(x,y)=>`left:${pct((x+PM)/PLW)};top:${pct((y+PM)/PLH)}`;
   let m='';
-  for(const q of ROOMS)if(q.id!=='hall'&&!G.been[q.id])m+=`<i class="un" style="${pos(q.x,q.y)};width:${pct(q.w,MW)};height:${pct(q.h,MH)}"></i>`;
-  if(r)m+=`<i class="lair" style="${pos(r.x-.3,r.y-.3)};width:${pct(r.w+.6,MW)};height:${pct(r.h+.6,MH)}"></i><i class="tag" style="${pos(G.heart.x,G.heart.y)}">cold spot</i>`;
-  for(const d of DOORS)if(d.k==='closet')m+=`<i class="tag c" style="${pos(d.x+.5,d.y+.5)}">closet</i>`;
-  for(const it of G.items)if(it.k==='recorder'||it.k==='board')m+=`<i class="tag g" style="${pos(it.x,it.y)}">${it.k}${it.res===1?' \u2713':it.res===-1?' \u2717':''}</i>`;
+  for(const it of G.items)if(it.k==='recorder'||it.k==='board')m+=`<i class="tag" style="${pos(it.x,it.y)}">${it.k}${it.res===1?' \u2713':it.res===-1?' \u2717':''}</i>`;
   for(const p of G.ps)m+=`<i class="me p${p.i}" style="${pos(p.x,p.y)}" title="${pname(p)}"></i>`;
-  const h=G.hist,n=Math.max(h.length,24),pts=h.map((v,i)=>`${(i/(n-1)*300).toFixed(1)},${(88-v*.8).toFixed(1)}`).join(' ');
-  const graph=`<svg class="ugraph" viewBox="0 0 300 96" role="img" aria-label="Its unrest over time">${[25,50,75].map(v=>`<line x1="0" x2="300" y1="${88-v*.8}" y2="${88-v*.8}" stroke="#2a2c39"/>`).join('')}${STAGES.map((s,i)=>`<text x="4" y="${85-i*20}" fill="#6b6878" font-size="8">${s}</text>`).join('')}<polyline points="${pts}" fill="none" stroke="#f2b347" stroke-width="2"/></svg>`;
+  const h=G.hist,n=Math.max(h.length,24),pts=h.map((v,i)=>`${(i/(n-1)*200).toFixed(1)},${(88-v*.8).toFixed(1)}`).join(' ');
+  const graph=`<svg class="ugraph" viewBox="0 -8 200 104" role="img" aria-label="Its unrest over time">${[0,25,50,75,100].map(v=>`<line x1="0" x2="200" y1="${88-v*.8}" y2="${88-v*.8}" stroke="rgba(70,110,150,.32)"/>`).join('')}${Array.from({length:10},(_,i)=>`<line y1="-8" y2="96" x1="${i*20+10}" x2="${i*20+10}" stroke="rgba(70,110,150,.16)"/>`).join('')}${STAGES.map((s,i)=>`<text x="4" y="${85-i*20}" fill="#5a4b3a" font-size="9.5" font-family="'Special Elite','Courier New',monospace">${s}</text>`).join('')}<polyline points="${pts}" fill="none" stroke="#a3263a" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const who=G.ps.map(p=>`<div class="m"><span>${G.coop?pname(p):'Resolve'}</span><div class="bar"><i style="width:${Math.round(p.res)}%"></i></div><small>${p.down?'taken':p.hidden?'hiding':inZone(p.x,p.y)?'at the truck':(roomAt(p.x,p.y)||{name:p.y>=21.2?'yard':'doorway'}).name}</small></div>`).join('');
-  return `<div class="tk"><div><h3>The house</h3><div class="tmap"><img alt="Floor plan of the house" src="${plan()}">${m}</div>
-    <div class="legend"><span><i></i>${G.coop?'Player 1':'You'}</span>${G.coop?'<span><i style="background:var(--blue)"></i>Player 2</span>':''}<span>Hatched: nobody has looked in there</span>${r?'<span>Dashed: where it lingers</span>':''}</div></div>
-    <div><h3>Its unrest so far</h3>${graph}<p class="small" style="margin:.4em 0 .9em">${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p><h3>The team</h3>${who}</div></div>`;
+  return `<div class="tk mapk"><div><div class="tmap planbg" role="img" aria-label="Floor plan of the house">${m}</div>
+    <div class="legend"><span><i></i>${G.coop?'Player 1':'You'}</span>${G.coop?'<span><i style="background:var(--blue)"></i>Player 2</span>':''}${ROOMS.some(q=>!G.been[q.id])?'<span>A room stays blank until one of you has stood in it.</span>':''}${G.lairKnown?'<span>Ringed in red: where it lingers</span>':''}</div></div>
+    <div><div class="pinned"><h3>Its unrest so far</h3>${graph}<p>${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p></div><div class="pinned"><h3>The team</h3>${who}</div></div></div>`;
 }
 const SCREENS={
   title:()=>{const done=TYPE_KEYS.flatMap(k=>[BEST[k]?`${TYPES[k].name} ${fmt(BEST[k])}`:'',BEST[k+'-2']?`${TYPES[k].name}, co-op ${fmt(BEST[k+'-2'])}`:'']).filter(Boolean);return `<div class="scr">
@@ -2144,13 +2323,13 @@ const SCREENS={
   journal:journalHTML,
   pause:()=>`<div class="scr"><h2>${NET.on?'Controls':'Paused'}</h2><p class="lede">${NET.on?'Online, the house does not wait. Your partner is still in there.':'The house waits for you.'}</p>
     <div class="pk"><div><h3 class="c1">${G.coop&&!G.online?'Player 1':'Controls'}</h3><dl>${keyRows(KEYS_P1(!G.coop||G.online))}</dl></div>${G.coop&&!G.online?`<div><h3 class="c2">Player 2</h3><dl>${keyRows(KEYS_P2)}</dl></div>`:''}</div>
-    <button class="btn" data-act="resume">Resume</button>${guest()?'':'<button class="btn ghost" data-act="title">Abandon the case</button>'}</div>`,
+    <button class="btn" data-act="resume">Resume</button>${guest()?'':'<button class="btn ghost" data-act="drop">Drop the case</button>'}</div>`,
   win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} was ${the(G.type)}, and wanted ${NEEDS[G.need].want.toLowerCase()}. You gave it.</p>
     <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${fmt(s.named)}</b><span>To name it (${Math.round(s.named/Math.max(1,s.time)*100)}% of the job)</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`;},
   lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>${G.known?'':'You never learned what it was. '}It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`,
-  fail:()=>`<div class="scr"><h2>Job abandoned</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It was ${the(G.type)}. It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
+  fail:()=>`<div class="scr"><h2>Case dropped</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It was ${the(G.type)}. It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the board</button>')}</div>`,
 };
 function screen(k){
@@ -2159,7 +2338,7 @@ function screen(k){
   o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
 }
-function enterHouse(){G.mode='play';screen(null);say('You are inside the truck. Press E at the shelves for gear, at the whiteboard for the plan, and at the wall map for the house.','gold',10);}
+function enterHouse(){G.mode='play';screen(null);say('You are inside the truck. Press E at the shelves for gear, at the whiteboard for the plan, and at the map for the house. E again steps back.','gold',10);}
 function toTitle(){G=newGame(pick(Object.keys(TYPES)),'title');screen('title');}
 function pause(){G.mode='pause';screen('pause');}
 function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
@@ -2167,7 +2346,7 @@ $('ovl').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   ainit();
   const act=b.dataset.act,pi=+b.dataset.p||0;
-  if(guest()&&['case','retry','title','players','leave'].includes(act)){if(act==='leave')say('Only the host can abandon the job.');return;} // the host decides those
+  if(guest()&&['case','retry','title','players','drop'].includes(act))return; // the host decides those
   if(act==='players'){OPT.coop=b.dataset.n==='2';screen('title');const nb=$('ovl').querySelector(`[data-n="${b.dataset.n}"]`);if(nb)nb.focus({preventScroll:true});}
   else if(act==='case'){
     const gi=$('optGentle'),fi=$('optFlicker');if(gi)OPT.gentle=gi.checked;if(fi)OPT.flicker=fi.value;
@@ -2176,12 +2355,11 @@ $('ovl').addEventListener('click',e=>{
   }else if(act==='enter')enterHouse();
   else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
   else if(act==='jtab')jtab(+b.dataset.t,true);
-  else if(act==='ttab'){G.ttab=+b.dataset.t;screen('truck');}
   else if(act==='sign'){const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';screen('journal');}
   else if(act==='take'){takeGear(b.dataset.k,pi);screen('truck');}
   else if(act==='stow'){stow(pi,+b.dataset.s);screen('truck');}
   else if(act==='unstash'){unstash(+b.dataset.i,pi);screen('truck');}
-  else if(act==='leave'){if(!G.leaveArm){G.leaveArm=true;screen('truck');}else{G.mode='fail';screen('fail');}}
+  else if(act==='drop'){G.mode='fail';screen('fail');}
   else if(act==='title')toTitle();
   else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(pick(TYPE_KEYS));screen('brief');} // a new house, and nobody knows what is in it
   else netClick(act);
@@ -2197,9 +2375,8 @@ addEventListener('keydown',e=>{
   if(!G)return;
   if(e.target.closest&&e.target.closest('input,select,textarea'))return;
   const code=e.code;
-  if(G.mode==='note'&&['KeyE','Escape','Enter','Space','Period'].includes(code)){e.preventDefault();G.mode='play';screen(null);return;}
-  if(G.mode==='truck'&&code==='Escape'){e.preventDefault();G.mode='play';screen(null);return;}
-  if(G.mode==='truck'&&/^Digit[123]$/.test(code)){e.preventDefault();G.ttab=+code.slice(5)-1;screen('truck');return;}
+  if(G.mode==='note'&&['KeyE','Escape','Enter','Space','Period'].includes(code)){e.preventDefault();if(!e.repeat){G.mode='play';screen(null);}return;}
+  if(G.mode==='truck'&&['KeyE','Escape','Period'].includes(code)){e.preventDefault();if(!e.repeat){G.mode='play';screen(null);}return;} // the key that opened it steps back from it (a key held down does not count twice)
   if(G.mode==='journal'){
     if(code==='Escape'||code==='KeyJ'){e.preventDefault();G.mode='play';screen(null);}
     else if(['ArrowRight','KeyD','KeyE'].includes(code)){e.preventDefault();jtab(1);}
@@ -2243,7 +2420,7 @@ addEventListener('keydown',e=>{
   }
 });
 addEventListener('keyup',e=>{K[e.code]=false;});
-addEventListener('blur',()=>{for(const k in K)K[k]=false;if(G&&G.mode==='play')pause();});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;}); // looking at another window lets go of the keys and nothing more: the house does not pause for it (the designer, 2026-12-24)
 $('stage').addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*MW;mouse.y=(e.clientY-r.top)/r.height*MH;mouse.on=true;padUsed[0]=false;});
 cv.addEventListener('mousedown',e=>{if(G&&G.mode==='play'&&e.button===0){e.preventDefault();ainit();useItem(ME);}});
 cv.addEventListener('wheel',e=>{if(G&&G.mode==='play'){e.preventDefault();cycle(ME,e.deltaY>0?1:-1);}},{passive:false});
@@ -2255,7 +2432,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
    Walls and shut doors muffle whatever is behind them. And each floor sounds like itself underfoot. */
 const A={c:null},SND={occ:0,far:0,k:1}; // SND: is a wall between you and the sound being made, how far off is it, and how loud this kind of sound is mixed
 // The mixing desk: how loud each kind of sound is against the others (measured by rendering each one and reading its peak).
-const MIX={step:7,creak:1.3,whoosh:7,snuff:2.5,match:2.5,quill:2,buzz:3,whisper:2,murmur:1.5,breathe:2.5,hum:2.5,shut:1.5,scratch:1.5,slide:2,tear:1.5,crash:1.8,splash:1.5,shriek:1.4,sting:1.3,chime:1.5,bell:2,croon:1.3,slam:2,song:1.8,win:1.3,note:1.8,tread:.8};
+const MIX={step:5,creak:1.3,whoosh:7,snuff:2.5,match:2.5,quill:2,buzz:3,whisper:2,murmur:1.5,breathe:2.5,hum:2.5,shut:1.5,scratch:1.5,slide:2,tear:1.5,crash:1.8,splash:1.5,shriek:1.4,sting:1.3,chime:1.5,bell:2,croon:1.3,slam:2,song:1.8,win:1.3,note:1.8,tread:.8};
 const AT={clk:0,pop:0,creak:9,tick:1,tk:0,cr:[.4,1.1,1.9],owl:20,gs:0,title:1.5,ti:0,ft:0,gust:0,drip:6};
 const CLOCK={x:20.5,y:8.15},CRICK=[[3.5,24.4,4380],[16.5,24.7,4620],[33,23.6,4150]],DRIP={x:33.5,y:11.6};
 const VOW={m:[[280,5,1],[1050,7,.1],[2300,7,.04]],u:[[340,6,1],[760,7,.28],[2500,7,.05]],o:[[460,6,1],[840,7,.5],[2700,7,.08]],a:[[780,6,1],[1180,7,.6],[2800,7,.16]],e:[[520,6,1],[1800,8,.45],[2600,8,.2]],i:[[310,6,1],[2200,9,.35],[2950,8,.2]]};
@@ -2375,14 +2552,14 @@ function pv(x,y){ // left or right, and how loud, for a sound at a place. It als
 }
 const surf=(x,y)=>{const t=tile(Math.floor(x),Math.floor(y));if(t==='T')return 'metal';if(y>=22)return t===','?'gravel':'grass';const r=roomAt(x,y);return r?r.fl:'wood';}; // what is underfoot
 const sfx={
-  step(run,p){ // every floor has its own footfall
-    const [pn,v]=pv(p.x,p.y),k=(run?1.5:1)*v,s=surf(p.x,p.y),j=.9+Math.random()*.2;
-    if(s==='carpet')noise(.11,{g:.03*k,ft:'lowpass',f:230*j,pan:pn,wet:.04,att:.012,deep:1});
-    else if(s==='tile'){noise(.035,{g:.05*k,ft:'bandpass',f:2100*j,q:1.6,pan:pn,wet:.22});noise(.06,{g:.042*k,ft:'lowpass',f:300,pan:pn,wet:.15});}
-    else if(s==='grass'){noise(.13,{g:.022*k,ft:'highpass',f:2600*j,pan:pn,wet:0,att:.02});noise(.07,{g:.02*k,ft:'lowpass',f:200,pan:pn,wet:0,deep:1});}
-    else if(s==='gravel'){for(let i=0;i<4;i++)noise(.03,{g:.03*k,ft:'bandpass',f:rand(1400,4200),q:2.2,pan:pn,wet:0,at:i*.022+rand(0,.012)});}
-    else if(s==='metal'){tone(165*j,.16,{type:'triangle',g:.03*k,f2:150,pan:pn,wet:.3});noise(.04,{g:.03*k,ft:'bandpass',f:1300,q:1.2,pan:pn,wet:.3});}
-    else{noise(.075,{g:.08*k,ft:'lowpass',f:330*j,pan:pn,wet:.1,deep:1});noise(.02,{g:.03*k,ft:'bandpass',f:1500*j,q:1.4,pan:pn,wet:.1});if(Math.random()<.07)rasp(.28,{g:.004*k,pan:pn,f:38,f2:52,bf:700,bf2:820});}
+  step(run,p){ // every floor has its own footfall. The designer, 2026-12-24: "walking has to be very subtle and ambient": a soft, dull pat with a slow start, no click on top
+    const [pn,v]=pv(p.x,p.y),k=(run?1.3:1)*v,s=surf(p.x,p.y),j=.88+Math.random()*.24,q=.8+Math.random()*.4; // no two alike, in pitch or in weight
+    if(s==='carpet')noise(.12,{g:.024*k*q,ft:'lowpass',f:170*j,pan:pn,wet:.04,att:.02,deep:1});
+    else if(s==='tile'){noise(.09,{g:.03*k*q,ft:'lowpass',f:240*j,pan:pn,wet:.14,att:.014,deep:1});noise(.03,{g:.006*k*q,ft:'bandpass',f:1100*j,q:1,pan:pn,wet:.2,att:.008});}
+    else if(s==='grass'){noise(.14,{g:.009*k*q,ft:'bandpass',f:1500*j,q:.6,pan:pn,wet:0,att:.035});noise(.09,{g:.016*k*q,ft:'lowpass',f:170,pan:pn,wet:0,att:.02,deep:1});}
+    else if(s==='gravel'){for(let i=0;i<3;i++)noise(.04,{g:.009*k*q,ft:'bandpass',f:rand(800,2000),q:1.4,pan:pn,wet:0,att:.01,at:i*.03+rand(0,.015)});noise(.08,{g:.014*k*q,ft:'lowpass',f:200,pan:pn,wet:0,att:.015,deep:1});}
+    else if(s==='metal'){tone(120*j,.14,{type:'sine',g:.0016*k*q,f2:104,pan:pn,wet:.25,att:.016});noise(.08,{g:.013*k*q,ft:'lowpass',f:230,pan:pn,wet:.2,att:.014,deep:1});}
+    else{noise(.1,{g:.036*k*q,ft:'lowpass',f:200*j,pan:pn,wet:.08,att:.016,deep:1});if(Math.random()<.035)rasp(.3,{g:.0022*k,pan:pn,f:36,f2:48,bf:520,bf2:600});} // floorboards, and now and then one that gives
   },
   knock(x,y){const [p,v]=pv(x,y);for(const at of [0,.24]){tone(95,.2,{g:.32*v,f2:55,pan:p,at});noise(.12,{g:.12*v,ft:'lowpass',f:260,pan:p,at});noise(.05,{g:.06*v,ft:'bandpass',f:420,q:4,pan:p,at});}},
   whisper(x,y){ // breath pushed through the shapes of a mouth: it almost says something
@@ -2446,7 +2623,7 @@ const sfx={
 };
 for(const k of Object.keys(sfx)){const f=sfx[k];sfx[k]=(...a)=>{SND.occ=0;SND.far=0;SND.k=MIX[k]||1;try{return f(...a);}finally{SND.k=1;}};} // each sound starts with nothing in its way until it says where it is, at its own level on the desk
 const heard=(x,y,fn)=>{const [p,v]=pv(x,y);fn(p,v);SND.occ=0;SND.far=0;}; // the small sounds of the house itself, which each screen makes for its own ears
-function spot(b,x,y,vol,reach){ // keep a never-ending sound in its place: louder as you near it, duller behind a wall
+function bedAt(b,x,y,vol,reach){ // keep a never-ending sound in its place: louder as you near it, duller behind a wall. (It was called spot, the name of the function that finds where you set a thing down, and replaced it: from 2026-12-23 to 12-24 nothing could be set down or dropped.)
   const [pn]=pv(x,y),t=A.c.currentTime,e=ears(),d=Math.hypot(x-e.x,y-e.y);
   b.g.gain.setTargetAtTime(vol*clamp(1-d/reach,0,1)**1.5*(SND.occ?.45:1),t,.25);b.lp.frequency.setTargetAtTime(SND.occ?520:16000,t,.2);if(b.pan)b.pan.pan.setTargetAtTime(pn,t,.15);
   SND.occ=0;SND.far=0;
@@ -2461,9 +2638,9 @@ function ambience(){ // ten times a second: what reaches you of the yard, the tr
   A.room.g.gain.setTargetAtTime(out?0:hunting?.02:.05,t,.8);                    // the hush of the house thins when it hunts
   A.radio.g.gain.setTargetAtTime(inT?.006:0,t,.4);
   A.rvOut.gain.setTargetAtTime(inT?.3:out?.16:.6,t,.5);                         // the yard barely echoes; the truck is a small tin box
-  spot(A.fire,FIRE.x,FIRE.y-.5,.12,11);
+  bedAt(A.fire,FIRE.x,FIRE.y-.5,.12,11);
   const np=G.online?G.ps[ME]:nearestLive(G.heart.x,G.heart.y),hd=np?dist(np,G.heart):99;
-  spot(A.hum,G.heart.x,G.heart.y,G.peace||atTitle()?0:.04,8);
+  bedAt(A.hum,G.heart.x,G.heart.y,G.peace||atTitle()?0:.04,8);
   A.hum.fl.frequency.setTargetAtTime(600+clamp(1-hd/8,0,1)*1800,t,.4);
   const gd=np?dist(np,G.ent):99;
   A.dread.g.gain.setTargetAtTime(hunting?.03+clamp(1-gd/9,0,1)*.05:0,t,hunting?1.2:.5);A.dread.fl.frequency.setTargetAtTime(170+clamp(1-gd/9,0,1)*260,t,.4);
@@ -2635,7 +2812,7 @@ function netHostPre(){ // before each step of the house: take in what the friend
       if(blocked(m.x,m.y))p.tp=(p.tp||0)+1; // they cannot be there: send them back to where the house has them
       else{
         NET.stepD+=Math.hypot(m.x-p.x,m.y-p.y);p.x=m.x;p.y=m.y;NET.rp={x:p.x,y:p.y};
-        if(NET.stepD>(m.run?.8:.62)){NET.stepD=0;NET.noFwd=true;sfx.step(!!m.run,p);NET.noFwd=false;}
+        if(NET.stepD>(m.run?1.55:1.4)){NET.stepD=0;NET.noFwd=true;sfx.step(!!m.run,p);NET.noFwd=false;}
       }
     }
     if(Number.isFinite(m.st))p.st=clamp(m.st,0,100);
@@ -2704,8 +2881,8 @@ function netApply(m){ // a fresh picture of the house has arrived from the host
     if(same&&o0&&Math.hypot(o1.x-o0.x,o1.y-o0.y)<1.5){o1.x=o0.x;o1.y=o0.y;o1.a=o0.a;}
     if(same&&e0&&Math.hypot(e1.x-e0.x,e1.y-e0.y)<1.5){e1.x=e0.x;e1.y=e0.y;}
   }else{NET.tp=mine.tp||0;NET.tg=null;}
-  if(same)Object.assign(g,{mode:old.mode,ttab:old.ttab,jtab:old.jtab,jsince:old.jsince,jlast:old.jlast,paper:old.paper,leaveArm:old.leaveArm}); // my own screens and my own place in the journal
-  else Object.assign(g,{mode:G.mode,ttab:0,jtab:0,jsince:0,jlast:0,paper:'',leaveArm:false});
+  if(same)Object.assign(g,{mode:old.mode,ttab:old.ttab,jtab:old.jtab,jsince:old.jsince,jlast:old.jlast,paper:old.paper}); // my own screens and my own place in the journal
+  else Object.assign(g,{mode:G.mode,ttab:0,jtab:0,jsince:0,jlast:0,paper:''});
   g.unread=g.log.filter(e=>e.t>(g.jlast||0)).length;
   NET.loc=NET.loc.filter(x=>x.until>now);g.msgs=Array.isArray(g.msgs)?g.msgs:[];g.msgs=g.msgs.concat(NET.loc.filter(x=>!g.msgs.some(q=>q.s===x.s)).map(x=>({s:x.s,c:x.c,t:1}))).slice(-4); // plus anything said only on my screen
   G=g;NET.live=true;
