@@ -439,7 +439,7 @@ Object.assign(TYPES.rattler,{habits:['throw','hum','doors'],wants:['song','keeps
 Object.assign(TYPES.umbral,{habits:['dark','show','doors'],wants:['vigil','burial','truth']});
 Object.assign(TYPES.keeper,{habits:['throw','dark','steps'],wants:['truth','keepsake','letter']});
 const LATER=new Set(['recorder','lantern','board']); // the tools for asking what it wants: kept back until it has a name
-/* A case with a story (jcook, 2026-12-23: "we need a deeper dive into how to tell the story of ghosts that need to be exorcised ..
+/* A case with a story (the designer, 2026-12-23: "we need a deeper dive into how to tell the story of ghosts that need to be exorcised ..
    it has to conform to less tedioous tendencies"). Part one is unchanged: what it became. Part two becomes "who was it?", told in three
    beats, one for each tool: see (the lantern), hear (the recorder), ask (the spirit board). Any two say what it wants.
    The rules that keep it from being a chore: one line at a time, every beat is also a clue, each tool answers within seconds and never
@@ -449,8 +449,8 @@ const STORIES={
     file:['In life: Agnes Marrow, the harbourmaster\'s wife.','His ship was lost in March. She was found at her desk in June.'],
     letter:['I KEPT YOUR LAMP IN THE WINDOW','I WAS WRONG TO LET YOU GO IN ANGER','FORGIVE ME AND COME HOME YOUR AGNES'],
     beats:{
-      see:{say:'Through the lantern: she sits at the desk, writing. She stops, and tears the page in three.',line:'She wrote to him every week. The last letter she tore in three.'},
-      hear:{say:'The recorder caught her voice: "...I never said it..."',line:'They parted on a quarrel. She never took it back.'},
+      see:{say:'Through the lantern: she sits at the desk, writing. She stops, and tears the page in three.',snd:'tear',line:'She wrote to him every week. The last letter she tore in three.'},
+      hear:{say:'The recorder caught her voice: "...I never said it..."',syl:'aeeei',line:'They parted on a quarrel. She never took it back.'},
       ask:{say:'The pointer moves by itself: READ',word:'READ',line:'She wants the letter read aloud, so that he will know.'},
     },
     knows:'She wants her letter read aloud.',
@@ -465,9 +465,12 @@ const beatsIn=()=>BEAT_KEYS.filter(k=>G.beats[k]).length;
 const houseOf=()=>{const s=story();return s&&!G.known?`The house on <b>${s.place}</b>`:`The house of <b>${G.name}</b>`;}; // in a story, the name is part of what you find out
 const whoIs=()=>story()&&!G.known?'someone you cannot name yet':G.name;
 const letterLines=()=>{const s=story();return s&&s.letter?s.letter:LETTERS[G.letter].map(l=>l.replace('{N}',G.name));};
+const blot=()=>!!story()&&!G.known; // in a story, a page found before you know who it was has its signature blotted out, so the letter cannot name the ghost for you
+const pageLine=i=>{const l=letterLines()[i];return blot()?l.replace(story().name.split(' ')[0],'\u2014\u2014\u2014'):l;};
 function beat(k){ // one more thing learned about who it was
   if(G.beats[k])return;const s=story();
   G.beats[k]=1;jlog('beat:'+k);say(s.beats[k].say+' (in your journal)','gold',8);sfx.chime();
+  if(k==='hear')sfx.murmur(G.heart.x,G.heart.y,s.beats.hear.syl);else if(k==='see'&&s.beats.see.snd)sfx[s.beats.see.snd]();else if(k==='ask')sfx.slide(G.heart.x,G.heart.y); // each answer has a sound of its own
   if(beatsIn()===2)say(s.knows,'gold',9);
 }
 function updBeats(dt){ // each tool answers within a few seconds of being brought to where it lingers. There is no "nothing here".
@@ -651,7 +654,7 @@ function useDoor(p,i){
     if(d.k==='front'&&huntOn()){sfx.knock(d.x+.5,d.y+.5);say('The front door will not move. It has shut you in.','danger');return;}
     G.doors[i]=0;syncDoors();sfx.creak(d.x+.5,d.y+.5);
   }else if(closeDoor(i)){
-    sfx.click(d.x+.5,d.y+.5);
+    sfx.shut(d.x+.5,d.y+.5);
     if(d.k==='closet'&&Math.floor(p.x)===d.x&&Math.floor(p.y)===d.y)say('Shut in the closet. Hold your breath.');
   }else say('Someone is standing in the doorway.');
 }
@@ -935,7 +938,7 @@ function pickUp(i,it){
 }
 function paperText(it){
   const n=whoIs();
-  if(it.k==='page'){const i=it.pages[0];return `<p>Page ${i+1} of 3, in a careful hand:</p><p>"${letterLines()[i]}"</p><p class="small">A letter that was never sent. The other pages must be somewhere in the house.</p>`;}
+  if(it.k==='page'){const i=it.pages[0];return `<p>Page ${i+1} of 3, in a careful hand:</p><p>"${pageLine(i)}"</p><p class="small">A letter that was never sent. The other pages must be somewhere in the house.${blot()&&pageLine(i)!==letterLines()[i]?' The name at the foot is blotted out.':''}</p>`;}
   if(it.k==='confession')return `<p>A folded confession, never posted:</p><p>"I put the powder in the tea. I watched until it was over. May God forgive me."</p><p class="small">Signed <b>${G.killer}</b>.</p>`;
   if(it.k==='locket')return `<p>A silver locket. Inside is a tiny photograph of <b>${n}</b>, and a lock of hair.</p><p class="small">Someone kept this close for a long time.</p>`;
   if(it.k==='music')return `<p>Handwritten sheet music. At the top: "For <b>${n}</b>, to be played at the parlor piano."</p><p class="small">${G.notes.join(' / ')}</p><p class="small">Sit at the piano and play the first line. If it wants its song, the piano will answer.</p>`;
@@ -1469,7 +1472,7 @@ function update(dt){
   updEvidence(dt);updProj(dt);updRite(dt);updFx(dt);
   if(G.pendTune>0){G.pendTune-=dt;if(G.pendTune<=0){sfx.piano(PIANO.x,PIANO.y-.6,1);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});}} // the piano answering your tune
   for(const p of G.ps)updRes(p,dt);
-  if(G.peace&&live().some(p=>inZone(p.x,p.y)))winJob();
+  if(G.peace&&!(G.bye&&G.bye.t>0)&&live().some(p=>inZone(p.x,p.y)))winJob(); // in a story the job cannot end until the goodbye has been said, even if your partner is already waiting in the truck
   G.msgs=G.msgs.filter(m=>(m.t-=dt)>0);
   G.hurt=Math.max(0,G.hurt-dt*1.5);
   aupdate(dt);
@@ -1568,6 +1571,10 @@ function drawPhotos(){
   for(const f of G.photos){
     if(!f.fallen){const [x,y]=wallPos(f.x,f.y,f.s,5);R(x-7,y-6,14,12,'#5a4030');R(x-5,y-4,10,8,'#b09a7a');X.fillStyle='#4a3a2a';circ(x,y-1,2.2);R(x-3,y+1.5,6,2.5,'#4a3a2a');}
     else{const [x,y]=wallPos(f.x,f.y,f.s,14);R(x-7,y-5,14,10,'#2a1d14');R(x-7,y-5,14,2,'#5a4030');X.fillStyle='rgba(220,230,240,.7)';for(let i=0;i<3;i++)circ(x-8+i*8+hash(i,f.x)*3,y+7,1);}
+  }
+  { // the hall clock: you can hear it from most of the house, and it stops while the thing hunts
+    const [x,y]=wallPos(Math.floor(CLOCK.x),8,'u',6),s=AT.clk,hand=(a,l,w)=>{X.strokeStyle='#1a1410';X.lineWidth=w;X.beginPath();X.moveTo(x,y);X.lineTo(x+Math.sin(a)*l,y-Math.cos(a)*l);X.stroke();};
+    X.fillStyle='#3a2a1c';circ(x,y,6.5);X.fillStyle='#e6dcc4';circ(x,y,5);hand((11+42/60)/12*6.283,2.6,1.4);hand((42+s/60)/60*6.283,4,1);hand(Math.floor(s)%60/60*6.283,4.2,.5);
   }
 }
 function drawGround(now){
@@ -1901,7 +1908,7 @@ function entryRaw(k){
   if(kind==='wrong')return {title:`${NEEDS[key].n}?`,obs:[`We offered it ${NEEDS[key].n.toLowerCase()}. It was not what it wanted, and its anger jumped.`],mean:'Crossed off. Look again at the signs.',stamp:'WRONG'};
   switch(key){
     case 'lair':return {snap:pic('frost'),title:'Where it lingers',obs:[`Breath fogs in the ${lairRoom().name}. Colder still by a faint frost on the floor: the cold spot.`],mean:G.briefed?'Leave the recorder and the board there, and hold the lantern up there. A keepsake, a letter, the truth or a vigil all happen at the cold spot.':'This is the place to watch and listen. Switch the light on here and leave the door open: what it does next says what it is.'};
-    case 'letter':{const got=[0,1,2].filter(i=>G.read['page'+i]),miss=[0,1,2].filter(i=>!got.includes(i)).map(i=>i+1);return {snap:pic('page'),title:`Its letter, ${got.length} of 3 pages`,obs:[...got.map(i=>`Page ${i+1}: "${letterLines()[i]}"`),miss.length?`Still missing: page ${miss.join(' and ')}.`:'All three pages found.'],mean:'If it wants its letter read: all three pages, read aloud at the cold spot.'};}
+    case 'letter':{const got=[0,1,2].filter(i=>G.read['page'+i]),miss=[0,1,2].filter(i=>!got.includes(i)).map(i=>i+1);return {snap:pic('page'),title:`Its letter, ${got.length} of 3 pages`,obs:[...got.map(i=>`Page ${i+1}: "${pageLine(i)}"`),miss.length?`Still missing: page ${miss.join(' and ')}.`:'All three pages found.'],mean:'If it wants its letter read: all three pages, read aloud at the cold spot.'};}
     case 'locket':return {snap:pic('locket'),title:'A silver locket',obs:[`A tiny photograph of ${n} inside, and a curl of hair tied with thread. The clasp is worn smooth.`],mean:'If it wants its keepsake: bring the locket to the cold spot.'};
     case 'music':return {snap:pic('music'),title:'Sheet music',obs:[`"For ${n}." Soft at the folds, played often. In the margin: "the parlor piano, Sundays."`,`The notes: ${G.notes.join(' / ')}`],mean:'If it wants its song: play it at the parlor piano. When the piano plays by itself, it plays the first phrase. Play that phrase back yourself: if it wants its song, the piano answers.'};
     case 'confession':return {snap:pic('confession'),title:'A confession',obs:['"I put the powder in the tea. I watched until it was over." A shaky hand, and the ink has run.',`Signed: ${G.killer}.`],mean:'If it wants the truth: say that name aloud at the cold spot.'};
@@ -2241,38 +2248,75 @@ cv.addEventListener('mousedown',e=>{if(G&&G.mode==='play'&&e.button===0){e.preve
 cv.addEventListener('wheel',e=>{if(G&&G.mode==='play'){e.preventDefault();cycle(ME,e.deltaY>0?1:-1);}},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
-/* ---------- sound, all made on the fly ---------- */
-const A={c:null};
+/* ---------- sound, all made on the fly ----------
+   Nothing here is a recording: every sound is built from tones and noise at the moment it is needed.
+   Three things make the house sound like a place. It has an echo of its own (a made-up one, worked out once).
+   Walls and shut doors muffle whatever is behind them. And each floor sounds like itself underfoot. */
+const A={c:null},SND={occ:0,far:0,k:1}; // SND: is a wall between you and the sound being made, how far off is it, and how loud this kind of sound is mixed
+// The mixing desk: how loud each kind of sound is against the others (measured by rendering each one and reading its peak).
+const MIX={step:7,creak:1.3,whoosh:7,snuff:2.5,match:2.5,quill:2,buzz:3,whisper:2,murmur:1.5,breathe:2.5,hum:2.5,shut:1.5,scratch:1.5,slide:2,tear:1.5,crash:1.8,splash:1.5,shriek:1.4,sting:1.3,chime:1.5,bell:2,croon:1.3,slam:2,song:1.8,win:1.3,note:1.8,tread:.8};
+const AT={clk:0,pop:0,creak:9,tick:1,tk:0,cr:[.4,1.1,1.9],owl:20,gs:0,title:1.5,ti:0,ft:0,gust:0,drip:6};
+const CLOCK={x:20.5,y:8.15},CRICK=[[3.5,24.4,4380],[16.5,24.7,4620],[33,23.6,4150]],DRIP={x:33.5,y:11.6};
+const VOW={m:[[280,5,1],[1050,7,.1],[2300,7,.04]],u:[[340,6,1],[760,7,.28],[2500,7,.05]],o:[[460,6,1],[840,7,.5],[2700,7,.08]],a:[[780,6,1],[1180,7,.6],[2800,7,.16]],e:[[520,6,1],[1800,8,.45],[2600,8,.2]],i:[[310,6,1],[2200,9,.35],[2950,8,.2]]};
+function impulse(c,sec,decay,dark){ // the echo of a room: noise that dies away and dulls as it goes, after a few early slaps off the walls
+  const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=b.getChannelData(ch);let lp=0;
+    for(let i=0;i<n;i++){const t=i/n,k=1-Math.min(.96,dark*(.3+t));lp+=k*((Math.random()*2-1)-lp);d[i]=lp*Math.pow(1-t,decay);}
+    for(let j=0;j<6;j++)d[Math.floor((.007+Math.random()*.055)*c.sampleRate)]+=(Math.random()<.5?-1:1)*(.55-j*.07);
+  }
+  return b;
+}
+function asetup(c){ // everything that sounds without stopping, and the path every sound takes to your ears
+  A.m=c.createGain();A.m.gain.value=OPT.mute?0:.9;
+  const cmp=c.createDynamicsCompressor();cmp.threshold.value=-15;cmp.knee.value=18;cmp.ratio.value=5;cmp.attack.value=.004;cmp.release.value=.25; // keeps a pile-up of sounds from distorting
+  A.m.connect(cmp);cmp.connect(c.destination);
+  A.rv=c.createGain();const cv=c.createConvolver();cv.buffer=impulse(c,2.2,2.7,.82);A.rvOut=c.createGain();A.rvOut.gain.value=.6;A.rv.connect(cv);cv.connect(A.rvOut);A.rvOut.connect(A.m);
+  const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;A.nb=b;
+  const bb=c.createBuffer(1,len*2,c.sampleRate),e=bb.getChannelData(0);let l=0;for(let i=0;i<len*2;i++){l=(l+.02*(Math.random()*2-1))/1.02;e[i]=l*3.5;}A.bb=bb; // a deeper noise, for rumbles
+  const loop=buf=>{const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start(0,Math.random()*buf.duration);return n;};
+  const bed=(src,type,f,q)=>{ // a sound that never stops, with its own loudness, dullness and place
+    const fl=c.createBiquadFilter(),lp=c.createBiquadFilter(),g=c.createGain();fl.type=type;fl.frequency.value=f;fl.Q.value=q;lp.type='lowpass';lp.frequency.value=16000;g.gain.value=0;
+    for(const s of [].concat(src))s.connect(fl);fl.connect(lp);lp.connect(g);
+    let pan=null,out=g;if(c.createStereoPanner){pan=c.createStereoPanner();g.connect(pan);out=pan;}
+    out.connect(A.m);return {g,fl,lp,pan};
+  };
+  const oscs=list=>list.map(([f,t,v])=>{const o=c.createOscillator(),og=c.createGain();o.type=t;o.frequency.value=f;og.gain.value=v;o.connect(og);o.start();return og;});
+  const wob=(rate,depth,param)=>{const o=c.createOscillator(),og=c.createGain();o.frequency.value=rate;og.gain.value=depth;o.connect(og);og.connect(param);o.start();};
+  // the truck idling: a low rumble with an engine's pulse, heard only near the truck
+  A.drone=bed(oscs([[55,'sine',.6],[55.4,'sine',.6],[82.4,'triangle',.22],[110.3,'sawtooth',.05]]),'lowpass',240,.7);
+  {const tr=c.createGain();tr.gain.value=.7;wob(11,.3,tr.gain);A.drone.g.disconnect();A.drone.g.connect(tr);tr.connect(A.drone.pan||A.m);}
+  // wind: full in the yard, faint through the walls, with gusts
+  A.wind=bed(loop(b),'bandpass',380,.8);wob(.06,170,A.wind.fl.frequency);
+  A.gust=bed(loop(b),'bandpass',820,1.6);wob(.11,260,A.gust.fl.frequency);
+  // the air of an old house: a hush you only notice when it stops
+  A.room=bed(loop(bb),'lowpass',150,.5);
+  // the fire in the living room
+  A.fire=bed(loop(bb),'bandpass',330,.5);
+  // the cold spot: two notes almost in tune, beating against each other, with a glassy edge
+  A.hum=bed(oscs([[146.8,'sine',1],[147.7,'sine',1],[587.6,'sine',.06],[589.1,'sine',.06]]),'lowpass',2400,.5);
+  // the hunt: a low, sour chord that shakes
+  A.dread=bed(oscs([[55,'sawtooth',.5],[58.3,'sawtooth',.42],[82.4,'sawtooth',.28],[27.5,'sine',.8]]),'lowpass',210,1.2);
+  {const tr=c.createGain();tr.gain.value=.75;wob(4.6,.25,tr.gain);A.dread.g.disconnect();A.dread.g.connect(tr);tr.connect(A.dread.pan||A.m);}
+  // the radio in the truck, off station
+  A.radio=bed(loop(b),'bandpass',2100,2.5);wob(.31,500,A.radio.fl.frequency);
+}
 function ainit(){
   if(A.c){if(A.c.state==='suspended')A.c.resume().catch(()=>{});return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  try{
-    const c=A.c=new AC();
-    A.m=c.createGain();A.m.gain.value=OPT.mute?0:.9;A.m.connect(c.destination);
-    A.rv=c.createDelay(1);A.rv.delayTime.value=.19;const fb=c.createGain();fb.gain.value=.42;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;
-    A.rv.connect(lp);lp.connect(fb);fb.connect(A.rv);lp.connect(A.m);
-    const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;A.nb=b;
-    // the truck idling: a low rumble with an engine's pulse, heard only near the truck
-    const dg=A.drone=c.createGain();dg.gain.value=0;const dl=c.createBiquadFilter();dl.type='lowpass';dl.frequency.value=240;
-    const trem=c.createGain();trem.gain.value=.7;const tl=c.createOscillator(),tg=c.createGain();tl.frequency.value=11;tg.gain.value=.3;tl.connect(tg);tg.connect(trem.gain);tl.start();
-    dl.connect(trem);trem.connect(dg);dg.connect(A.m);
-    for(const [f,t,v] of [[55,'sine',.6],[55.4,'sine',.6],[82.4,'triangle',.22]]){const o=c.createOscillator(),og=c.createGain();o.type=t;o.frequency.value=f;og.gain.value=v;o.connect(og);og.connect(dl);o.start();}
-    // wind: full in the yard, faint through the walls
-    const n=c.createBufferSource();n.buffer=b;n.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.8;const wg=A.wind=c.createGain();wg.gain.value=.022;n.connect(bp);bp.connect(wg);wg.connect(A.m);n.start();
-    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.06;lg.gain.value=170;lfo.connect(lg);lg.connect(bp.frequency);lfo.start();
-    A.hum=c.createGain();A.hum.gain.value=0;A.hum.connect(A.m);for(const f of [146.8,147.7]){const o=c.createOscillator();o.frequency.value=f;o.connect(A.hum);o.start();}
-  }catch(err){A.c=null;}
+  try{A.c=new AC();asetup(A.c);}catch(err){A.c=null;}
 }
-function bus(pan,wet){
+function bus(pan,wet){ // the way out for one sound: duller if a wall is in the way, and with more of the house's echo the farther off it is
   const c=A.c,g=c.createGain();let n=g;
-  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);n=p;}
-  n.connect(A.m);if(wet>0){const w=c.createGain();w.gain.value=wet;n.connect(w);w.connect(A.rv);}
+  if(SND.occ){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=640;lp.Q.value=.4;g.connect(lp);n=lp;}
+  if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);n.connect(p);n=p;}
+  n.connect(A.m);const w=wet+SND.far*.3;if(w>0){const wg=c.createGain();wg.gain.value=w;n.connect(wg);wg.connect(A.rv);}
   return g;
 }
 function tone(f,dur,o={}){
   if(!A.c)return;
-  const c=A.c,t=c.currentTime+(o.at||0),osc=c.createOscillator(),env=c.createGain(),g=Math.max(.0002,o.g??.1),att=o.att??.01;
-  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.f2)osc.frequency.exponentialRampToValueAtTime(o.f2,t+dur);
+  const c=A.c,t=c.currentTime+(o.at||0),osc=c.createOscillator(),env=c.createGain(),g=Math.max(.0002,(o.g??.1)*SND.k),att=o.att??.01;
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.f2)osc.frequency.exponentialRampToValueAtTime(o.f2,t+dur);if(o.det)osc.detune.value=o.det;
   if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.value=o.vib;l.connect(lg);lg.connect(osc.frequency);l.start(t);l.stop(t+dur+.1);}
   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(g,t+att);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
   let n=osc;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;osc.connect(fl);n=fl;}
@@ -2280,63 +2324,178 @@ function tone(f,dur,o={}){
 }
 function noise(dur,o={}){
   if(!A.c)return;
-  const c=A.c,t=c.currentTime+(o.at||0),src=c.createBufferSource(),fl=c.createBiquadFilter(),env=c.createGain(),g=Math.max(.0002,o.g??.1),att=o.att??.005;
-  src.buffer=A.nb;fl.type=o.ft||'bandpass';fl.frequency.setValueAtTime(o.f||1000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+dur);fl.Q.value=o.q??1;
+  const c=A.c,t=c.currentTime+(o.at||0),src=c.createBufferSource(),fl=c.createBiquadFilter(),env=c.createGain(),g=Math.max(.0002,(o.g??.1)*SND.k),att=o.att??.005;
+  src.buffer=o.deep?A.bb:A.nb;fl.type=o.ft||'bandpass';fl.frequency.setValueAtTime(o.f||1000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+dur);fl.Q.value=o.q??1;
   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(g,t+att);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
   src.connect(fl);fl.connect(env);env.connect(bus(o.pan||0,o.wet??.3));src.start(t,Math.random()*1.5);src.stop(t+dur+.05);
 }
-function pv(x,y){ // pan and volume, heard from between the players
-  if(!G)return [0,1];
-  const l=G.online&&G.ps[ME]?[G.ps[ME]]:live().length?live():G.ps,cx=l.reduce((s,p)=>s+p.x,0)/l.length,cy=l.reduce((s,p)=>s+p.y,0)/l.length;
-  const dx=x-cx,d=Math.hypot(dx,y-cy);return [clamp(dx/10,-.9,.9),clamp(1.15-d/14,.12,1)];
+function voice(f,dur,o={}){ // something like a throat: a buzz shaped into a vowel, with a waver and a little breath. v: m, u, o, a or e
+  if(!A.c)return;
+  const c=A.c,t=c.currentTime+(o.at||0),g=Math.max(.0002,(o.g??.05)*SND.k),att=Math.min(o.att??.16,dur*.4),env=c.createGain(),end=t+dur;
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(g,t+att);env.gain.setValueAtTime(g,Math.max(t+att,end-Math.min(.3,dur*.4)));env.gain.exponentialRampToValueAtTime(.0001,end);
+  const vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=o.vr??5.2;vg.gain.value=f*(o.vib??.011);vib.connect(vg);vib.start(t);vib.stop(end+.1);
+  const fm=VOW[o.v||'m'];
+  for(const det of [0,o.det??7]){
+    const osc=c.createOscillator();osc.type='sawtooth';osc.detune.value=det;
+    osc.frequency.setValueAtTime(f*(o.from||1),t);osc.frequency.exponentialRampToValueAtTime(f,t+Math.min(.22,dur*.35));if(o.to)osc.frequency.exponentialRampToValueAtTime(f*o.to,end);
+    vg.connect(osc.frequency);
+    fm.forEach(([ff,q,a],i)=>{const b=c.createBiquadFilter(),bg=c.createGain();b.type='bandpass';b.frequency.value=i?ff:Math.max(ff,f*1.02);b.Q.value=q;bg.gain.value=a;osc.connect(b);b.connect(bg);bg.connect(env);});
+    osc.start(t);osc.stop(end+.05);
+  }
+  if(o.air){const s=c.createBufferSource(),b=c.createBiquadFilter(),ag=c.createGain();s.buffer=A.nb;b.type='bandpass';b.frequency.value=fm[1][0]*1.6;b.Q.value=1.1;ag.gain.value=o.air;s.connect(b);b.connect(ag);ag.connect(env);s.start(t,Math.random());s.stop(end+.05);}
+  env.connect(bus(o.pan||0,o.wet??.7));
 }
+function rasp(dur,o={}){ // a dry hinge, a board giving underfoot: a slow run of clicks ringing in a narrow band
+  if(!A.c)return;
+  const c=A.c,t=c.currentTime+(o.at||0),osc=c.createOscillator(),b1=c.createBiquadFilter(),b2=c.createBiquadFilter(),env=c.createGain(),g=Math.max(.0002,(o.g??.05)*SND.k*4);
+  osc.type='sawtooth';osc.frequency.setValueAtTime(o.f||30,t);osc.frequency.linearRampToValueAtTime(o.f2||55,t+dur*.7);osc.frequency.linearRampToValueAtTime((o.f2||55)*.8,t+dur);
+  b1.type=b2.type='bandpass';b1.Q.value=b2.Q.value=o.q??9;
+  b1.frequency.setValueAtTime(o.bf||520,t);b1.frequency.exponentialRampToValueAtTime(o.bf2||880,t+dur);b2.frequency.setValueAtTime((o.bf||520)*2.6,t);b2.frequency.exponentialRampToValueAtTime((o.bf2||880)*2.3,t+dur);
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(g,t+dur*.25);env.gain.setValueAtTime(g,t+dur*.6);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  const g2=c.createGain();g2.gain.value=.35;osc.connect(b1);osc.connect(b2);b1.connect(env);b2.connect(g2);g2.connect(env);env.connect(bus(o.pan||0,o.wet??.4));osc.start(t);osc.stop(t+dur+.05);
+}
+function pstr(f,o={}){ // one note of an old upright piano: strings a little out of tune with each other, a hammer knock, and upper tones that die first
+  const g=o.g??.07,at=o.at||0,pan=o.pan||0,dur=o.dur??1.7,wet=o.wet??.5;
+  for(const [m,k,d] of [[1,1,1],[2.004,.4,.62],[3.012,.2,.4],[4.03,.09,.26],[5.07,.04,.18]])tone(f*m,dur*d,{type:m===1?'triangle':'sine',g:g*k,att:.004,pan,at,wet,det:-4});
+  tone(f,dur*.9,{type:'triangle',g:g*.55,att:.004,pan,at,wet,det:7});
+  noise(.035,{g:g*.45,ft:'bandpass',f:Math.min(5200,f*7),q:.8,pan,at,wet:.2});
+}
+function ears(){ // where the listening is done from: you, or between the two of you on one screen
+  const l=G.online&&G.ps[ME]?[G.ps[ME]]:live().length?live():G.ps;
+  return {l,x:l.reduce((s,p)=>s+p.x,0)/l.length,y:l.reduce((s,p)=>s+p.y,0)/l.length};
+}
+function pv(x,y){ // left or right, and how loud, for a sound at a place. It also notes whether a wall is in the way.
+  if(!G)return [0,1];
+  const e=ears(),cx=e.x,cy=e.y;
+  const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy);
+  SND.occ=d>1.2&&!los(cx,cy,x,y)?1:0;SND.far=clamp((d-3)/12,0,1);
+  const pan=clamp(dx/10,-.9,.9);
+  return [pan,clamp(1.15-d/14,.12,1)*(SND.occ?.72:1)];
+}
+const surf=(x,y)=>{const t=tile(Math.floor(x),Math.floor(y));if(t==='T')return 'metal';if(y>=22)return t===','?'gravel':'grass';const r=roomAt(x,y);return r?r.fl:'wood';}; // what is underfoot
 const sfx={
-  step(run,p){const [pn,v]=pv(p.x,p.y);noise(.07,{g:(run?.05:.03)*v,ft:'lowpass',f:380+Math.random()*120,pan:pn,wet:.05});},
-  knock(x,y){const [p,v]=pv(x,y);for(const at of [0,.24]){tone(95,.2,{g:.32*v,f2:55,pan:p,at});noise(.12,{g:.12*v,ft:'lowpass',f:260,pan:p,at});}},
-  whisper(x,y){const [p,v]=pv(x,y);for(let i=0;i<6;i++)noise(rand(.12,.3),{g:.05*v,ft:'bandpass',f:rand(1400,3600),q:9,pan:p,at:i*.22+rand(0,.08),wet:.6});},
+  step(run,p){ // every floor has its own footfall
+    const [pn,v]=pv(p.x,p.y),k=(run?1.5:1)*v,s=surf(p.x,p.y),j=.9+Math.random()*.2;
+    if(s==='carpet')noise(.11,{g:.03*k,ft:'lowpass',f:230*j,pan:pn,wet:.04,att:.012,deep:1});
+    else if(s==='tile'){noise(.035,{g:.05*k,ft:'bandpass',f:2100*j,q:1.6,pan:pn,wet:.22});noise(.06,{g:.042*k,ft:'lowpass',f:300,pan:pn,wet:.15});}
+    else if(s==='grass'){noise(.13,{g:.022*k,ft:'highpass',f:2600*j,pan:pn,wet:0,att:.02});noise(.07,{g:.02*k,ft:'lowpass',f:200,pan:pn,wet:0,deep:1});}
+    else if(s==='gravel'){for(let i=0;i<4;i++)noise(.03,{g:.03*k,ft:'bandpass',f:rand(1400,4200),q:2.2,pan:pn,wet:0,at:i*.022+rand(0,.012)});}
+    else if(s==='metal'){tone(165*j,.16,{type:'triangle',g:.03*k,f2:150,pan:pn,wet:.3});noise(.04,{g:.03*k,ft:'bandpass',f:1300,q:1.2,pan:pn,wet:.3});}
+    else{noise(.075,{g:.08*k,ft:'lowpass',f:330*j,pan:pn,wet:.1,deep:1});noise(.02,{g:.03*k,ft:'bandpass',f:1500*j,q:1.4,pan:pn,wet:.1});if(Math.random()<.07)rasp(.28,{g:.004*k,pan:pn,f:38,f2:52,bf:700,bf2:820});}
+  },
+  knock(x,y){const [p,v]=pv(x,y);for(const at of [0,.24]){tone(95,.2,{g:.32*v,f2:55,pan:p,at});noise(.12,{g:.12*v,ft:'lowpass',f:260,pan:p,at});noise(.05,{g:.06*v,ft:'bandpass',f:420,q:4,pan:p,at});}},
+  whisper(x,y){ // breath pushed through the shapes of a mouth: it almost says something
+    const [p,v]=pv(x,y);let at=0;
+    for(let i=0;i<7;i++){const d=rand(.09,.24),fm=VOW[pick(['a','o','u','e'])],sh=rand(.95,1.12);
+      for(const [ff,q,a] of fm)noise(d,{g:.085*v*a,ft:'bandpass',f:ff*sh,q:q*.7,pan:p,at,att:.03,wet:.65});
+      if(Math.random()<.55)noise(.05,{g:.028*v,ft:'highpass',f:5200,pan:p,at:at+d*.85,wet:.5});
+      at+=d+rand(.02,.13);}
+  },
+  murmur(x,y,syl){ // a voice on a tape: a few syllables with no words you could swear to
+    const [p,v]=pv(x,y);let at=.15;
+    for(const ch of (syl||'aeuei')){const d=rand(.16,.26),f=rand(205,235);voice(f,d,{g:.05*v,v:ch,att:.04,pan:p,at,wet:.5,air:.7,vib:.004,to:.94});at+=d+rand(.03,.09);}
+    noise(at+.3,{g:.012*v,ft:'highpass',f:3800,pan:p,wet:.1,att:.1});
+  },
   snuff(x,y){const [p,v]=pv(x,y);noise(.35,{g:.07*v,ft:'bandpass',f:2400,f2:700,q:1.2,pan:p});},
   match(x,y){const [p,v]=pv(x,y);noise(.25,{g:.08*v,ft:'bandpass',f:4200,f2:1400,q:1.5,pan:p});tone(300,.5,{type:'triangle',g:.015*v,pan:p,at:.08});},
   click(x,y){const [p,v]=pv(x,y);noise(.03,{g:.12*v,ft:'highpass',f:1800,pan:p,wet:.1});},
-  crash(x,y){const [p,v]=pv(x,y);noise(.45,{g:.22*v,ft:'highpass',f:1400,pan:p,wet:.5});[1900,2600,3300].forEach((f,i)=>tone(f,.35,{type:'triangle',g:.03*v,pan:p,at:i*.03}));},
+  shut(x,y){const [p,v]=pv(x,y);noise(.1,{g:.16*v,ft:'lowpass',f:420,pan:p,wet:.3,deep:1});tone(140,.12,{g:.14*v,f2:80,pan:p,wet:.3});noise(.025,{g:.1*v,ft:'bandpass',f:2600,q:2,pan:p,at:.05,wet:.2});}, // a door pushed to, and its latch
+  crash(x,y){const [p,v]=pv(x,y);noise(.45,{g:.22*v,ft:'highpass',f:1400,pan:p,wet:.5});[1900,2600,3300,4700].forEach((f,i)=>tone(f*rand(.94,1.06),.35,{type:'triangle',g:.03*v,pan:p,at:i*.03}));for(let i=0;i<5;i++)noise(.03,{g:.06*v,ft:'bandpass',f:rand(2500,6000),q:6,pan:p,at:.12+i*rand(.05,.11),wet:.4});},
   whoosh(x,y,k=1){const [p,v]=pv(x,y);noise(.4,{g:.08*v*k,ft:'bandpass',f:350,f2:1800,q:1.6,pan:p});},
   splash(x,y){const [p,v]=pv(x,y);noise(.6,{g:.16*v,ft:'highpass',f:900,pan:p,wet:.5});tone(2700,.25,{type:'triangle',g:.04*v,pan:p});},
-  shriek(x,y){const [p,v]=pv(x,y);tone(1150,1.1,{type:'sawtooth',g:.05*v,f2:220,pan:p,wet:.7,lp:2600});tone(1210,1.1,{type:'sawtooth',g:.04*v,f2:260,pan:p,wet:.7,lp:2600});noise(1,{g:.05*v,ft:'bandpass',f:2200,f2:500,q:2,pan:p});},
+  shriek(x,y){ // a scream with a throat behind it, falling as it goes, and something heavy under it
+    const [p,v]=pv(x,y);
+    for(const [f,d] of [[990,0],[1045,11],[1320,-8]])voice(f,1.25,{g:.045*v,v:'a',from:.62,to:.34,att:.04,vib:.03,vr:9,det:d+15,pan:p,wet:.8,air:.5});
+    noise(1.1,{g:.06*v,ft:'bandpass',f:2600,f2:600,q:1.5,pan:p,wet:.7});tone(72,.9,{g:.28*v,f2:38,pan:p,wet:.3});
+  },
   sizzle(x,y){const [p,v]=pv(x,y);noise(.9,{g:.07*v,ft:'highpass',f:3800,pan:p});},
-  sting(){for(const f of [110,116.5,155.6,164.8])tone(f,2.6,{type:'sawtooth',g:.035,att:.05,lp:900,wet:.5});noise(2.4,{g:.08,ft:'lowpass',f:150,f2:2200,att:1.8});},
-  heart(){tone(58,.16,{g:.35,f2:40,wet:0});tone(52,.18,{g:.25,f2:36,at:.2,wet:0});},
+  sting(){ // it wakes: a sour chord swelling out of nothing, a rush of air, and the floor dropping away
+    for(const f of [110,116.5,155.6,164.8])tone(f,2.6,{type:'sawtooth',g:.035,att:.05,lp:900,wet:.5});
+    for(const f of [1244.5,1318.5])tone(f,2.2,{type:'sawtooth',g:.008,att:1.2,lp:2400,wet:.8,vib:9});
+    noise(2.4,{g:.08,ft:'lowpass',f:150,f2:2200,att:1.8});tone(62,1.6,{g:.3,f2:30,att:.02,wet:.2});
+  },
+  heart(){tone(58,.16,{g:.35,f2:40,wet:0});tone(52,.18,{g:.25,f2:36,at:.2,wet:0});noise(.09,{g:.06,ft:'lowpass',f:110,wet:0,deep:1});},
   quill(){noise(.06,{g:.05,ft:'highpass',f:3200,wet:.05});},
+  tear(){for(let i=0;i<3;i++)noise(.3,{g:.07,ft:'bandpass',f:3400,f2:900,q:1.1,at:i*.42,att:.02,wet:.25});}, // paper torn in three
   buzz(){tone(72,.28,{type:'sawtooth',g:.05,lp:500,wet:.1});},
-  chord(i){const b=[196,220,247,262][i%4];[b,b*1.5,b*2].forEach((f,k)=>tone(f,2.4,{g:.045,att:.06,at:k*.05,wet:.6}));},
-  chime(){[880,1320].forEach((f,i)=>tone(f,1.2,{type:'triangle',g:.03,at:i*.12,wet:.6}));},
-  bell(){tone(660,1.4,{g:.05,wet:.6});tone(990,1,{g:.02,wet:.6});},
+  chord(i){ // a line of the farewell lands: an organ note, and under it something like a choir a long way off
+    const b=[196,220,247,262][i%4];[b,b*1.5,b*2].forEach((f,k)=>tone(f,2.4,{g:.04,att:.06,at:k*.05,wet:.6}));
+    voice(b,2.6,{g:.012,v:'u',att:.5,wet:.9});voice(b*1.5,2.6,{g:.009,v:'o',att:.6,wet:.9,at:.05});
+  },
+  chime(){[880,1320].forEach((f,i)=>{tone(f,1.2,{type:'triangle',g:.03,at:i*.12,wet:.6});tone(f*2.76,.5,{g:.006,at:i*.12,wet:.6});});},
+  bell(){for(const [m,k,d] of [[1,1,1.5],[2,.32,1.1],[2.76,.22,.8],[5.4,.08,.45]])tone(660*m,d,{g:.05*k,att:.004,wet:.65});},
   pour(){noise(1.3,{g:.04,ft:'highpass',f:5200,att:.2});},
-  creak(x,y){const [p,v]=pv(x,y);tone(160,.7,{type:'sawtooth',g:.03*v,f2:120,pan:p,lp:700,att:.15});},
-  breathe(x,y){const [p,v]=pv(x,y);noise(1.2,{g:.06*v,ft:'bandpass',f:600,f2:300,q:1,pan:p,att:.5,wet:.6});},
-  croon(x,y){const [p,v]=pv(x,y);[392,440,392,329.6,349.2,392].forEach((f,i)=>tone(f,.5,{g:.04*v,at:i*.44,att:.15,pan:p,vib:4,wet:.75,lp:1500}));},
-  tread(x,y){const [p,v]=pv(x,y);for(let i=0;i<6;i++){const at=i*.5+(i>2?.4:0);tone(72,.16,{g:.3*v,f2:44,pan:p,at,wet:.25});noise(.09,{g:.1*v,ft:'lowpass',f:220,pan:p,at});}},
-  slam(x,y){const [p,v]=pv(x,y);tone(120,.3,{g:.4*v,f2:50,pan:p});noise(.22,{g:.25*v,ft:'lowpass',f:700,pan:p});},
-  hum(){tone(220,1.6,{g:.05,att:1,f2:233,wet:.6});tone(330,1.6,{g:.02,att:1.2,wet:.6});},
-  song(faint,x,y){let p=0,v=1;if(faint){[p,v]=pv(x,y);v*=.35;}[440,523.3,493.9,440,392,440].forEach((f,i)=>tone(f,.62,{g:.05*v,at:i*.55,att:.12,pan:p,vib:6,wet:.8}));},
-  win(){[261.6,329.6,392,523.3].forEach((f,i)=>tone(f,4,{g:.05,att:.3,at:i*.15,wet:.8}));},
+  creak(x,y){const [p,v]=pv(x,y);rasp(.8,{g:.06*v,pan:p,f:30,f2:58,bf:480,bf2:900,wet:.45});noise(.03,{g:.05*v,ft:'bandpass',f:2400,q:2,pan:p,wet:.2});}, // a door swinging on a dry hinge
+  breathe(x,y){ // one long breath, in and then out, close to a voice
+    const [p,v]=pv(x,y);
+    for(const [ff,q,a] of VOW.e)noise(1,{g:.05*v*a,ft:'bandpass',f:ff*1.15,q:q*.5,pan:p,att:.6,wet:.6});
+    for(const [ff,q,a] of VOW.a)noise(1.5,{g:.07*v*a,ft:'bandpass',f:ff*.9,q:q*.5,pan:p,att:.35,at:1.05,wet:.65});
+  },
+  croon(x,y){const [p,v]=pv(x,y);[392,440,392,329.6,349.2,392].forEach((f,i)=>voice(f*.75,.5,{g:.05*v,v:'m',at:i*.46,att:.14,pan:p,wet:.8,air:.25}));}, // a closed-mouth hum
+  tread(x,y){const [p,v]=pv(x,y);for(let i=0;i<6;i++){const at=i*.5+(i>2?.4:0);tone(72,.16,{g:.3*v,f2:44,pan:p,at,wet:.25});noise(.09,{g:.1*v,ft:'lowpass',f:220,pan:p,at,deep:1});if(i%3===1)rasp(.25,{g:.025*v,pan:p,at:at+.05,f:36,f2:50,bf:650,bf2:780});}},
+  slam(x,y){const [p,v]=pv(x,y);tone(120,.3,{g:.4*v,f2:50,pan:p,wet:.45});noise(.22,{g:.25*v,ft:'lowpass',f:700,pan:p,wet:.45});for(const at of [.07,.13])noise(.03,{g:.08*v,ft:'bandpass',f:1900,q:3,pan:p,at,wet:.4});}, // a door thrown shut, rattling in its frame
+  hum(){voice(220,1.7,{g:.045,v:'u',att:.9,to:1.06,wet:.7,air:.2});voice(330,1.7,{g:.016,v:'o',att:1.1,wet:.7});},
+  song(faint,x,y){let p=0,v=1;if(faint){[p,v]=pv(x,y);v*=.35;}[440,523.3,493.9,440,392,440].forEach((f,i)=>voice(f,.64,{g:.05*v,v:i%2?'a':'o',at:i*.55,att:.12,pan:p,wet:.85,air:.15,vib:.016}));},
+  win(){[261.6,329.6,392,523.3].forEach((f,i)=>{tone(f,4,{g:.045,att:.3,at:i*.15,wet:.8});voice(f,4,{g:.012,v:'o',att:1,at:i*.15,wet:.9});});},
   clink(x,y){const [p,v]=pv(x,y);tone(3000,.2,{type:'triangle',g:.05*v,pan:p});noise(.15,{g:.06*v,ft:'highpass',f:3000,pan:p});},
-  note(L,hi){const f=NOTE[L]*(hi?2:1);tone(f,1.1,{type:'triangle',g:.07,att:.005,wet:.5});tone(f*2,.7,{g:.015,att:.005,wet:.5});},
-  piano(x,y,i){const [p,v]=pv(x,y);[...G.notes[i||0].replace(/ /g,'')].forEach((L,i)=>tone(NOTE[L],.9,{type:'triangle',g:.06*v,at:i*.34,att:.005,pan:p,wet:.6}));},
+  note(L,hi){pstr(NOTE[L]*(hi?2:1),{g:.075});},
+  piano(x,y,i){const [p,v]=pv(x,y);[...G.notes[i||0].replace(/ /g,'')].forEach((L,i)=>pstr(NOTE[L],{g:.06*v,at:i*.34,pan:p,wet:.6,dur:1.3}));},
   scratch(x,y){const [p,v]=pv(x,y);for(let i=0;i<8;i++)noise(.09,{g:.08*v,ft:'bandpass',f:rand(1800,3200),q:3,pan:p,at:i*.13+rand(0,.04),wet:.2});},
   slide(x,y){const [p,v]=pv(x,y);noise(1.4,{g:.06*v,ft:'lowpass',f:500,f2:900,att:.3,pan:p});tone(523,1,{type:'triangle',g:.02,at:1.2,wet:.6});},
 };
-function ambience(){ // truck engine near the truck only; inside the house it is quiet
-  if(!A.c||!A.drone||!G)return;
-  const l=G.online&&G.ps[ME]?[G.ps[ME]]:live().length?live():G.ps,out=l.some(p=>p.y>=21.6);
-  const d=Math.min(...l.map(p=>Math.hypot(p.x-26.5,p.y-23)));
-  const t=A.c.currentTime;
-  A.drone.gain.setTargetAtTime(out?clamp(1-(d-3)/7,0,1)*.05:0,t,.35);
-  A.wind.gain.setTargetAtTime(out?.022:.005,t,.6);
+for(const k of Object.keys(sfx)){const f=sfx[k];sfx[k]=(...a)=>{SND.occ=0;SND.far=0;SND.k=MIX[k]||1;try{return f(...a);}finally{SND.k=1;}};} // each sound starts with nothing in its way until it says where it is, at its own level on the desk
+const heard=(x,y,fn)=>{const [p,v]=pv(x,y);fn(p,v);SND.occ=0;SND.far=0;}; // the small sounds of the house itself, which each screen makes for its own ears
+function spot(b,x,y,vol,reach){ // keep a never-ending sound in its place: louder as you near it, duller behind a wall
+  const [pn]=pv(x,y),t=A.c.currentTime,e=ears(),d=Math.hypot(x-e.x,y-e.y);
+  b.g.gain.setTargetAtTime(vol*clamp(1-d/reach,0,1)**1.5*(SND.occ?.45:1),t,.25);b.lp.frequency.setTargetAtTime(SND.occ?520:16000,t,.2);if(b.pan)b.pan.pan.setTargetAtTime(pn,t,.15);
+  SND.occ=0;SND.far=0;
 }
-function aupdate(dt){
-  if(!A.c)return;
-  const me=G.online?G.ps[ME]:null,np=me||nearestLive(G.heart.x,G.heart.y),d=np?dist(np,G.heart):99,v=G.peace?0:clamp(1-d/8,0,1)**2*.05;
-  A.hum.gain.setTargetAtTime(v,A.c.currentTime,.3);
-  if(huntOn()){hbT-=dt;if(hbT<=0){const q=me||nearestLive(G.ent.x,G.ent.y);hbT=q&&dist(G.ent,q)<5?.42:.7;sfx.heart();}}
+function ambience(){ // ten times a second: what reaches you of the yard, the truck, the fire and the house depends on where you stand
+  if(!A.c||!A.drone||!G)return;
+  const e=ears(),l=e.l,t=A.c.currentTime,out=l.some(p=>p.y>=21.6),inT=l.some(p=>tile(Math.floor(p.x),Math.floor(p.y))==='T');
+  const d=Math.min(...l.map(p=>Math.hypot(p.x-26.5,p.y-23))),hunting=huntOn()&&!atTitle();
+  A.drone.g.gain.setTargetAtTime(out?clamp(1-(d-3)/7,0,1)*.05:0,t,.35);A.drone.lp.frequency.setTargetAtTime(inT?170:16000,t,.3);
+  A.wind.g.gain.setTargetAtTime(out?(inT?.015:.06):.008,t,.6);A.wind.lp.frequency.setTargetAtTime(out&&!inT?16000:700,t,.5);
+  AT.gust-=.1;if(AT.gust<=0){AT.gust=rand(2.5,7);A.gust.g.gain.setTargetAtTime(out&&!inT?rand(0,.07):rand(0,.006),t,rand(.8,2));}
+  A.room.g.gain.setTargetAtTime(out?0:hunting?.02:.05,t,.8);                    // the hush of the house thins when it hunts
+  A.radio.g.gain.setTargetAtTime(inT?.006:0,t,.4);
+  A.rvOut.gain.setTargetAtTime(inT?.3:out?.16:.6,t,.5);                         // the yard barely echoes; the truck is a small tin box
+  spot(A.fire,FIRE.x,FIRE.y-.5,.12,11);
+  const np=G.online?G.ps[ME]:nearestLive(G.heart.x,G.heart.y),hd=np?dist(np,G.heart):99;
+  spot(A.hum,G.heart.x,G.heart.y,G.peace||atTitle()?0:.04,8);
+  A.hum.fl.frequency.setTargetAtTime(600+clamp(1-hd/8,0,1)*1800,t,.4);
+  const gd=np?dist(np,G.ent):99;
+  A.dread.g.gain.setTargetAtTime(hunting?.03+clamp(1-gd/9,0,1)*.05:0,t,hunting?1.2:.5);A.dread.fl.frequency.setTargetAtTime(170+clamp(1-gd/9,0,1)*260,t,.4);
+}
+function aupdate(dt){ // every frame: the heartbeat of a hunt, and the small sounds the house and the yard make by themselves
+  if(!(huntOn()&&!atTitle()))AT.clk+=dt; // the hall clock keeps time, and stops dead while the thing hunts
+  if(!A.c||!A.drone)return;
+  const me=G.online?G.ps[ME]:null,title=atTitle(),hunting=huntOn()&&!title;
+  if(hunting){hbT-=dt;if(hbT<=0){const q=me||nearestLive(G.ent.x,G.ent.y);hbT=q&&dist(G.ent,q)<5?.42:.7;sfx.heart();}}
+  const e=ears(),out=e.l.some(p=>p.y>=21.6);
+  AT.pop-=dt;if(AT.pop<=0){AT.pop=rand(.03,.45);heard(FIRE.x,FIRE.y-.5,(p,v)=>{if(v>.3)noise(rand(.008,.03),{g:rand(.03,.12)*v*v,ft:'highpass',f:rand(1800,5200),pan:p,wet:.15});});} // the fire spits
+  AT.tick-=dt;if(AT.tick<=0){AT.tick+=1;if(AT.tick<0)AT.tick=1;AT.tk^=1; // the hall clock. It stops while the thing hunts.
+    if(!hunting)heard(CLOCK.x,CLOCK.y,(p,v)=>{if(v>.2){noise(.018,{g:.2*v*v,ft:'bandpass',f:AT.tk?2500:1900,q:5,pan:p,wet:.35});tone(AT.tk?520:410,.05,{type:'triangle',g:.03*v*v,pan:p,wet:.35});}});}
+  AT.drip-=dt;if(AT.drip<=0){AT.drip=rand(2.2,6);heard(DRIP.x,DRIP.y,(p,v)=>{if(v>.35){const f=rand(900,1300);tone(f,.07,{g:.05*v*v,f2:f*1.9,pan:p,wet:.6});}});} // the bath tap drips
+  if(!title){AT.creak-=dt;if(AT.creak<=0){AT.creak=rand(9,26);const s=out?null:freeSpot(pick(ROOMS),0); // the house settles: a board, a pipe, a tick in the walls
+    if(s)heard(s.x+.5,s.y+.5,(p,v)=>{const k=Math.random();if(k<.45)rasp(rand(.3,.7),{g:.02*v,pan:p,f:rand(26,36),f2:rand(40,56),bf:rand(420,700),bf2:rand(700,950),wet:.7});else if(k<.75)noise(.02,{g:.25*v,ft:'bandpass',f:rand(900,2400),q:6,pan:p,wet:.8});else{tone(rand(80,110),.18,{g:.12*v,f2:55,pan:p,wet:.6});}});}}
+  CRICK.forEach(([x,y,f],i)=>{AT.cr[i]-=dt;if(AT.cr[i]>0)return;AT.cr[i]=rand(.55,1.3)+(Math.random()<.12?rand(1.5,4):0); // crickets in the grass. They go quiet when it hunts.
+    if(!hunting)heard(x,y,(p,v)=>{if(v>.15&&!SND.occ)for(let k=0;k<3;k++)tone(f,.022,{g:.012*v*v,pan:p,wet:.05,at:k*.036,att:.004});});});
+  if(out&&!title){AT.owl-=dt;if(AT.owl<=0){AT.owl=rand(22,60);const pn=rand(-.8,.8);[0,.55,.8].forEach((at,i)=>tone(i?352:370,i===1?.2:.42,{g:.035,f2:i?330:345,att:.06,pan:pn,at,wet:.7}));}} // an owl, somewhere past the fence
+  const g=G.ent;
+  if(g.state==='hunt'&&!title&&!(g.bw>0)){ // you can hear it coming: its tread while it hunts, each kind in its own way once you know what it is
+    AT.gs-=dt;if(AT.gs<=0){AT.gs=G.known&&G.type==='keeper'?.5:G.known&&G.type==='umbral'?.62:.56;AT.ft^=1;
+      heard(g.x,g.y,(p,v)=>{if(v<.16)return;const k=v*v;
+        if(G.known&&G.type==='umbral'){noise(.5,{g:.05*k,ft:'bandpass',f:240,f2:420,q:1.2,pan:p,att:.2,wet:.6,deep:1});return;}          // no feet: a breath of moving dark
+        tone(64,.15,{g:.3*k,f2:40,pan:p,wet:.3});noise(.09,{g:.09*k,ft:'lowpass',f:200,pan:p,wet:.3,deep:1});
+        if(!G.known)return;
+        if(G.type==='widow')noise(.3,{g:.02*k,ft:'bandpass',f:2600,q:.8,pan:p,att:.1,wet:.4});                                              // her skirts along the floor
+        else if(G.type==='rattler'){noise(.12,{g:.05*k,ft:'bandpass',f:520,q:3,pan:p,at:.08,wet:.4});if(AT.ft)tone(rand(700,900),.06,{g:.02*k,f2:1500,pan:p,at:.2,wet:.5});} // something wet dragging, and dripping
+        else if(G.type==='keeper'&&AT.ft){noise(.02,{g:.09*k,ft:'bandpass',f:1700,q:3,pan:p,at:.25,wet:.4});tone(190,.06,{g:.07*k,f2:140,pan:p,at:.25,wet:.4});} // his stick on the boards
+      });}
+  }
+  if(title){AT.title-=dt;if(AT.title<=0){AT.title=rand(7,10.5);const m=[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,207.7,246.9]][AT.ti=(AT.ti+1)%4]; // the title: a few slow notes on the parlor piano, a long way off
+    m.forEach((f,i)=>pstr(f,{g:.03,at:i*.9,wet:.9,dur:3.2}));voice(m[0]/2,6,{g:.008,v:'u',att:2,wet:.9});}}
 }
 
 /* ---------- playing online: one of you hosts the house, a friend joins with a room code ---------- */
@@ -2576,7 +2735,7 @@ function frame(dt,now){ // one step of everything; the loop below calls it once 
   else{
     if(NET.on)netHostPre();
     if(simOn())update(dt);
-    else{if(A.c&&A.hum)A.hum.gain.setTargetAtTime(0,A.c.currentTime,.2);if(G.mode==='title'&&mouse.on)G.ps[0].a=Math.atan2(mouse.y-G.ps[0].y,mouse.x-G.ps[0].x);}
+    else{if(atTitle())aupdate(dt);if(G.mode==='title'&&mouse.on)G.ps[0].a=Math.atan2(mouse.y-G.ps[0].y,mouse.x-G.ps[0].x);}
     if(NET.on)netHostTick(dt);
   }
   if(!atTitle())showFile();
