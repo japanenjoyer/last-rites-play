@@ -385,7 +385,7 @@ const MAP=[
   row('#'.repeat(18),'D','#'.repeat(17)),
   row('g'.repeat(12),'h','g'.repeat(5),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
   row('g'.repeat(12),'r','g'.repeat(5),',',',,,,,','TTTTV','g'.repeat(7)),
-  row('g'.repeat(18),',','g'.repeat(5),'VVVVV','g'.repeat(7)),
+  row('g'.repeat(18),',',',,,,,','TTTTV','g'.repeat(7)),
 ];
 if(MAP.length!==MH||MAP.some(r=>r.length!==MW)) console.error('Map size is off',MAP.map(r=>r.length));
 const ROOMS=[
@@ -620,13 +620,14 @@ function syncDoors(){ // keep the map of shut doors in step with the game
   const k=G&&G.doors?G.doors.join(''):'';if(k===shutKey)return;shutKey=k;
   DOORS.forEach((d,i)=>{SHUT[d.x+d.y*MW]=k&&G.doors[i]?1:0;});
 }
-const STATIONS=[{tab:0,x0:24.4,x1:27.6,y:23,label:'Take gear from the shelves'},{tab:1,x0:24.4,x1:25.8,y:24,label:'Read the plan on the whiteboard'},{tab:2,x0:26.2,x1:27.6,y:24,label:'Look at the map on the wall'}];
+// The truck is two tiles wide inside (the designer, 2026-12-23: "making the truck taller and wider"): shelves along one side, the boards along the other.
+const STATIONS=[{tab:0,x0:24.4,x1:27.6,y:23,label:'Take gear from the shelves'},{tab:1,x0:24.4,x1:25.8,y:25,label:'Read the plan on the whiteboard'},{tab:2,x0:26.2,x1:27.6,y:25,label:'Look at the map on the wall'}];
 function truckStation(p){ // inside the truck: the shelves, the whiteboard or the map, whichever you are nearest to and facing
   if(tile(Math.floor(p.x),Math.floor(p.y))!=='T')return null;
   let b=null,bs=9;
   for(const s of STATIONS){
-    const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,sc=d-.8*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d;
-    if(d<1.6&&sc<bs){bs=sc;b=s;}
+    const dx=clamp(p.x,s.x0,s.x1)-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,sc=d-1.25*(dx*Math.cos(p.a)+dy*Math.sin(p.a))/d; // across the wider truck, what you face counts for more than what you stand beside
+    if(d<2.3&&sc<bs){bs=sc;b=s;}
   }
   return b&&{k:'truck',label:b.tab===1&&G.briefed?`Read the file on ${the(G.type)}`:b.label,o:b.tab};
 }
@@ -755,7 +756,7 @@ function newGame(type,mode='brief',sk=''){
     truck:{recorder:2,lantern:2,board:1,crowbar:1,cross:2,stash:[]},
     ev:Object.fromEntries(SIGN_KEYS.map(k=>[k,0])),wrong:[],read:{},log:[],unread:0,seen:{},
     sched:{music:rand(20,32),scratch:rand(14,26),photo:rand(22,36)},
-    ps:(coop?[mkPlayer(0,26.5,23.5),mkPlayer(1,25.5,23.5)]:[mkPlayer(0,26.5,23.5)]).map(q=>(q.a=Math.PI,q)), // everyone starts inside the truck, facing the open back doors
+    ps:(coop?[mkPlayer(0,26.5,24),mkPlayer(1,25.5,24)]:[mkPlayer(0,26.5,24)]).map(q=>(q.a=Math.PI,q)), // everyone starts inside the truck, facing the open back doors
     ent:{x:heart.x,y:heart.y,state:'roam',path:[],wait:2,t:0,vis:0,stun:0,hunt:0,cd:ty.early?30:45,ev:7,hc:1,lx:0,ly:0,see:0,rp:0},
     candles:[],circles:[],crosses:[],proj:[],fx:[],shards:[],offer:null,
     lights:{},flick:{},fOff:{},
@@ -1523,12 +1524,12 @@ function furn(c,x,y,w,h,tiles){
     case 'f':R(x,y,w,h,'#5a2b22');for(let j=0;j<4;j++)for(let i=0;i<8-(j%2);i++)R(x+i*8+(j%2)*4,y+j*8,7,7,'#6a3428');R(x-3,y,w+6,5,'#3d2a22');R(x+8,y+10,w-16,h-10,'#120707');break;
     case 'h':X.fillStyle='rgba(0,0,0,.4)';rr(x+9,y+8,18,22,8);X.fill();X.fillStyle='#6d6e74';rr(x+7,y+5,18,24,8);X.fill();R(x+15,y+10,2,12,'#4a4b50');R(x+11,y+14,10,2,'#4a4b50');break;
     case 'V': // the truck with its roof cut away: shelves down one side, the whiteboard and map down the other, the cab ahead
-      R(x,y,w-T,T,'#2c3a4a');R(x,y+2*T,w-T,T,'#2c3a4a');
+      R(x,y,w-T,T,'#2c3a4a');R(x,y+3*T-5,w-T,5,'#2c3a4a');
       X.fillStyle='#33414f';rr(x+w-T,y+1,T+10,h-2,8);X.fill();X.fillStyle='#16202b';rr(x+w+1,y+10,6,h-20,3);X.fill();
       R(x+3,y+8,w-T-6,T-10,'#1d2733');
       for(let i=0;i<8;i++)R(x+7+i*15,y+11,10,T-17,['#26262c','#a0e0e6','#7a5a3a','#c0392b','#8fd0ff','#ece8de','#efe5cf','#d8b25a'][i]);
-      R(x+3,y+2*T+2,w-T-6,T-10,'#1d2733');R(x+11,y+2*T+3,48,7,'#ecebe4');R(x+68,y+2*T+3,52,7,'#b9a57c');
-      R(x-9,y+T-4,10,4,'#33414f');R(x-9,y+2*T,10,4,'#33414f');
+      R(x+11,y+3*T-10,48,5,'#ecebe4');R(x+68,y+3*T-10,52,5,'#b9a57c');
+      R(x-9,y+T-4,10,4,'#33414f');R(x-9,y+3*T-4,10,4,'#33414f');
       break;
   }
 }
@@ -1694,7 +1695,7 @@ function drawDark(now){
   dc.fillStyle=g.peace?'rgba(2,3,8,.3)':'rgba(2,3,8,.955)';dc.fillRect(0,0,dk.width,dk.height);
   dc.globalCompositeOperation='destination-out';
   dc.fillStyle='rgba(0,0,0,.42)';dc.fillRect(0,22*s-2,dk.width,3*s+2);
-  cut(26,23.5,poly(26,23.5,0,Math.PI*2,40,4.5),4.5,.9);
+  cut(26,24,poly(26,24,0,Math.PI*2,40,4.5),4.5,.9);
   for(const r of ROOMS){
     if(!g.lights[r.id])continue;
     let a=.88;
@@ -1723,7 +1724,7 @@ function drawGlows(now,ea){
   const g=G;
   ctx.globalCompositeOperation='lighter';
   glow(FIRE.x,FIRE.y-.2,2.4,[255,110,40],.16*(.8+.2*Math.sin(now*.011)));
-  glow(26,23.5,2.6,[255,190,110],.16);
+  glow(26,24,2.8,[255,190,110],.16);
   for(const c of g.candles)if(c.lit){const fl=.8+.2*Math.sin(now*.03+c.x*5);glow(c.x,c.y,1.3,[255,140,60],.1*fl);glow(c.x,c.y-.1,.35,[255,190,90],.6*fl);glow(c.x,c.y-.1,.12,[255,240,200],.9);}
   for(const c of g.crosses)if(c.ch>0)glow(c.x,c.y,.6,[255,210,120],.12);
   for(const p of g.ps)if(!p.down&&!p.hidden&&holding(p,'lantern'))glow(p.x,p.y,2.2,[150,220,230],.12);
@@ -2589,7 +2590,7 @@ function netUp(link){
   ME=0;
   if(atTitle()){G.mode='title';screen('title');return;}
   const back=G.coop; // they walked in on a case already under way
-  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,25.5,23.5));}
+  if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,25.5,24));}
   G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are in the truck.','gold',6);
 }
 function netDown(){
