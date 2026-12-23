@@ -121,7 +121,7 @@ div.ev{cursor:default}
 .segb{min-height:44px;padding:.4em 1em;background:#161722;color:var(--dim);border:0;font-size:16px}
 .segb.on{background:var(--gold);color:#1a1206;font-weight:600}
 .truck{text-align:left;background:rgba(5,6,10,.5);box-shadow:0 0 0 100vmax rgba(5,6,10,.5)} /* what you stepped up to is still there behind it, dimmed further so it does not fight the page */
-.truck h2{text-align:center}
+.truck h2,.truck .kicker{text-align:center}
 .tk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin:.6em 0}
 @container (max-width:700px){.tk{grid-template-columns:minmax(0,1fr)}}
 .tk h3{margin:0 0 6px;font:600 15px/1.2 Inter,sans-serif;color:var(--dim)}
@@ -746,7 +746,7 @@ function wallPos(x,y,s,off){let px=(x+.5)*T,py=(y+.5)*T;if(s==='u')py=y*T+off;el
 
 /* ---------- a new case ---------- */
 function mkPlayer(i,x,y){return {i,x,y,a:-Math.PI/2,hidden:false,hx:0,hy:0,st:100,tired:false,light:true,res:100,down:false,sel:0,slots:[null,null,null],carry:null,chan:null,step:0,breath:0,lq:0};}
-function newGame(type,mode='brief',sk=''){
+function newGame(type,mode='play',sk=''){
   let st=sk?STORIES[sk]:null;if(st)type=st.type;
   const ty=TYPES[type],coop=(OPT.coop||NET.on)&&mode!=='title',need=st?st.need:pick(ty.wants);
   if(!st&&mode!=='title'){sk=Object.keys(STORIES).find(k=>STORIES[k].type===type&&STORIES[k].need===need)||'';st=sk?STORIES[sk]:null;} // a case that has a story always tells it
@@ -2231,7 +2231,7 @@ function truckGear(){
 function truckHTML(){
   const tab=G.ttab||0,body=tab===0?truckGear():tab===1?truckPlan():truckMap(),ptitle=G.briefed?`The file on ${the(G.type)}`:'The plan';
   const key=G.coop&&!G.online?`${kb('E')} or ${kb('.')}`:PADS[ME]&&padUsed[ME]?kb('B'):kb('E');
-  return `<div class="scr truck">${tab<2?`<h2>${['The gear shelves',ptitle][tab]}</h2>`:''}${body}
+  return `<div class="scr truck">${tab===1?`<p class="kicker">${houseOf()}</p>`:''}${tab<2?`<h2>${['The gear shelves',ptitle][tab]}</h2>`:''}${body}${tab===1&&G.coop?(G.online?DUO_NET:DUO):''}
     <p class="back"><button class="backb" data-act="closeTruck">${key} Step back</button></p></div>`;
 }
 function roomOf(k){const it=G.items.find(x=>x.k===k);return it?where(it.x,it.y):'';}
@@ -2303,7 +2303,7 @@ function truckPlan(){
     const chart=`<table class="chart"><thead><tr><th>It might be</th>${HABIT_KEYS.map(k=>`<th class="${G.hab[k]===1?'yes':G.hab[k]===-1?'no':''}">${HABITS[k].n}</th>`).join('')}</tr></thead><tbody>${TYPE_KEYS.map(t=>`<tr class="${typeFits(t)?(fit.length===1?'only':''):'x'}"><td>${TYPES[t].name}</td>${HABIT_KEYS.map(k=>TYPES[t].habits.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}</tr>`).join('')}</tbody></table>`;
     return `<div class="tk"><div><h3>Part one: what is it?</h3>${steps}</div>
     <div><h3>Habits and spirits</h3><div class="table">${chart}</div><p class="small" style="margin:.5em 0 0">Each kind of spirit has three habits. Gold habits you have witnessed, struck ones are ruled out, faded rows no longer fit. Any of them will knock, whisper, make a light flicker or push a door open: those tell you nothing.</p>
-    <div class="warnbox"><b>Its mood: ${STAGES[G.stage].toLowerCase()}.</b> ${odds}<br>${hunts}</div></div></div>`;
+    <div class="warnbox"><b>Its mood: ${STAGES[G.stage].toLowerCase()}.</b> ${odds} The longer the job takes, the angrier it gets.<br>${hunts}</div></div></div>`;
   }
   if(G.story){
     const s=story(),t=TYPES[G.type],opts=t.wants,left=opts.filter(possible);
@@ -2348,18 +2348,6 @@ const SCREENS={
     <div class="opts net">${NET.on?'<p class="path">Your friend is connected. Take the case when you are both ready.</p>':NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>'}</div>
     <p class="small">${OPT.coop?'Two players, one screen, one keyboard: Player 1 on WASD and the mouse, Player 2 on the arrow keys or a controller. ':''}Fixed overhead view: the camera never moves, bobs, shakes or zooms. Headphones help.${matchMedia('(pointer:coarse)').matches?' This game needs a keyboard and mouse.':''}</p>
   </div>`;},
-  brief:()=>{return `<div class="scr">
-    <p class="kicker">The case${G.coop?', for two':''}</p>
-    <h2>${G.story?'The house on '+STORIES[G.story].place:'The house of '+G.name}</h2>
-    <p class="lede">Something is still in there. Nobody knows what.</p>
-    <ul class="rules">
-      <li><b>Part one: find out what it is.</b> Four kinds of spirit linger in houses like this one, and each has habits it cannot help: what it throws, what it does to lights and doors, what you hear and what you see. Find the room where your breath fogs, then watch and listen. Two habits will name it.</li>
-      <li><b>Part two: give it what it wants.</b> Come back to the truck once it has a name. Its file says which three things that kind of spirit can want, and the tools on the shelves tell you which one it is.</li>
-      <li>The longer you take, the angrier it gets. Part one is the calm before that.</li>
-    </ul>
-    ${G.coop?(G.online?DUO_NET:DUO):''}
-    <button class="btn" data-act="enter">Start in the truck</button>${guest()?'':'<button class="btn ghost" data-act="title">Back to the title</button>'}
-  </div>`;},
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
   truck:truckHTML,
   journal:journalHTML,
@@ -2380,7 +2368,7 @@ function screen(k){
   o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
 }
-function enterHouse(){G.mode='play';screen(null);say('You are inside the truck. Press E at the shelves for gear, at the whiteboard for the plan, and at the map for the house. E again steps back.','gold',10);}
+function enterHouse(){G.mode='play';screen(null);say(`${G.story&&!G.known?'The house on '+story().place:'The house of '+G.name}. The plan is on the whiteboard.`,'gold',8);} // no page before the case: it starts in the truck, and what needs explaining is on the truck's boards
 function toTitle(){G=newGame(pick(Object.keys(TYPES)),'title');screen('title');}
 function pause(){G.mode='pause';screen('pause');}
 function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
@@ -2393,9 +2381,8 @@ $('ovl').addEventListener('click',e=>{
   else if(act==='case'){
     const gi=$('optGentle'),fi=$('optFlicker');if(gi)OPT.gentle=gi.checked;if(fi)OPT.flicker=fi.value;
     let ask='';try{ask=new URLSearchParams(location.search).get('case')||'';}catch(err){} // ?case=agnes in the address asks for a written case, for testing
-    G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'brief',ask):newGame(pick(TYPE_KEYS));screen('brief'); // one start: the house decides which case it is, and a case that has a story tells it
-  }else if(act==='enter')enterHouse();
-  else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
+    G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(pick(TYPE_KEYS));enterHouse(); // one start: the house decides which case it is, and a case that has a story tells it
+  }else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
   else if(act==='jtab')jtab(+b.dataset.t,true);
   else if(act==='sign'){const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';screen('journal');}
   else if(act==='take'){takeGear(b.dataset.k,pi);screen('truck');}
@@ -2403,7 +2390,7 @@ $('ovl').addEventListener('click',e=>{
   else if(act==='unstash'){unstash(+b.dataset.i,pi);screen('truck');}
   else if(act==='drop'){G.mode='fail';screen('fail');}
   else if(act==='title')toTitle();
-  else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(pick(TYPE_KEYS));screen('brief');} // a new house, and nobody knows what is in it
+  else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(pick(TYPE_KEYS));enterHouse();} // a new house, and nobody knows what is in it
   else netClick(act);
 });
 $('ovl').addEventListener('change',e=>{if(e.target.id==='optGentle')OPT.gentle=e.target.checked;if(e.target.id==='optFlicker')OPT.flicker=e.target.value;});
@@ -2427,7 +2414,6 @@ addEventListener('keydown',e=>{
     return;
   }
   if(G.mode==='pause'&&(code==='Escape'||code==='KeyP')){e.preventDefault();ainit();G.mode='play';screen(null);return;}
-  if(G.mode==='brief'&&code==='Enter'){e.preventDefault();ainit();enterHouse();return;}
   if(G.mode!=='play')return;
   if(G.online?G.piano===ME:G.piano>=0){ // at the piano the letters A to G are notes
     if(G.online?code==='Escape':(G.piano===0&&code==='Escape')||(G.piano===1&&code==='Period')){e.preventDefault();standUp(G.piano);return;}
@@ -2723,7 +2709,7 @@ function aupdate(dt){ // every frame: the heartbeat of a hunt, and the small sou
 // The host's game is the real one. Twenty times a second it sends the whole state of the house to the friend.
 // The friend's screen draws that, walks its own player itself so moving never lags, and sends back what it does.
 const DUO_NET='<div class="duo"><div><b class="c1">Player 1 hosts, and speaks the farewell</b>The house runs on their computer.</div><div><b class="c2">Player 2 joined, and keeps them safe</b>You each play on your own screen with the same controls: W A S D, the mouse and <kbd>E</kbd>.</div></div>';
-const hostOnly=h=>guest()?'<p class="small">Your friend picks what comes next.</p>':h;
+const hostOnly=h=>guest()?'<p class="small">The next case starts when your friend takes it.</p>':h;
 Object.assign(SCREENS,{
   online:()=>`<div class="scr"><h2>Host a case</h2>
     ${NET.code?`<p class="kicker">Your room code</p><p class="code">${NET.code}</p><p>Your friend opens the game, picks <b>Join a friend</b> and types this code. You are Player 1 and speak the farewell. Your friend is Player 2.</p>`:''}
@@ -2901,11 +2887,10 @@ try{ // if the host looks at another window, the browser stops drawing the game:
 function scrub(o){ // text from the other computer is only ever shown as text
   for(const k in o){const v=o[k];if(typeof v==='string'){if(/[<"]/.test(v))o[k]=v.replace(/</g,'&lt;').replace(/"/g,'&quot;');}else if(v&&typeof v==='object')scrub(v);}
 }
-function guestPhase(ph){ // follow the host from the case board to the report, the house, and the ending
+function guestPhase(ph){ // follow the host from the title into the truck, and to the ending
   if(ph===NET.ph)return;NET.ph=ph;
   if(ph==='title'){G=newGame(pick(Object.keys(TYPES)),'title');G.mode='wait';NET.live=false;screen('wait');}
-  else if(ph==='brief'){G.mode='brief';screen('brief');}
-  else if(ph==='play'){if(!(G.mode==='play'||G.mode==='brief'||OVL.has(G.mode))){G.mode='brief';screen('brief');}}
+  else if(ph==='play'){if(!(G.mode==='play'||OVL.has(G.mode)))enterHouse();}
   else if(ph==='lose'){G.mode='lose';G.hurt=1;setTimeout(()=>{if(G.mode==='lose')screen('lose');},1000);}
   else if(ph==='win'||ph==='fail'){G.mode=ph;screen(ph);}
 }
@@ -2973,9 +2958,9 @@ function start(d){
   try{if(d.OPT)Object.assign(OPT,d.OPT);if(d.BEST)Object.assign(BEST,d.BEST);}catch(err){}
   buildMap();
   const s=d.G;
-  if(s&&s.v===9&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','brief','truck','journal'].includes(s.mode)){G=s;if(G.mode!=='brief')G.mode='pause';screen(G.mode);}
+  if(s&&s.v===9&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','truck','journal'].includes(s.mode)){G=s;G.mode='pause';screen(G.mode);}
   else toTitle();
-  window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','brief','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
+  window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
   try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other
   requestAnimationFrame(loop);
 }
