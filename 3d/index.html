@@ -20,7 +20,7 @@ header p{margin:0;color:var(--dim);font-size:17px}
 button{font:inherit;cursor:pointer}
 kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3d4c;border-bottom-width:2px;border-radius:4px;padding:0 .4em;color:var(--ink);white-space:nowrap}
 #game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
-#fpsm{position:absolute;left:8px;bottom:8px;z-index:6;font:12px/1.35 ui-monospace,Consolas,monospace;color:#d6f5e6;background:rgba(0,0,0,.66);padding:3px 8px;border-radius:5px;pointer-events:none;white-space:nowrap}
+#fpsm{position:absolute;left:8px;bottom:8px;z-index:6;max-width:calc(100% - 16px);font:12px/1.35 ui-monospace,Consolas,monospace;color:#d6f5e6;background:rgba(0,0,0,.66);padding:3px 8px;border-radius:5px;pointer-events:none}
 #stage{position:relative;aspect-ratio:36/30;background:#000;border-radius:12px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px #000;user-select:none;-webkit-user-select:none}
 #stage.fp{aspect-ratio:36/25} /* first person keeps the wide view it had */
 #gl,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -563,6 +563,8 @@ const IT={
   page:{n:'Letter pages',found:1},locket:{n:'Locket',found:1},music:{n:'Sheet music',found:1},confession:{n:'Confession',found:1},remains:{n:'Remains',found:1,heavy:1},
 };
 const CONS=new Set(['water','salt','candle']);
+const ENDLESS=true; // FOR TESTING (the designer, 2026-12-24: "for tessting purposes lets also make items unlimited for now.. that will help test the game out"): every tool on the rack stays stocked however many are taken. Set it to false to bring the counts back.
+const stocked=k=>ENDLESS||CONS.has(k)||G.truck[k]>0;
 const GEAR=['recorder','lantern','board','crowbar','water','salt','candle','cross'];
 const GEAR_NOTE={recorder:'Catches whispers',lantern:'Shows echoes',board:'It may answer',crowbar:'Pries up boards',water:'Stuns and calms it',salt:'A ring it cannot cross',candle:'Light, and for a vigil',cross:'Stops one hunt'};
 const ICON={
@@ -668,7 +670,7 @@ function aim2(p){ // overhead: what in the truck you are pointing at. With the m
   return best;
 }
 function shelfAsk(p,k){ // one tool on the rack: take it, or put yours back in its place
-  const nm=IT[k].n.toLowerCase(),sel=p.slots[p.sel],stock=CONS.has(k)||G.truck[k]>0;
+  const nm=IT[k].n.toLowerCase(),sel=p.slots[p.sel],stock=stocked(k);
   if(sel&&sel.k===k)return {k:'stow',o:p.sel,g:k,label:`Put the ${nm} back`};
   if(LATER.has(k)&&!G.briefed)return {k:'none',g:k,label:`The ${nm} stays here until the spirit has a name`};
   if(stock)return p.slots.some(q=>!q)||(IT[k].st>1&&p.slots.some(q=>q&&q.k===k&&q.n<IT[k].st))?{k:'take',o:k,g:k,label:`Take the ${nm}: ${GEAR_NOTE[k].toLowerCase()}`}:{k:'none',g:k,label:`Your hands are full: put something back to take the ${nm}`};
@@ -1078,18 +1080,18 @@ function setLight(id,on){G.lights[id]=on;G.flick[id]=0;G.fOff[id]=false;const [x
 function takeGear(k,pi){
   if(guest()){NET.acts.push(['take',k]);return;}
   const p=G.ps[pi];if(!p||p.down)return;
-  if(!CONS.has(k)&&!(G.truck[k]>0))return;
+  if(!stocked(k))return;
   if(LATER.has(k)&&!G.briefed)return;
   const it=CONS.has(k)?{k,n:IT[k].st}:k==='cross'?{k,n:1}:{k};
   if(!give(p,it)){say('Those hands are full. Put something back first.');return;}
-  if(!CONS.has(k))G.truck[k]--;
+  if(!CONS.has(k)&&!ENDLESS)G.truck[k]--;
   sfx.click(p.x,p.y);
 }
 function stow(pi,j){
   if(guest()){NET.acts.push(['stow',j]);return;}
   const p=G.ps[pi],s=p.slots[j];if(!s)return;p.slots[j]=null;
   if(IT[s.k].found)G.truck.stash.push(s);
-  else if(!CONS.has(s.k))G.truck[s.k]=(G.truck[s.k]||0)+1;
+  else if(!CONS.has(s.k)&&!ENDLESS)G.truck[s.k]=(G.truck[s.k]||0)+1;
   sfx.click(p.x,p.y);
 }
 
@@ -1694,7 +1696,7 @@ function drawGround(now){
     }
   }
   for(const s of g.shards){X.fillStyle=s.o==='book'?'#6a2a2a':'#e8e2d6';for(let i=0;i<4;i++){const a=s.r+i*1.7,d=3+i*2;X.fillRect(s.x*T+Math.cos(a)*d-1.5,s.y*T+Math.sin(a)*d-1.5,3,3);}}
-  SHELF.forEach((q,i)=>{if(CONS.has(q.k)||g.truck[q.k]>0)R(q.x*T-5,q.y*T-7.5,10,15,SHELFC[i]);}); // the truck's rack: what is on it just now
+  SHELF.forEach((q,i)=>{if(stocked(q.k))R(q.x*T-5,q.y*T-7.5,10,15,SHELFC[i]);}); // the truck's rack: what is on it just now
   for(const it of g.items)drawThing(it.k,it.x*T,it.y*T,now,it);
   if(g.offer)drawThing(g.offer.k,g.offer.x*T,g.offer.y*T,now,null);
   for(const c of g.crosses){const x=c.x*T,y=c.y*T,col=c.ch?'#d8b25a':'#1c1612';R(x-1.5,y-8,3,16,col);R(x-6,y-4,12,3,col);}
@@ -3084,21 +3086,37 @@ function artBar(){
   b.firstChild.textContent=`Loading pictures: ${ARTN} of ${n}. You can start now.`;
   b.querySelector('i').style.width=(100*ARTN/n)+'%';
 }
+// Pictures used to be decoded and sent to the graphics card the moment each arrived, several in one frame: the first seconds of play stuttered
+// (the designer, 2026-12-24: "fps seems to clear up a little after a moment or two.. but that might mean something else is taking time to load").
+// Now each is decoded off to the side (createImageBitmap), waits in ARTQ, and artStep takes up ONE per frame.
+const ARTQ=[];
 function artIn(k,src){ // one picture has arrived
   const im=new Image(),done=()=>{ARTN++;artBar();};
   im.onerror=done;
   im.onload=()=>{
-    if(k.startsWith('i_')&&IT[k.slice(2)]){const n=k.slice(2);ARTCSS.textContent+=`svg.ia-${n}{background:url(${src}) center/contain no-repeat}`;ICON[n]=`<svg viewBox="0 0 24 24" class="ia-${n}"></svg>`;}
-    if(k==='stone'){STONEIMG=im;if(R3)R3.stoneKey=null;} // the headstone is lettered again on real stone
-    else if(SURF[k]){ // a surface picture replaces the plain colour outright
-      if(R3){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.TX[SURF[k]]);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);ARTIN[k]=1;}
-    }else if(SPR[k]&&R3&&ATLAS){ // a ghost, a tool or a cut-out: it has its own place on the sprite sheet
-      const q=SPR[k],m=ATLAS.getContext('2d');m.clearRect(q[0],q[1],q[2],q[3]);m.drawImage(im,q[0],q[1],q[2],q[3]);ARTIN[k]=1;
-      R3.atlasDirty=true; // the sheet goes to the graphics card once, at the next frame, however many pictures arrived
+    if(k.startsWith('i_')&&IT[k.slice(2)]){ // a tool's picture also replaces its little drawn icon in the side panel and the journal
+      const n=k.slice(2),rule=`svg.ia-${n}{background:url(${src}) center/contain no-repeat}`;
+      try{ARTCSS.sheet.insertRule(rule,ARTCSS.sheet.cssRules.length);}catch(err){ARTCSS.textContent+=rule;} // one rule added, not the whole sheet read again
+      ICON[n]=`<svg viewBox="0 0 24 24" class="ia-${n}"></svg>`;
     }
-    done();
+    if(k==='stone'){STONEIMG=im;if(R3)R3.stoneKey=null;done();return;} // the headstone is lettered again on real stone
+    if(!(R3&&(SURF[k]||(SPR[k]&&ATLAS)))){done();return;}
+    const q=bm=>ARTQ.push({k,bm,done});
+    if(typeof createImageBitmap==='function')createImageBitmap(im,{premultiplyAlpha:'premultiply'}).then(q,()=>q(im));else q(im);
   };
   im.src=src;
+}
+function artStep(){ // once a frame: one waiting picture goes to the graphics card
+  const j=ARTQ.shift();if(!j||!R3)return;
+  const {k,bm}=j;
+  if(SURF[k]){ // a surface picture replaces the plain colour outright
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.TX[SURF[k]]);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bm);gl.generateMipmap(gl.TEXTURE_2D);ARTIN[k]=1;
+  }else if(SPR[k]&&ATLAS){ // a ghost, a tool or a cut-out: it has its own place on the sprite sheet
+    const q=SPR[k],m=ATLAS.getContext('2d');m.clearRect(q[0],q[1],q[2],q[3]);m.drawImage(bm,q[0],q[1],q[2],q[3]);ARTIN[k]=1;
+    R3.atlasDirty=true; // the sheet itself goes to the graphics card a few times a second at most while pictures are still coming (see render3D)
+  }
+  if(bm.close)bm.close();
+  j.done();
 }
 function loadArt(){
   if(typeof ARTK==='undefined'||!ARTK.length)return;
@@ -3283,7 +3301,7 @@ const SHY=[.85,1.5]; // the two shelves the tools stand on
 let AIMS=[];         // what the dot can be on inside the truck (filled when the truck is built)
 function shelf3(B,PB,tk){ // the tools on the truck's rack. What is drawn is what is there: two at most of each; water, salt and candles never run out
   GEAR.forEach((k,i)=>{
-    const n=CONS.has(k)?2:Math.min(2,tk[k]||0);if(!n)return;
+    const n=CONS.has(k)||ENDLESS?2:Math.min(2,tk[k]||0);if(!n)return;
     const sx=TRK.x+.5+(i%4),sy=SHY[i<4?1:0],zc=TRK.y+.72,two=n>1;
     if(k==='board')gear3(B,k,sx,sy,TRK.y+.62,0,{pic:PB,art:HAVE('i_board'),lean:1,s:.95});
     else if(k==='crowbar')gear3(B,k,sx,sy,zc+.06,.12,{s:1.1});
@@ -3714,6 +3732,7 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
   wq(F,25.1,zs-.008,0,-1,by0-.05,by1+.05,2.05*fit/HS,C3('#8a8f98'));wq(F,26.925,zs-.008,0,-1,by0-.05,by1+.05,2.26*fit/HS,C3('#3a2a1c')); // the boards keep their shape however wide the truck is drawn
   Q(S.board,25.1+bw,by0,zz,25.1-bw,by0,zz,25.1-bw,by1,zz,25.1+bw,by1,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
   Q(S.tmap,26.925+mw,by0,zz,26.925-mw,by0,zz,26.925-mw,by1,zz,26.925+mw,by1,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
+  TMQ={xl:26.925+mw+TDX,xr:26.925-mw+TDX,y0:by0,y1:by1,z:zz+TDZ};
   AIMS.push({id:'plan',b:[25.1-bw+TDX,by0,zz-.03+TDZ,25.1+bw+TDX,by1,zz+TDZ],reach:2.9},{id:'map',b:[26.925-mw+TDX,by0,zz-.03+TDZ,26.925+mw+TDX,by1,zz+TDZ],reach:2.9});
   box(F,25.1-bw,by0-.1,zs-.07,25.1+bw,by0-.06,zs,C3('#6d7178'),{bot:true});                                    // the ledge for the pens
   for(const [dx,c] of [[-.3,'#b3261e'],[-.1,'#1c2430'],[.12,'#2c8a4a']])mk(F,25.1+dx*fit/HS,by0-.06,zs-.035,0).rod([-.07,.012,0],[.07,.012,0],.012,.012,C3(c),{n:5});
@@ -3902,15 +3921,10 @@ function paintBoard(){ // the whiteboard: the steps of the plan, ticked off, wit
   });
   m.fillStyle='#5a584f';m.font='500 26px '+hand;m.fillText('Press E to read it all',28,366);
 }
-function paintTMap(){ // the wall map: the same sheet the map screen shows (plan, in the rules file), with a pin for each of you
+let TMQ=null; // where the wall map hangs (set when the truck is built), so a pin can be stuck in it for each of you
+function paintTMap(){ // the wall map: the same sheet the map screen shows (plan, in the rules file). The pins are shapes (scene3D), not paint
   const m=TMAP.getContext('2d'),k=PLK,c=plan();
   if(c)m.drawImage(c,0,0);
-  if(!G||atTitle())return;
-  for(const q of G.ps){
-    const x=(q.x+PM)*k,y=(q.y+PM)*k;
-    m.fillStyle='rgba(0,0,0,.35)';m.beginPath();m.arc(x+3,y+4,10,0,6.3);m.fill();
-    m.fillStyle=q.i?'#8fd0ff':'#f2b347';m.beginPath();m.arc(x,y,10,0,6.3);m.fill();m.strokeStyle='#2a1c10';m.lineWidth=3;m.stroke();
-  }
 }
 function truckTex(now){ // repaint the two boards about once a second while anyone is near enough to see them
   if(now-R3.boardAt<1000)return;R3.boardAt=now;
@@ -3919,7 +3933,7 @@ function truckTex(now){ // repaint the two boards about once a second while anyo
   const up=(t,c)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);};
   const pk=[G&&G.lobby&&!atTitle()?1:0,guest()?1:0,NET.on?1:0,NET.code,OPT.gentle?1:0,OPT.flicker,OPT.mute?1:0,OPT.sens,HS,planFonts].join(); // the case panel and the settings board: painted when what they say changes
   if(pk!==R3.panelKey){R3.panelKey=pk;paintCase();paintSet();up(R3.TX.caseb,CASEB);up(R3.TX.setb,SETB);}
-  const st=G&&!atTitle()?coach():[],key=st.map(x=>x.t.length+(x.done?'+':'-')).join('')+(G&&G.briefed?'B':'')+(G&&G.ps?G.ps.map(q=>Math.round(q.x*2)+','+Math.round(q.y*2)).join(';'):'')+(plan(),planKey);
+  const st=G&&!atTitle()?coach():[],key=st.map(x=>x.t.length+(x.done?'+':'-')).join('')+(G&&G.briefed?'B':'')+(plan(),planKey);
   if(key===R3.boardKey)return;R3.boardKey=key;
   paintBoard();paintTMap();up(R3.TX.board,BOARD);up(R3.TX.tmap,TMAP);
 }
@@ -4497,6 +4511,10 @@ function scene3D(now){
       m.box(L-.22,1.15,-.06,L-.14,1.45,.06,hn);
     }
   }
+  if(TMQ&&!title&&p.y>=FY-1)for(const q of g.ps){ // a pin in the wall map for each of you, where you stand
+    const X=TMQ.xl+(TMQ.xr-TMQ.xl)*(q.x+PM)/PLW,Y=TMQ.y1-(TMQ.y1-TMQ.y0)*(q.y+PM)/PLH,c=q.i?[.56,.82,1]:[.95,.7,.28];
+    box(F,X-.012,Y-.018,TMQ.z-.022,X+.012,Y+.018,TMQ.z,c,{e:.35});box(F,X-.004,Y-.006,TMQ.z-.03,X+.004,Y+.006,TMQ.z-.022,[.16,.11,.06]);
+  }
   let torch=0; // your torch falters when it is hunting, or close
   if(!title&&p.light&&!p.down&&!p.hidden){torch=1;if(f&&(hunting||(g.ent.state!=='gone'&&dist(g.ent,p)<3.5)))torch=flickOn(now*1.7+5)?1:1-.9*f;}
   if(!title&&!p.down&&!p.hidden&&holding(p,'lantern'))pl(CAM.x+CAM.hx*.3,1.7,CAM.z+CAM.hz*.3,4.6,.42,.9,.95,1);
@@ -4628,7 +4646,8 @@ function render3D(now){
   setCam();
   const {torch,n,t2,q}=scene3D(now);
   gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  if(R3.atlasDirty){R3.atlasDirty=false;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.atlas);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ATLAS);gl.generateMipmap(gl.TEXTURE_2D);} // pictures that arrived since the last frame
+  artStep();
+  if(R3.atlasDirty&&(!ARTQ.length||now-(R3.atlasAt||0)>300)){R3.atlasDirty=false;R3.atlasAt=now;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,TX.atlas);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ATLAS);gl.generateMipmap(gl.TEXTURE_2D);} // pictures that arrived since the last frame
   if(shutKey!==R3.gk){ // a shut door stops candle and lamp light the way a wall does
     R3.gk=shutKey;for(const d of DOORS)R3.grid[d.x+d.y*MW]=SHUT[d.x+d.y*MW]?255:0;
     gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
@@ -4721,7 +4740,7 @@ function hud3D(now){ // the few things drawn over the 3D picture
     ctx.font='600 15px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(236,231,219,.85)';ctx.fillText('Click the view to look around. The arrow keys turn too.',W/2,HV/2+40);ctx.textAlign='left';}
 }
 let fpWas=null;
-function render(now){const fp=FP();if(fp!==fpWas){fpWas=fp;$('stage').classList.toggle('fp',fp);cv.height=(fp?HV:H)*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}if(fp)render3D(now);else render2D(now);} // first person keeps the wide picture; the overhead one is as tall as the map
+function render(now){const fp=FP();if(fp!==fpWas){fpWas=fp;$('stage').classList.toggle('fp',fp);cv.height=(fp?HV:H)*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}if(fp)render3D(now);else{artStep();render2D(now);}} // first person keeps the wide picture; the overhead one is as tall as the map
 
 /* ---------- looking around ---------- */
 const locked=()=>document.pointerLockElement===cv;
@@ -4788,7 +4807,7 @@ AIM3=p=>{
   R3.aim=best?{id:best.id,r:br,n:R3.fn}:null;
   return best?best.id:null;
 };
-METER3=()=>R3&&FP()?`first person ${R3.c.width}\u00d7${R3.c.height} (\u00d7${CAM.scale.toFixed(2)}${R3.lawn<1?', thin lawn':''})${R3.gpu?' \u00b7 '+R3.gpu:''}`:'overhead'; // what F3 adds in this view
+METER3=()=>R3&&FP()?`${R3.c.width}\u00d7${R3.c.height} \u00d7${CAM.scale.toFixed(2)}${R3.lawn<1?' thin lawn':''}${typeof ARTK!=='undefined'&&ARTN<ARTK.length?` \u00b7 pictures ${ARTN}/${ARTK.length}`:''}${R3.gpu?' \u00b7 '+R3.gpu.replace(/^NVIDIA GeForce |^AMD Radeon |^Intel\(R\) /,''):''}`:'overhead'; // what F3 adds in this view
 function lookSpeed(m){OPT.sens=clamp(OPT.sens*m,.3,3);say(`Look speed ${Math.round(OPT.sens*100)}%.`);}
 function toggleView(){
   if(!R3){say('This browser cannot draw the first-person view.');return;}
@@ -4813,13 +4832,14 @@ function frame(dt,now){ // one step of everything; the loop below calls it once 
   render(now);
   hudT-=dt;if(hudT<=0){hudT=.1;hud();ambience();}
 }
-const FPSM={on:false,t:0,n:0,sum:0,work:0,worst:0,el:null}; // F3: a small readout of how the game is running, so a player can say what they see
+const FPSM={on:true,t:0,n:0,sum:0,work:0,worst:0,el:null,hist:[]}; // a small readout of how the game is running. ON from the start for now (the designer, 2026-12-24: "can we put an fps meter into the game for a bit"); F3 hides and shows it
 function meter(gap,work,now){
   const m=FPSM;m.n++;m.sum+=gap;m.work+=work;if(gap>m.worst)m.worst=gap;
   if(now-m.t<500)return;
   if(!m.el){m.el=document.createElement('div');m.el.id='fpsm';$('stage').appendChild(m.el);}
   m.el.hidden=false;
-  m.el.textContent=`${Math.round(1000*m.n/m.sum)} fps \u00b7 a frame every ${(m.sum/m.n).toFixed(1)} ms, slowest ${Math.round(m.worst)} \u00b7 the game's own work ${(m.work/m.n).toFixed(1)} ms${METER3?' \u00b7 '+METER3():''}`;
+  m.hist.push(m.worst);if(m.hist.length>6)m.hist.shift();
+  m.el.textContent=`${Math.round(1000*m.n/m.sum)} fps \u00b7 frame ${(m.sum/m.n).toFixed(1)} ms \u00b7 slowest ${Math.round(m.worst)} (last 3 s: ${Math.round(Math.max(...m.hist))}) \u00b7 game's work ${(m.work/m.n).toFixed(1)} ms${METER3?' \u00b7 '+METER3():''}`;
   m.t=now;m.n=0;m.sum=0;m.work=0;m.worst=0;
 }
 function loop(now){
