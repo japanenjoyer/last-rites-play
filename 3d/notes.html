@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Rites: notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;600&family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b10;--ink:#ece7db;--dim:#9d99a8;--gold:#f2b347;--blue:#8fd0ff;--red:#ff5d70;--panel:rgba(11,12,18,.82);--line:#2a2c39}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,#wrap,.below{max-width:1280px;margin:0 auto;padding-inline:16px}
+header{padding-block:20px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 'IM Fell English SC',Georgia,serif;margin:0;color:var(--gold)}
+header p{margin:0;color:var(--dim);font-size:17px}
+button{font:inherit;cursor:pointer}
+kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3d4c;border-bottom-width:2px;border-radius:4px;padding:0 .4em;color:var(--ink);white-space:nowrap}
+#game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+/* The game by itself (the designer, 2026-12-24: "split the game from all the surrounding texts"): the build gives the page's body the class "solo".
+   The view fills the window; what the side panel told you while playing (its unrest, your resolve and breath, your three hands) sits small in a corner. */
+body.solo{overflow:hidden;background:#000}
+body.solo #wrap{max-width:none;padding:0}
+body.solo #game{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;height:100vh;height:100dvh;gap:0;position:relative}
+body.solo #stage{width:min(100vw,calc(100vh*36/30));border-radius:0;box-shadow:none}
+body.solo #stage.fp{width:min(100vw,calc(100vh*36/25))}
+body.solo #side{position:absolute;left:10px;top:10px;width:200px;display:flex;gap:6px;padding:8px 10px;background:rgba(8,9,14,.6);border:1px solid rgba(255,255,255,.08);border-radius:8px;font-size:12px;line-height:1.25;pointer-events:none;z-index:3}
+body.solo #side:empty,body.solo.paged #side{display:none}
+body.solo #case>*:not(.m),body.solo #journal,body.solo #meters .pn{display:none}
+body.solo #case:not(:has(.m)){display:none}
+body.solo #side .hs{padding:2px 6px;min-height:0;font-size:12px}
+body.solo #side .hs svg{width:18px;height:18px}
+#fpsm{position:absolute;left:8px;bottom:8px;z-index:6;max-width:calc(100% - 16px);white-space:pre-line;font:12px/1.35 ui-monospace,Consolas,monospace;color:#d6f5e6;background:rgba(0,0,0,.66);padding:3px 8px;border-radius:5px;pointer-events:none}
+#stage{position:relative;aspect-ratio:36/30;background:#000;border-radius:12px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px #000;user-select:none;-webkit-user-select:none}
+#stage.fp{aspect-ratio:36/25} /* first person keeps the wide view it had */
+#gl,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{cursor:crosshair}
+#side{background:#101118;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:1.4}
+@media(max-width:980px){#game{grid-template-columns:minmax(0,1fr)}#side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}}
+#side h4{margin:0 0 6px;font:400 24px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold)}
+#side h5{margin:10px 0 6px;font:600 14px/1.2 Inter,sans-serif;color:var(--dim)}
+#case p{margin:0 0 8px;color:var(--dim)}
+#case b{color:var(--gold);font-weight:600}
+#case .part{color:var(--gold);font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px}
+.pnl{text-align:center;max-width:44em;margin:0 auto}
+.setl{display:grid;gap:8px;max-width:34em;margin:1em auto;text-align:left}
+.setl .row{display:flex;align-items:center;justify-content:space-between;gap:1.2em;background:rgba(16,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:.6em .9em;min-height:44px}
+.setl .row b{display:block}.setl .row small{color:var(--dim)}
+.setl input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.setl select{font:inherit;font-size:16px;background:#161722;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3em .5em;min-height:40px}
+.pm{display:flex;align-items:center;gap:.6em;flex:none}.pm b{min-width:3.2em;text-align:center}
+.start{display:grid;justify-items:center;gap:.45em;margin:1.1em 0 1em}
+.start small{color:var(--blue)}
+.btn.go{font:400 1.6em/1.1 'IM Fell English SC',Georgia,serif;padding:.5em 1.7em;margin:0;letter-spacing:.02em}
+.rules.file{margin:.3em 0 1em;max-width:none;font-size:15px}
+div.ev{cursor:default}
+.signs.three{grid-template-columns:1fr}
+.blank{letter-spacing:.25em;color:#9a8a6a}
+.pl{display:grid;gap:5px}
+#meters{display:grid;gap:14px}
+.pn{display:flex;align-items:center;gap:8px;font-weight:600}
+.pn em{font-weight:400;color:var(--dim)}
+.pn em.bad{color:var(--red)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none}
+.dot.p1{background:var(--blue)}
+.m{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--dim)}
+.m small{font-size:13px;min-width:5.2em;text-align:right}
+.bar{height:9px;background:#1d1e28;border-radius:99px;overflow:hidden}
+.bar.thin{height:5px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:inherit}
+.hands{display:grid;gap:4px;margin-top:2px}
+.hs{display:flex;align-items:center;gap:8px;background:#151620;border:1px solid var(--line);border-radius:7px;padding:4px 8px;min-height:32px;font-size:14px}
+.hs svg{width:20px;height:20px;flex:none}
+.hs kbd{font-size:12px}
+.hs.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.p1 .hs.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.hs.empty span{color:var(--dim)}
+.signs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sg{background:#151620;border:1px solid var(--line);border-radius:7px;padding:5px 8px;text-align:left;color:var(--ink);font-size:13px;line-height:1.25;min-height:44px}
+.sg b{display:block;font-size:14px;font-weight:600}
+.sg small{color:var(--dim)}
+.sg.yes{border-color:var(--gold);background:#2a2214}
+.sg.yes b::before{content:'\2713  ';color:var(--gold)}
+.sg.no{opacity:.5}
+.sg.no b{text-decoration:line-through}
+.sg:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.needs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.needs li{font-size:14px;line-height:1.3;padding:3px 8px;border-radius:6px;background:#151620;border:1px solid var(--line)}
+.needs li span{color:var(--dim);font-size:13px}
+.needs li.x{opacity:.38}
+.needs li.x b{text-decoration:line-through}
+.needs li.wrong b{color:var(--red)}
+.needs li.only{border-color:var(--gold)}
+#toasts{z-index:2;position:absolute;left:50%;top:1.2cqi;transform:translateX(-50%);width:min(50cqi,84%);display:grid;gap:.3em;text-align:center;pointer-events:none;font-size:clamp(12px,1.35cqi,15px)}
+#toasts.low{top:auto;bottom:1.2cqi}
+#toasts p{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.3em .8em}
+#toasts .danger{color:#fff;background:rgba(122,14,30,.9);border-color:#a3263a}
+#toasts .gold{color:var(--gold)}
+#rite{position:absolute;left:50%;bottom:1.6cqi;transform:translateX(-50%);width:min(70cqi,94%);background:linear-gradient(#1b1610f2,#100c08f2);border:1px solid #6a5236;border-radius:10px;padding:.7em 1.2em .8em;text-align:center;font-size:clamp(12px,1.25cqi,15px);pointer-events:none;transition:border-color .3s,box-shadow .3s}
+#rite.top{top:1.6cqi;bottom:auto}
+#riteHead{color:var(--dim);font:italic 1.1em 'IM Fell English',Georgia,serif}
+#riteLine{font:400 clamp(18px,2.7cqi,34px)/1.25 'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#6f6452;margin:.15em 0 .25em;overflow-wrap:anywhere}
+#riteLine .d{color:var(--gold)}
+#riteLine .c{color:#fff;border-bottom:2px solid var(--gold)}
+#rite.sing{border-color:var(--blue);box-shadow:0 0 34px -6px var(--blue)}
+.bad{color:var(--red);font-style:normal}
+.warn{color:var(--blue);font-style:normal}
+#ovl{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,6,10,.62);overflow:auto;padding:3cqi}
+.scr{width:min(900px,100%);text-align:center;font-size:clamp(14px,1.6cqi,17px)}
+.scr h2{font:400 clamp(30px,6cqi,58px)/1.05 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 .15em}
+.scr .lede{font:italic clamp(17px,2.1cqi,22px)/1.35 'IM Fell English',Georgia,serif;margin:0 auto .6em;max-width:44em}
+.scr p{max-width:46em;margin:.4em auto}
+.scr .kicker{font:italic 1.1em 'IM Fell English',Georgia,serif;color:var(--dim);margin:0}
+.scr .small{color:var(--dim);font-size:.9em}
+.rules{list-style:none;padding:0;margin:.8em auto;max-width:40em;display:grid;gap:.35em;text-align:left}
+.rules li{background:rgba(20,21,30,.85);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:.4em .8em}
+.path{color:var(--gold)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:.8em auto;max-width:46em;text-align:left}
+.duo div{background:rgba(20,21,30,.85);border:1px solid var(--line);border-radius:8px;padding:.5em .8em}
+.duo b{display:block}
+.c1{color:var(--gold)}.c2{color:var(--blue)}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px;text-align:left;max-width:56em;margin:.6em auto 1em}
+.pk h3{margin:0 0 6px;font:600 16px/1.2 Inter,sans-serif}
+.pk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0;font-size:max(13px,.88em);line-height:1.35}
+.pk dt{white-space:nowrap}
+.pk dd{margin:0;color:var(--dim)}
+.btn{min-height:44px;padding:.5em 1.2em;margin:.3em;border-radius:8px;border:1px solid var(--gold);background:var(--gold);color:#1a1206;font-weight:600;font-size:16px}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.sm{min-height:36px;padding:.25em .8em;font-size:14px;margin:0}
+.btn:disabled{opacity:.35;cursor:default}
+.code{font:400 clamp(40px,8cqi,72px)/1 'IM Fell English SC',Georgia,serif;letter-spacing:.3em;color:var(--gold);margin:.1em 0 .3em;padding-left:.3em;user-select:all;-webkit-user-select:all}
+#joinCode{font:400 32px/1.2 'IM Fell English SC',Georgia,serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:8em;max-width:100%;padding:.2em .3em;background:#161722;color:var(--gold);border:1px solid var(--line);border-radius:8px}
+.opts.net{margin-top:.4em}
+.btn:focus-visible,.segb:focus-visible,.slotb:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em 1.2em}
+.opts label{display:flex;align-items:center;gap:.45em;min-height:44px}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.opts select{font:inherit;font-size:16px;background:#161722;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3em .5em;min-height:40px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.segb{min-height:44px;padding:.4em 1em;background:#161722;color:var(--dim);border:0;font-size:16px}
+.segb.on{background:var(--gold);color:#1a1206;font-weight:600}
+.truck{text-align:left;background:rgba(5,6,10,.5);box-shadow:0 0 0 100vmax rgba(5,6,10,.5)} /* what you stepped up to is still there behind it, dimmed further so it does not fight the page */
+.truck h2,.truck .kicker{text-align:center}
+.tk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin:.6em 0}
+@container (max-width:700px){.tk{grid-template-columns:minmax(0,1fr)}}
+.tk h3{margin:0 0 6px;font:600 15px/1.2 Inter,sans-serif;color:var(--dim)}
+.gi{display:flex;align-items:center;gap:8px;background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin-bottom:5px;font-size:15px}
+.gi svg{width:22px;height:22px;flex:none}
+.gi span{flex:1}
+.gi small{display:block;color:var(--dim);font-size:13px}
+.slotb{display:flex;align-items:center;gap:8px;width:100%;background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:5px;color:var(--ink);text-align:left;font-size:15px;min-height:40px}
+.slotb svg{width:20px;height:20px;flex:none}
+.slotb small{margin-left:auto;color:var(--gold);font-size:13px}
+.slotb.empty{color:var(--dim)}
+.truck .back{text-align:center;margin:.3em 0 0}
+.backb{min-height:44px;padding:.4em 1em;background:none;border:0;color:var(--dim);font-size:15px}
+.backb:hover{color:var(--ink)}
+.backb kbd{margin-right:.4em}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:st}
+.steps li{counter-increment:st;background:rgba(20,21,30,.9);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:8px;padding:.5em .8em .55em 2.7em;position:relative;color:var(--dim);font-size:15px;line-height:1.45}
+.steps li::before{content:counter(st);position:absolute;left:.7em;top:.5em;width:1.5em;height:1.5em;border-radius:50%;background:#262834;color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:.85em}
+.steps li b{display:block;color:var(--ink);font-weight:600}
+.steps li.done{opacity:.62}
+.steps li.done::before{content:'\2713';background:#2a4a34;color:#bfe8c8}
+.steps li.now{border-left-color:var(--gold);color:var(--ink)}
+.steps li.now::before{background:var(--gold);color:#1a1206}
+.chart{font-size:13px}
+.chart th,.chart td{padding:5px 5px;text-align:center}
+.chart th:first-child,.chart td:first-child{text-align:left}
+.chart th.yes{color:var(--gold)}
+.chart th.no{text-decoration:line-through;opacity:.5}
+.chart tr.x td{opacity:.3}
+.chart tr.only td:first-child{color:var(--gold);font-weight:600}
+.warnbox{background:rgba(20,21,30,.9);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:.5em .8em;margin-top:10px;font-size:15px;line-height:1.45}
+.warnbox b{color:var(--ink)}
+.tk.mapk{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);align-items:start;gap:22px;margin-top:1em}
+@container (max-width:520px){.tk.mapk{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:521px) and (max-width:700px){.tk.mapk{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:14px}}
+.planbg{aspect-ratio:38/32;background-color:#e3d4b1;background-size:100% 100%}
+.tmap{position:relative;transform:rotate(-.35deg);box-shadow:0 12px 28px rgba(0,0,0,.6)}
+.tmap i{position:absolute;transform:translate(-50%,-50%);font-style:normal}
+.tmap .me{width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #2a1c10,0 3px 5px rgba(0,0,0,.55)}
+.tmap .me.p1{background:var(--blue)}
+.tmap .tag{font:700 17px/1 Caveat,'Segoe Print',cursive;color:#263d5e;background:#f6efd9;padding:1px 6px 2px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:translate(-50%,-50%) rotate(-3deg)}
+.pinned{position:relative;background:#eee4c8;color:#2b241c;padding:13px 14px 12px;margin:0 4px 18px;box-shadow:0 8px 18px rgba(0,0,0,.5);transform:rotate(.7deg)}
+.pinned+.pinned{transform:rotate(-.9deg)}
+.pinned::before{content:'';position:absolute;left:50%;top:-5px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0c9a0,#b0403a 45%,#6e1c1a);box-shadow:1px 3px 3px rgba(0,0,0,.45)}
+.pinned h3{font:400 14px/1.2 'Special Elite','Courier New',monospace;color:#4a3d2e;letter-spacing:.05em;text-transform:uppercase;margin:2px 0 8px}
+.pinned p{margin:.35em 0 0;font:700 19px/1.15 Caveat,'Segoe Print',cursive;color:#263d5e}
+.pinned .m{color:#4a3d2e;font-size:14px;margin-top:4px}
+.pinned .bar{background:rgba(60,45,30,.22)}
+.pinned .bar i{background:#2f6690}
+.legend{display:flex;flex-wrap:wrap;gap:.3em 1em;margin:.5em 0 0;font-size:13px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:.35em}
+.legend i{width:11px;height:11px;border-radius:50%;background:var(--gold);display:inline-block}
+.ugraph{display:block;width:100%;height:auto;background:#f7f1de;border:1px solid rgba(60,45,30,.3)}
+.jb{position:relative;width:min(94cqi,1060px);height:62cqi;background:radial-gradient(120% 90% at 30% 15%,#5e3824,#3b2014 65%,#28140b);border-radius:12px;padding:1.4cqi 4.6cqi 1.4cqi 1.4cqi;box-shadow:0 30px 70px -20px #000,inset 0 0 0 1px rgba(255,220,170,.08);text-align:left}
+.jb::before{content:'';position:absolute;inset:.6cqi;border:1.5px dashed rgba(235,200,150,.3);border-radius:9px;pointer-events:none}
+.jsp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%;border-radius:4px;box-shadow:0 2px 0 #d6c8a6,0 4px 0 #c4b590,0 9px 18px rgba(0,0,0,.5)}
+.jpg{position:relative;overflow:auto;padding:14px 22px 28px 34px;color:#1f2a44;font:500 21px/28px Caveat,'Segoe Print','Bradley Hand',cursive;background-color:#f1e7cf;background-image:linear-gradient(to right,transparent 24px,rgba(190,70,70,.38) 24px 25.5px,transparent 25.5px),repeating-linear-gradient(to bottom,transparent 0 27px,rgba(70,100,150,.17) 27px 28px);background-attachment:local;scrollbar-width:thin;scrollbar-color:#b8a67e transparent}
+.jpg.l{border-radius:4px 0 0 4px;box-shadow:inset -24px 0 26px -18px rgba(60,40,20,.5)}
+.jpg.r{border-radius:0 4px 4px 0;box-shadow:inset 24px 0 26px -18px rgba(60,40,20,.5);background-image:radial-gradient(circle at 84% 92%,transparent 30px,rgba(130,85,40,.14) 32px,rgba(130,85,40,.05) 37px,transparent 41px),repeating-linear-gradient(to bottom,transparent 0 27px,rgba(70,100,150,.17) 27px 28px)}
+.jpg h3{font:700 34px/56px Caveat,'Segoe Print',cursive;color:#5a1d1d;margin:0}
+.je2{position:relative;margin:0 0 28px;overflow:hidden}
+.je2 .tt{font-weight:700;color:#2a1e14}
+.je2 .tm{float:right;font-size:17px;color:#8a7a6a;font-weight:500}
+.ob{color:#1f2a44}
+.mn{color:#9a2b2b}
+.mn::before{content:'\2192 '}
+.newm{display:inline-block;margin-left:8px;font-size:17px;color:#c0392b;transform:rotate(-6deg);border:1.5px solid #c0392b;border-radius:40%;padding:0 6px;line-height:20px}
+.snap{float:right;width:82px;margin:10px 4px 8px 14px;padding:8px 8px 16px;background:#fbf7ee;box-shadow:0 3px 8px rgba(0,0,0,.28);transform:rotate(3deg);position:relative}
+.je2:nth-child(odd) .snap{transform:rotate(-3deg)}
+.snap svg{width:100%;height:auto;display:block}
+.snap::before{content:'';position:absolute;top:-8px;left:50%;width:44px;height:15px;margin-left:-22px;background:rgba(232,222,186,.8);transform:rotate(-5deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ico{display:inline-block;width:26px;height:26px;vertical-align:-6px;margin-right:5px}
+.ico svg{width:100%;height:100%}
+.stamp{display:inline-block;margin-left:10px;vertical-align:3px;font:700 14px/1 'Special Elite','Courier New',monospace;letter-spacing:.12em;color:rgba(170,30,40,.82);border:2.5px solid rgba(170,30,40,.75);border-radius:4px;padding:4px 7px;transform:rotate(-7deg);pointer-events:none}
+.ev{display:grid;grid-template-columns:34px 32px minmax(0,1fr);align-items:center;gap:6px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;min-height:56px;cursor:pointer}
+.ev .bx{width:26px;height:26px;border:2.5px solid #2a2a3a;border-radius:3px;transform:rotate(-4deg);display:grid;place-items:center;font:700 30px/1 Caveat,'Segoe Print',cursive;color:#1f2a44}
+.ev.no .bx{color:#a3263a}
+.ev .nm{font-weight:700;color:#2a1e14}
+.ev.no .nm{text-decoration:line-through;text-decoration-color:#a3263a;text-decoration-thickness:2px}
+.ev small{display:block;font-size:17px;line-height:20px;color:#6a5a4a}
+.ev:focus-visible{outline:2px dashed #5a1d1d;outline-offset:2px}
+.jpg .hint,.jpg .none{font-size:18px;color:#6a5a4a}
+.jpg .hint{margin:0 0 14px}
+.wc{position:relative;background:#fbf6e8;border:1px solid #d8c9a8;box-shadow:0 2px 6px rgba(0,0,0,.15);padding:4px 12px 8px;margin:0 4px 18px;transform:rotate(-.7deg)}
+.wc:nth-child(even){transform:rotate(.8deg)}
+.wc .tt{font-weight:700;font-size:26px;color:#2a1e14}
+.wc .sgs{display:flex;gap:2px 12px;flex-wrap:wrap;font-size:18px;line-height:26px}
+.wc .sgs>span{display:inline-flex;align-items:center}
+.wc .sgs .ico{width:22px;height:22px;vertical-align:0}
+.wc .sgs .y{color:#1f2a44;font-weight:700}
+.wc .sgs .y::before{content:'\2713';margin-right:3px}
+.wc .sgs .n{color:#a3263a;text-decoration:line-through}
+.wc .hw{font-size:18px;line-height:22px;color:#5a4a3a;margin-top:2px}
+.wc.x{opacity:.55}
+.wc.x::after{content:'';position:absolute;left:-3%;right:-3%;top:48%;height:3px;background:rgba(170,30,40,.85);transform:rotate(-7deg);border-radius:2px}
+.wc.only::before{content:'';position:absolute;inset:-12px -16px;border:3px solid rgba(170,30,40,.75);border-radius:50%;transform:rotate(-2deg);pointer-events:none}
+.hunch{font-size:29px;color:#9a2b2b;transform:rotate(-2deg);margin:8px 0 0}
+.memo{position:relative;background:#f8f3e6;padding:20px 20px 14px;margin:14px 4px 8px;box-shadow:0 3px 10px rgba(0,0,0,.22);font:15px/1.55 'Special Elite','Courier New',monospace;color:#2a2a2a;transform:rotate(-1deg)}
+.memo h4{font:700 17px/1.3 'Special Elite','Courier New',monospace;letter-spacing:.06em;margin:0 0 8px;color:#222}
+.memo p{margin:.4em 0}
+.memo ul{padding-left:1.1em;margin:.4em 0}
+.memo .clip{position:absolute;top:-16px;right:30px;width:20px;height:52px}
+.plan{position:relative;background:#fbf7ee;padding:8px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(1.4deg);margin:6px 6px 20px}
+.jtabs{position:absolute;right:.5cqi;top:3.4cqi;bottom:3.4cqi;display:flex;flex-direction:column;gap:.8cqi}
+.jtab{writing-mode:vertical-rl;min-width:44px;width:3.6cqi;min-height:max(44px,11cqi);border:0;border-radius:0 8px 8px 0;font:700 clamp(17px,1.9cqi,23px)/1 Caveat,'Segoe Print',cursive;color:#2a1e14;padding:10px 6px;box-shadow:2px 2px 6px rgba(0,0,0,.4);cursor:pointer;opacity:.8}
+.jtab.t0{background:#d2ad62}.jtab.t1{background:#b87a5e}.jtab.t2{background:#8d9aab}
+.jtab.on{opacity:1;transform:translateX(5px)}
+.jtab.tc{margin-top:auto;background:#ddd4c2;min-height:max(44px,9cqi)}
+.jtab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@container (max-width:720px){.jb{height:auto;padding:1.6cqi}.jsp{grid-template-columns:minmax(0,1fr)}.jpg.l,.jpg.r{border-radius:4px;box-shadow:none}.jtabs{position:static;flex-direction:row;flex-wrap:wrap;margin-top:8px}.jtab{writing-mode:horizontal-tb;width:auto;min-height:44px;border-radius:8px}.jtab.tc{margin-top:0}}
+.jh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.jh h4{margin:0!important}
+.jh .who{margin-left:6px}
+.paper{background:#e6dcc4;color:#2a1e14;border-radius:4px;padding:1.4em 1.6em;max-width:34em;box-shadow:0 20px 60px -10px #000;text-align:left}
+.paper p{font:italic clamp(18px,2.2cqi,23px)/1.45 'IM Fell English',Georgia,serif;margin:0 0 .6em}
+.paper .small{font:14px/1.5 Inter,sans-serif;color:#5a4a3a}
+.paper b{color:#7a1d1d;font-style:normal}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em;margin:1em 0}
+.stats div{background:rgba(20,21,30,.9);border:1px solid var(--line);border-radius:8px;padding:.5em 1em;min-width:7.5em}
+.stats b{display:block;font:400 1.8em/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold)}
+.stats span{color:var(--dim);font-size:.85em}
+.below{padding-block:28px 56px}
+.below h2{font:400 32px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 14px}
+.below h3{font:400 24px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 10px}
+.flow{list-style:none;padding:0;margin:0 0 32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.flow li{background:#12131b;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:8px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.flow li b{font-weight:600}
+.flow li span{color:var(--dim);font-size:15px}
+@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 40px;margin-bottom:28px}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;align-items:baseline}
+.keys dt{white-space:nowrap}
+.keys dd{margin:0;color:var(--dim)}
+.comfort{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.comfort li::marker{color:var(--gold)}
+.ents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:28px}
+.ents div{background:#12131b;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.ents b{font:400 21px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);display:block}
+.ents span{color:var(--dim);font-size:14px;display:block;margin-bottom:6px}
+.ents ul{margin:0;padding-left:1.1em;font-size:15px;display:grid;gap:3px}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td.y{color:var(--gold);text-align:center}
+td.n{color:#3a3d4c;text-align:center}
+.below p{max-width:72ch;color:var(--dim)}
+
+/* this page's own */
+body{overflow:auto}
+#nwrap{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+#nwrap h1{margin:0 0 2px}
+#nwrap .sub{color:var(--dim);margin:0 0 18px}
+.ngrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:980px){.ngrid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#101118;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font:400 26px/1.1 'IM Fell English SC',Georgia,serif;color:var(--gold);margin:0 0 10px}
+.card h3{font:600 14px/1.2 Inter,system-ui,sans-serif;color:var(--dim);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.big{display:flex;flex-wrap:wrap;gap:8px}
+.big div{background:#161722;border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:104px}
+.big b{display:block;font:600 24px/1.15 Inter,system-ui,sans-serif;color:var(--ink)}
+.big small{color:var(--dim)}
+.big .bad b{color:var(--red)}.big .ok b{color:#8be29a}
+.mono{font:12.5px/1.5 ui-monospace,Consolas,monospace;color:#cfe;white-space:pre-wrap;word-break:break-word;margin:0}
+#log{max-height:320px;overflow:auto;background:#0c0d13;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#solve li{margin:0 0 6px}
+#solve{padding-left:1.2em;margin:0}
+#map{width:100%;height:auto;background:#07080c;border:1px solid var(--line);border-radius:8px;display:block}
+.legend2{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--dim);font-size:13px;margin:6px 0 0}
+.legend2 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#state{color:var(--dim);font-size:14px;margin:0 0 10px}
+#state b{color:var(--gold)}
+#spark{width:100%;height:60px;display:block;background:#0c0d13;border:1px solid var(--line);border-radius:8px}
+table.kv{border-collapse:collapse;width:100%;font-size:14px}
+table.kv td{padding:2px 8px 2px 0;vertical-align:top}
+table.kv td:first-child{color:var(--dim);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="nwrap">
+  <h1>Last Rites: notes</h1>
+  <p class="sub">How the game is running, the answer to the house you are in, and how the game works. Keep this page open beside the game: it listens to it.</p>
+  <p id="state">Waiting for the game. Open the game in another window or tab of this same browser, at the same address as this page without <code>notes.html</code>.</p>
+  <div class="ngrid">
+    <div>
+      <div class="card">
+        <h2>How it is running</h2>
+        <div class="big" id="big"></div>
+        <h3>Frames a second, last two minutes</h3>
+        <canvas id="spark" width="900" height="120"></canvas>
+        <h3>The picture</h3>
+        <p class="mono" id="view"></p>
+        <h3>The first ten seconds after the game opened</h3>
+        <p class="mono" id="boot">Not yet.</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>What has happened</h2>
+        <div id="log" class="mono"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>The answer to this house</h2>
+        <ol id="solve"><li>No case yet.</li></ol>
+        <h3>Where everything is</h3>
+        <canvas id="map" width="864" height="720"></canvas>
+        <div class="legend2"><span><i style="background:#f2b347"></i>you</span><span><i style="background:#8fd0ff"></i>your friend</span><span><i style="background:#ff5d70"></i>the spirit</span><span><i style="background:#9ad7ff;border-radius:2px"></i>the cold spot</span><span><i style="background:#e6dcc4;border-radius:2px"></i>things to find</span><span><i style="background:#b98a5a;border-radius:2px"></i>the loose floorboard</span></div>
+        <h3>The case just now</h3>
+        <table class="kv" id="kv"></table>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="below">
+  <h2>How a job goes</h2>
+  <ol class="flow">
+    <li><b>Take the case</b><span>A house and a name. Nobody knows what haunts it.</span></li>
+    <li><b>Find out what it is</b><span>Find the room where your breath fogs, then watch and listen. Each kind of spirit has three habits, and two of them name it.</span></li>
+    <li><b>Go back to the truck</b><span>Its file goes up on the whiteboard: how it hunts, and the three things that kind of spirit can want. The tools for the second part come off the shelves.</span></li>
+    <li><b>Find out what it wants</b><span>Leave a recorder and a spirit board where it lingers, hold up the lantern, and listen. Search the house for the thing it is asking for.</span></li>
+    <li><b>Give it what it wants</b><span>Bring the right thing to the right place and speak the farewell. Guess wrong and it comes for you.</span></li>
+  </ol>
+  <h3>What it might be</h3>
+  <p>Each kind of spirit has three habits, and any two kinds share only one, so two habits witnessed are enough to name it. The journal ticks them off for you. Two you can test for yourself: leave a light on near it, and leave a door open near it.</p>
+  <div class="table" id="habitTable"></div>
+  <h3>What it might want</h3>
+  <p>Each kind of spirit can only want three things, and every want shows exactly three signs. Once you know what it is, the journal crosses off wants as you find or rule out signs. Click a sign there to mark it yourself.</p>
+  <div class="table" id="needTable"></div>
+  <div class="cols" style="margin-top:28px">
+    <div>
+      <h3>Player 1</h3>
+      <dl class="keys">
+        <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Hold <kbd>Shift</kbd> to run</dd>
+        <dt>Mouse</dt><dd>Look around. Click the view first; <kbd>Esc</kbd> frees the mouse</dd>
+        <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Turn without the mouse</dd>
+        <dt><kbd>1</kbd> to <kbd>3</kbd></dt><dd>Choose a hand (or scroll)</dd>
+        <dt>Click or <kbd>Space</kbd></dt><dd>Use what's in that hand: throw, pour, place, set down</dd>
+        <dt><kbd>E</kbd></dt><dd>Pick up, doors and closets, lights, the truck, the farewell</dd>
+        <dt><kbd>G</kbd></dt><dd>Drop what's in that hand</dd>
+        <dt><kbd>J</kbd></dt><dd>Open the journal: every clue you have found, explained</dd>
+        <dt><kbd>F</kbd></dt><dd>Torch on or off</dd>
+        <dt><kbd>Enter</kbd></dt><dd>Mid-farewell: relight a snuffed candle</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Pause, or step away from the farewell</dd>
+        <dt><kbd>M</kbd></dt><dd>Sound on or off</dd>
+      </dl>
+    </div>
+    <div>
+      <h3>Player 2</h3>
+      <dl class="keys">
+        <dt><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd></dt><dd>Walk. Hold right <kbd>Shift</kbd> to run</dd>
+        <dt><kbd>.</kbd></dt><dd>Interact, like Player 1's <kbd>E</kbd></dd>
+        <dt><kbd>/</kbd></dt><dd>Use what's in your hand, thrown the way you face</dd>
+        <dt><kbd>,</kbd></dt><dd>Switch hands</dd>
+        <dt><kbd>;</kbd></dt><dd>Drop</dd>
+        <dt><kbd>'</kbd></dt><dd>Torch on or off</dd>
+        <dt>Controller</dt><dd>Left stick walks, right stick aims, A interacts, X or RT uses, bumpers switch hands, B drops, Y torch, LT runs, Back opens the journal</dd>
+      </dl>
+      <p>Player 1 speaks the farewell, because it is typed on their side of the keyboard. Player 2 guards. If one of you is taken, the other can pray over them to bring them back.</p>
+      <h3 style="margin-top:22px">Online with a friend</h3>
+      <p>One of you picks <b>Host online</b> on the case board and reads out the five-letter room code. The other picks <b>Join a friend</b> and types it. Each of you then plays on your own screen with the Player 1 controls. The house runs on the host's computer, so the host keeps the game open.</p>
+    </div>
+    <div>
+      <h3>Danger</h3>
+      <p>Its unrest only ever rises. Calm becomes restless, then angry, then furious, and at the top it never stops hunting. Guessing wrong makes it jump. Darkness drains your resolve; lit rooms and the truck restore it. When it hunts, the front door slams shut. It has to find you first: stay out of its sight, shut doors behind you, shut yourself in a closet, or hit it with holy water. It cannot leave the house, so the yard and the truck are always safe.</p>
+      <h3 style="margin-top:22px">Easy on the stomach</h3>
+      <ul class="comfort">
+        <li>First person, through your own eyes. The view only turns when you turn it.</li>
+        <li>No head-bob, screen shake, zoom or field-of-view changes.</li>
+        <li>A steady dot sits in the middle of the view for your eyes to rest on.</li>
+        <li>Two players each have their own view, online.</li>
+        <li>Flicker can be set to Soft or Off on the case board.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>The four kinds of spirit</h3>
+  <div class="ents" id="ents"></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let hello=null,last=null,lastAt=0,hist=[],logLines=[],viaServer=false;
+
+function take(m){ // one report from the game
+  if(!m)return;
+  if(m.hello){hello=m.hello;for(const k of ['ents','habitTable','needTable']){const el=$(k);if(el&&hello.explain&&hello.explain[k])el.innerHTML=hello.explain[k];}}
+  if(m.lines&&m.lines.length){for(const l of m.lines)logLines.push(l);if(logLines.length>400)logLines=logLines.slice(-400);drawLog();}
+  if(m.state){last=m.state;lastAt=performance.now();hist.push(m.state.fps);if(hist.length>120)hist.shift();draw();}
+}
+function drawLog(){
+  const el=$('log'),stick=el.scrollTop+el.clientHeight>=el.scrollHeight-30;
+  el.innerHTML=logLines.filter(l=>l.k!=='stat').slice(-160).map(l=>{
+    const t=(l.ms/1000).toFixed(1).padStart(7)+' s  ';
+    if(l.k==='say')return esc(t+l.s);
+    const rest=Object.keys(l).filter(k=>k!=='k'&&k!=='ms'&&l[k]!==undefined).map(k=>k+' '+(typeof l[k]==='object'?JSON.stringify(l[k]):l[k])).join(', ');
+    return `<span style="color:${/error/.test(l.k)?'var(--red)':'var(--gold)'}">${esc(t+'['+l.k+'] '+rest)}</span>`;
+  }).join('\n');
+  if(stick)el.scrollTop=el.scrollHeight;
+}
+function draw(){
+  const s=last;if(!s)return;
+  const g=s.game,cls=s.fps<30?'bad':s.fps>=55?'ok':'';
+  $('state').innerHTML=`Listening to the game${viaServer?' through the local server':''}. ${g?(g.lobby?'In the truck, <b>no case open</b>.':`A case is open: <b>the house of ${esc(g.name)}</b>, ${Math.floor(g.time/60)} min ${g.time%60} s in.`):'The game is on a page of its own (not in a case).'}`;
+  $('big').innerHTML=[[s.fps,'frames a second',cls],[s.frame+' ms','between frames',''],[s.slowest+' ms','slowest this second',s.slowest>50?'bad':''],[s.work+' ms',"the game's own work, each frame",s.work>8?'bad':'ok'],[s.workMax+' ms','its longest frame',''],[s.focus?'yes':'no','has the keyboard',s.focus?'ok':'bad'],[s.visible,'page is',s.visible==='visible'?'':'bad']].map(([v,l,c])=>`<div class="${c}"><b>${esc(v)}</b><small>${l}</small></div>`).join('');
+  $('view').textContent=(s.view||'')+(s.mode?'  ·  screen: '+s.mode:'');
+  if(s.boot)$('boot').textContent=s.boot;
+  // the fps of the last two minutes
+  const c=$('spark'),x=c.getContext('2d'),W=c.width,H=c.height,top=Math.max(60,...hist);
+  x.clearRect(0,0,W,H);x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
+  for(const v of [30,60,120])if(v<=top){const y=H-4-(H-10)*v/top;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.fillStyle='rgba(255,255,255,.4)';x.font='11px Inter,sans-serif';x.fillText(v,4,y-2);}
+  x.strokeStyle='#f2b347';x.lineWidth=2;x.beginPath();hist.forEach((v,i)=>{const px=W-(hist.length-1-i)*(W/119),y=H-4-(H-10)*v/top;i?x.lineTo(px,y):x.moveTo(px,y);});x.stroke();
+  // the answer
+  $('solve').innerHTML=(s.solve&&s.solve.length?s.solve:['No case yet.']).map(l=>`<li>${esc(l)}</li>`).join('');
+  $('kv').innerHTML=g?[['Spirit',g.type+(g.known?' (named)':' (not yet named)')],['Wants',g.need],['Its room',g.lair],['Unrest',g.unrest+'%, '+g.stage+(g.hunting?', HUNTING':'')+(g.peace?', at peace':'')],['Hunts so far',g.hunts],['The spirit is',g.ghost[2]+' at '+g.ghost[0]+', '+g.ghost[1]],
+    ...g.players.map((p,i)=>[i?'Your friend':'You',`at ${p.x}, ${p.y} · resolve ${p.resolve} · breath ${p.breath}${p.down?' · TAKEN':''}${p.hidden?' · hiding':''} · hands: ${p.hands.map(h=>h||'empty').join(', ')}${p.carry?' · carrying '+p.carry:''}`]),
+    ['Lamps on',g.lights.join(', ')||'none'],['Candles set down',g.candles],['Online',g.online?'yes':'no']].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join(''):'';
+  drawMap(g);
+}
+function drawMap(g){
+  const c=$('map'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(!hello||!hello.map){x.fillStyle='#9d99a8';x.font='16px Inter,sans-serif';x.fillText('The map arrives with the game.',16,30);return;}
+  const M=hello.map,k=c.width/M[0].length,col={'#':'#3a3d4c','.':'#171923','g':'#16241a','h':'#16241a','r':'#16241a','_':'#2a2b30','=':'#1b1c20','T':'#24303c','V':'#33414f','C':'#20222e',',':'#1d2a1f'};
+  for(let y=0;y<M.length;y++)for(let i=0;i<M[y].length;i++){x.fillStyle=col[M[y][i]]||'#171923';x.fillRect(i*k,y*k,k+.5,k+.5);}
+  x.font='600 12px Inter,sans-serif';x.textAlign='center';
+  for(const r of hello.rooms||[]){x.fillStyle=g&&g.lair===r.id?'rgba(154,215,255,.16)':'rgba(255,255,255,.03)';x.fillRect(r.x*k,r.y*k,r.w*k,r.h*k);x.fillStyle='rgba(236,231,219,.55)';x.fillText(r.name,(r.x+r.w/2)*k,(r.y+r.h/2)*k+4);}
+  if(!g)return;
+  const dot=(px,py,c2,r=5,sq=false)=>{x.fillStyle=c2;x.beginPath();if(sq)x.rect(px*k-r,py*k-r,r*2,r*2);else x.arc(px*k,py*k,r,0,6.3);x.fill();x.strokeStyle='#07080c';x.lineWidth=1.5;x.stroke();};
+  dot(g.heart[0],g.heart[1],'#9ad7ff',6,true);
+  dot(g.floorboard[0]+.5,g.floorboard[1]+.5,'#b98a5a',5,true);
+  x.textAlign='left';x.font='11px Inter,sans-serif';
+  for(const [kk,ix,iy] of g.items){dot(ix,iy,'#e6dcc4',4,true);x.fillStyle='rgba(230,220,196,.85)';x.fillText(kk,ix*k+7,iy*k+4);}
+  if(g.ghost[2]!=='gone')dot(g.ghost[0],g.ghost[1],'#ff5d70',7);
+  g.players.forEach((p,i)=>{dot(p.x,p.y,i?'#8fd0ff':'#f2b347',6);x.strokeStyle=i?'#8fd0ff':'#f2b347';x.lineWidth=2;x.beginPath();x.moveTo(p.x*k,p.y*k);x.lineTo(p.x*k+Math.cos(p.a)*14,p.y*k+Math.sin(p.a)*14);x.stroke();});
+}
+// two ways to hear the game: straight from its page in this browser, or through the server at home (so it works across browsers, and after a reload)
+try{const bc=new BroadcastChannel('last-rites');bc.onmessage=e=>{if(e.data&&e.data.state){viaServer=false;take(e.data);}};bc.postMessage('hello?');}catch(err){}
+let since=0;
+async function poll(){
+  try{
+    const r=await fetch('/state?since='+since,{cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j&&j.state&&(performance.now()-lastAt>1500||viaServer)){viaServer=true;if(j.next)since=j.next;take({state:j.state,hello:hello?null:j.hello,lines:j.lines});}}
+  }catch(err){}
+  setTimeout(poll,1000);
+}
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))poll();
+setInterval(()=>{if(last&&performance.now()-lastAt>4000)$('state').innerHTML='The game has gone quiet (closed, reloading, or its window is hidden). Last heard '+Math.round((performance.now()-lastAt)/1000)+' s ago.';},1000);
+}
+</script>
+</body>
+</html>

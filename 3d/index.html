@@ -20,6 +20,19 @@ header p{margin:0;color:var(--dim);font-size:17px}
 button{font:inherit;cursor:pointer}
 kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3d4c;border-bottom-width:2px;border-radius:4px;padding:0 .4em;color:var(--ink);white-space:nowrap}
 #game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+/* The game by itself (the designer, 2026-12-24: "split the game from all the surrounding texts"): the build gives the page's body the class "solo".
+   The view fills the window; what the side panel told you while playing (its unrest, your resolve and breath, your three hands) sits small in a corner. */
+body.solo{overflow:hidden;background:#000}
+body.solo #wrap{max-width:none;padding:0}
+body.solo #game{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;height:100vh;height:100dvh;gap:0;position:relative}
+body.solo #stage{width:min(100vw,calc(100vh*36/30));border-radius:0;box-shadow:none}
+body.solo #stage.fp{width:min(100vw,calc(100vh*36/25))}
+body.solo #side{position:absolute;left:10px;top:10px;width:200px;display:flex;gap:6px;padding:8px 10px;background:rgba(8,9,14,.6);border:1px solid rgba(255,255,255,.08);border-radius:8px;font-size:12px;line-height:1.25;pointer-events:none;z-index:3}
+body.solo #side:empty,body.solo.paged #side{display:none}
+body.solo #case>*:not(.m),body.solo #journal,body.solo #meters .pn{display:none}
+body.solo #case:not(:has(.m)){display:none}
+body.solo #side .hs{padding:2px 6px;min-height:0;font-size:12px}
+body.solo #side .hs svg{width:18px;height:18px}
 #fpsm{position:absolute;left:8px;bottom:8px;z-index:6;max-width:calc(100% - 16px);white-space:pre-line;font:12px/1.35 ui-monospace,Consolas,monospace;color:#d6f5e6;background:rgba(0,0,0,.66);padding:3px 8px;border-radius:5px;pointer-events:none}
 #stage{position:relative;aspect-ratio:36/30;background:#000;border-radius:12px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px #000;user-select:none;-webkit-user-select:none}
 #stage.fp{aspect-ratio:36/25} /* first person keeps the wide view it had */
@@ -280,11 +293,7 @@ td.n{color:#3a3d4c;text-align:center}
 .below p{max-width:72ch;color:var(--dim)}
 </style>
 </head>
-<body>
-<header>
-  <h1>Last Rites</h1>
-  <p>Find out what haunts the house. Then find out what it wants.</p>
-</header>
+<body class="solo">
 <div id="wrap">
   <div id="game">
     <div id="stage">
@@ -305,70 +314,6 @@ td.n{color:#3a3d4c;text-align:center}
     </aside>
   </div>
 </div>
-<section class="below">
-  <h2>How a job goes</h2>
-  <ol class="flow">
-    <li><b>Take the case</b><span>A house and a name. Nobody knows what haunts it.</span></li>
-    <li><b>Find out what it is</b><span>Find the room where your breath fogs, then watch and listen. Each kind of spirit has three habits, and two of them name it.</span></li>
-    <li><b>Go back to the truck</b><span>Its file goes up on the whiteboard: how it hunts, and the three things that kind of spirit can want. The tools for the second part come off the shelves.</span></li>
-    <li><b>Find out what it wants</b><span>Leave a recorder and a spirit board where it lingers, hold up the lantern, and listen. Search the house for the thing it is asking for.</span></li>
-    <li><b>Give it what it wants</b><span>Bring the right thing to the right place and speak the farewell. Guess wrong and it comes for you.</span></li>
-  </ol>
-  <h3>What it might be</h3>
-  <p>Each kind of spirit has three habits, and any two kinds share only one, so two habits witnessed are enough to name it. The journal ticks them off for you. Two you can test for yourself: leave a light on near it, and leave a door open near it.</p>
-  <div class="table" id="habitTable"></div>
-  <h3>What it might want</h3>
-  <p>Each kind of spirit can only want three things, and every want shows exactly three signs. Once you know what it is, the journal crosses off wants as you find or rule out signs. Click a sign there to mark it yourself.</p>
-  <div class="table" id="needTable"></div>
-  <div class="cols" style="margin-top:28px">
-    <div>
-      <h3>Player 1</h3>
-      <dl class="keys">
-        <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Hold <kbd>Shift</kbd> to run</dd>
-        <dt>Mouse</dt><dd>Look around. Click the view first; <kbd>Esc</kbd> frees the mouse</dd>
-        <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Turn without the mouse</dd>
-        <dt><kbd>1</kbd> to <kbd>3</kbd></dt><dd>Choose a hand (or scroll)</dd>
-        <dt>Click or <kbd>Space</kbd></dt><dd>Use what's in that hand: throw, pour, place, set down</dd>
-        <dt><kbd>E</kbd></dt><dd>Pick up, doors and closets, lights, the truck, the farewell</dd>
-        <dt><kbd>G</kbd></dt><dd>Drop what's in that hand</dd>
-        <dt><kbd>J</kbd></dt><dd>Open the journal: every clue you have found, explained</dd>
-        <dt><kbd>F</kbd></dt><dd>Torch on or off</dd>
-        <dt><kbd>Enter</kbd></dt><dd>Mid-farewell: relight a snuffed candle</dd>
-        <dt><kbd>Esc</kbd></dt><dd>Pause, or step away from the farewell</dd>
-        <dt><kbd>M</kbd></dt><dd>Sound on or off</dd>
-      </dl>
-    </div>
-    <div>
-      <h3>Player 2</h3>
-      <dl class="keys">
-        <dt><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd></dt><dd>Walk. Hold right <kbd>Shift</kbd> to run</dd>
-        <dt><kbd>.</kbd></dt><dd>Interact, like Player 1's <kbd>E</kbd></dd>
-        <dt><kbd>/</kbd></dt><dd>Use what's in your hand, thrown the way you face</dd>
-        <dt><kbd>,</kbd></dt><dd>Switch hands</dd>
-        <dt><kbd>;</kbd></dt><dd>Drop</dd>
-        <dt><kbd>'</kbd></dt><dd>Torch on or off</dd>
-        <dt>Controller</dt><dd>Left stick walks, right stick aims, A interacts, X or RT uses, bumpers switch hands, B drops, Y torch, LT runs, Back opens the journal</dd>
-      </dl>
-      <p>Player 1 speaks the farewell, because it is typed on their side of the keyboard. Player 2 guards. If one of you is taken, the other can pray over them to bring them back.</p>
-      <h3 style="margin-top:22px">Online with a friend</h3>
-      <p>One of you picks <b>Host online</b> on the case board and reads out the five-letter room code. The other picks <b>Join a friend</b> and types it. Each of you then plays on your own screen with the Player 1 controls. The house runs on the host's computer, so the host keeps the game open.</p>
-    </div>
-    <div>
-      <h3>Danger</h3>
-      <p>Its unrest only ever rises. Calm becomes restless, then angry, then furious, and at the top it never stops hunting. Guessing wrong makes it jump. Darkness drains your resolve; lit rooms and the truck restore it. When it hunts, the front door slams shut. It has to find you first: stay out of its sight, shut doors behind you, shut yourself in a closet, or hit it with holy water. It cannot leave the house, so the yard and the truck are always safe.</p>
-      <h3 style="margin-top:22px">Easy on the stomach</h3>
-      <ul class="comfort">
-        <li>First person, through your own eyes. The view only turns when you turn it.</li>
-        <li>No head-bob, screen shake, zoom or field-of-view changes.</li>
-        <li>A steady dot sits in the middle of the view for your eyes to rest on.</li>
-        <li>Two players each have their own view, online.</li>
-        <li>Flicker can be set to Soft or Off on the case board.</li>
-      </ul>
-    </div>
-  </div>
-  <h3>The four kinds of spirit</h3>
-  <div class="ents" id="ents"></div>
-</section>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -730,7 +675,7 @@ function circ(x,y,r){X.beginPath();X.arc(x,y,r,0,Math.PI*2);X.fill();}
 function ell(x,y,rx,ry){X.beginPath();X.ellipse(x,y,rx,ry,0,0,Math.PI*2);X.fill();}
 function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath();}
 function flickOn(t){return Math.sin(t*.031)+Math.sin(t*.077+1.7)+Math.sin(t*.013)>-.6;}
-function say(s,c='',t=3.5){if(guest())NET.loc.push({s,c,until:performance.now()+t*1000});G.msgs.push({s,c,t});if(G.msgs.length>3)G.msgs.shift();}
+function say(s,c='',t=3.5){tlog('say',{s});if(guest())NET.loc.push({s,c,until:performance.now()+t*1000});G.msgs.push({s,c,t});if(G.msgs.length>3)G.msgs.shift();}
 
 function ray(x,y,dx,dy,max){
   if(Math.abs(dx)<1e-9)dx=1e-9;if(Math.abs(dy)<1e-9)dy=1e-9;
@@ -1934,7 +1879,7 @@ function satchel(){ // clues never take a hand: they go in one bag the whole tea
 }
 function hud(){
   const play=!atTitle();
-  if(G&&(G.mode==='truck'||G.mode==='journal'))planBg(); // a page that shows the plan is open: keep its picture current
+  if(G&&((G.mode==='truck'&&G.ttab===2)||G.mode==='journal'))planBg(); // a page that shows the plan is open (the map, the journal): keep its picture current
   riteUI();
   $('meters').hidden=$('journal').hidden=!play;
   $('toasts').classList.toggle('low',!!G&&G.rite.on&&reader().y>11);
@@ -2410,7 +2355,7 @@ const SCREENS={
   journal:journalHTML,
   pause:()=>`<div class="scr"><h2>${NET.on?'Controls':'Paused'}</h2><p class="lede">${NET.on?'Online, the house does not wait. Your partner is still in there.':'The house waits for you.'}</p>
     <div class="pk"><div><h3 class="c1">${G.coop&&!G.online?'Player 1':'Controls'}</h3><dl>${keyRows(KEYS_P1(!G.coop||G.online))}</dl></div>${G.coop&&!G.online?`<div><h3 class="c2">Player 2</h3><dl>${keyRows(KEYS_P2)}</dl></div>`:''}</div>
-    <button class="btn" data-act="resume">Resume</button>${guest()||G.lobby?'':'<button class="btn ghost" data-act="drop">Drop the case</button>'}</div>`,
+    <button class="btn" data-act="resume">Resume</button>${guest()||G.lobby?'':'<button class="btn ghost" data-act="drop">Drop the case</button>'}${document.body.classList.contains('solo')?'<p class="small"><a href="notes.html" target="_blank" rel="noopener" style="color:var(--gold)">The notes page</a>: how the game works, how it is running, and the answer to this house. It opens beside the game.</p>':''}</div>`,
   win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} was ${the(G.type)}, and wanted ${NEEDS[G.need].want.toLowerCase()}. You gave it.</p>
     <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${fmt(s.named)}</b><span>To name it (${Math.round(s.named/Math.max(1,s.time)*100)}% of the job)</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`;},
@@ -2421,6 +2366,7 @@ const SCREENS={
 };
 function screen(k){
   const o=$('ovl');
+  tlog('page',{open:k||'(none)',tab:k==='truck'&&G?G.ttab:undefined});document.body.classList.toggle('paged',!!k);
   if(!k){o.hidden=true;o.innerHTML='';if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(G&&G.mode==='play')lockPointer();return;}
   unlockPointer();o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
@@ -2439,7 +2385,7 @@ function toLobby(){
 function takeCase(){
   if(!G||!G.lobby||guest())return;
   const was=!!G.gentle;G.gentle=!!OPT.gentle;if(G.gentle!==was)G.ent.cd+=G.gentle?25:-25;
-  G.lobby=false;G.swing=1.2;sfx.click(TRK.x+.4,TRK.y+2);enterHouse();
+  G.lobby=false;G.swing=1.2;sfx.click(TRK.x+.4,TRK.y+2);tlog('case taken',{type:G.type,need:G.need,lair:G.lair,name:G.name,story:G.story||''});enterHouse();
 }
 function pause(){G.mode='pause';screen('pause');}
 function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
@@ -2467,9 +2413,11 @@ $('ovl').addEventListener('click',e=>{
 });
 $('ovl').addEventListener('change',e=>{if(e.target.id==='optGentle')OPT.gentle=e.target.checked;if(e.target.id==='optFlicker')OPT.flicker=e.target.value;});
 $('side').addEventListener('click',e=>{if(e.target.closest('[data-act="journal"]')){if(G)openJournal();return;}const b=e.target.closest('[data-sign]');if(!b||!G||atTitle())return;const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';hud();});
-$('ents').innerHTML=Object.values(TYPES).map(t=>`<div><b>${t.name}</b><span>${t.kind}. ${t.tag}</span><ul><li>Habits: ${t.habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}.</li><li>Can want: ${t.wants.map(n=>NEEDS[n].n.toLowerCase()).join(', ')}.</li>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`).join('');
-$('habitTable').innerHTML=`<table><thead><tr><th>What it is</th>${HABIT_KEYS.map(k=>`<th>${HABITS[k].n}</th>`).join('')}<th>What it can want</th></tr></thead><tbody>${TYPE_KEYS.map(t=>`<tr><td><b>${TYPES[t].name}</b></td>${HABIT_KEYS.map(k=>TYPES[t].habits.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${TYPES[t].wants.map(n=>NEEDS[n].n).join(', ')}</td></tr>`).join('')}</tbody></table>`;
-$('needTable').innerHTML=`<table><thead><tr><th>What it wants</th>${SIGN_KEYS.map(k=>`<th>${SIGNS[k].n}</th>`).join('')}<th>How to give it</th></tr></thead><tbody>${NEED_KEYS.map(n=>`<tr><td><b>${NEEDS[n].n}</b></td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${NEEDS[n].how}</td></tr>`).join('')}</tbody></table>`;
+const EXPLAIN={}; // the tables that explain the game: filled into the page if it has places for them, and sent to the notes page
+EXPLAIN.ents=Object.values(TYPES).map(t=>`<div><b>${t.name}</b><span>${t.kind}. ${t.tag}</span><ul><li>Habits: ${t.habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}.</li><li>Can want: ${t.wants.map(n=>NEEDS[n].n.toLowerCase()).join(', ')}.</li>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`).join('');
+EXPLAIN.habitTable=`<table><thead><tr><th>What it is</th>${HABIT_KEYS.map(k=>`<th>${HABITS[k].n}</th>`).join('')}<th>What it can want</th></tr></thead><tbody>${TYPE_KEYS.map(t=>`<tr><td><b>${TYPES[t].name}</b></td>${HABIT_KEYS.map(k=>TYPES[t].habits.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${TYPES[t].wants.map(n=>NEEDS[n].n).join(', ')}</td></tr>`).join('')}</tbody></table>`;
+EXPLAIN.needTable=`<table><thead><tr><th>What it wants</th>${SIGN_KEYS.map(k=>`<th>${SIGNS[k].n}</th>`).join('')}<th>How to give it</th></tr></thead><tbody>${NEED_KEYS.map(n=>`<tr><td><b>${NEEDS[n].n}</b></td>${SIGN_KEYS.map(k=>NEEDS[n].signs.includes(k)?'<td class="y">\u25cf</td>':'<td class="n">\u00b7</td>').join('')}<td>${NEEDS[n].how}</td></tr>`).join('')}</tbody></table>`;
+for(const k in EXPLAIN){const el=$(k);if(el)el.innerHTML=EXPLAIN[k];}
 
 /* ---------- keyboard & mouse ---------- */
 addEventListener('keydown',e=>{
@@ -3089,27 +3037,34 @@ function artBar(){
 // Pictures used to be decoded and sent to the graphics card the moment each arrived, several in one frame: the first seconds of play stuttered
 // (the designer, 2026-12-24: "fps seems to clear up a little after a moment or two.. but that might mean something else is taking time to load").
 // Now each is decoded off to the side (createImageBitmap), waits in ARTQ, and artStep takes up what fits in about three thousandths of a second
-// each frame. When frames are far apart (the window is covered, or really struggling) there is nothing to keep smooth, so it takes them all.
+// each frame. When frames are far apart (the window is covered) it takes more at a time, up to a twelfth of a second, but never the lot at once:
+// the first version of that rule emptied the whole queue in one frame of 0.8 s whenever the page arrived all together.
 const ARTQ=[];let artAt=0;
-function artIn(k,src){ // one picture has arrived
-  const im=new Image(),done=()=>{ARTN++;artBar();};
-  im.onerror=done;
-  im.onload=()=>{
-    if(k.startsWith('i_')&&IT[k.slice(2)]){ // a tool's picture also replaces its little drawn icon in the side panel and the journal
-      const n=k.slice(2),rule=`svg.ia-${n}{background:url(${src}) center/contain no-repeat}`;
-      try{ARTCSS.sheet.insertRule(rule,ARTCSS.sheet.cssRules.length);}catch(err){ARTCSS.textContent+=rule;} // one rule added, not the whole sheet read again
-      ICON[n]=`<svg viewBox="0 0 24 24" class="ia-${n}"></svg>`;
-    }
-    if(k==='stone'){STONEIMG=im;if(R3)R3.stoneKey=null;done();return;} // the headstone is lettered again on real stone
-    if(!(R3&&(SURF[k]||(SPR[k]&&ATLAS)))){done();return;}
-    const q=bm=>ARTQ.push({k,bm,done});
-    if(typeof createImageBitmap==='function')createImageBitmap(im,{premultiplyAlpha:'premultiply'}).then(q,()=>q(im));else q(im);
+function artIn(k,src){ // one picture has arrived (src: the picture as text, the way the page carries it)
+  const done=()=>{ARTN++;artBar();};
+  if(k.startsWith('i_')&&IT[k.slice(2)]){ // a tool's picture also replaces its little drawn icon in the side panel and the journal
+    const n=k.slice(2),rule=`svg.ia-${n}{background:url(${src}) center/contain no-repeat}`;
+    try{ARTCSS.sheet.insertRule(rule,ARTCSS.sheet.cssRules.length);}catch(err){ARTCSS.textContent+=rule;} // one rule added, not the whole sheet read again
+    ICON[n]=`<svg viewBox="0 0 24 24" class="ia-${n}"></svg>`;
+  }
+  const old=()=>{ // the plain way: an image element. Used for the headstone (it is painted on with letters), and if the quicker way below is refused
+    const im=new Image();im.onerror=done;
+    im.onload=()=>{if(k==='stone'){STONEIMG=im;if(R3)R3.stoneKey=null;done();}else ARTQ.push({k,bm:im,done});};
+    im.src=src;
   };
-  im.src=src;
+  if(k==='stone')return old();
+  if(!(R3&&(SURF[k]||(SPR[k]&&ATLAS))))return done();
+  // The picture is unpacked away from the game's own thread: its text is turned back into the file it was, and createImageBitmap opens that file
+  // on a thread of its own. (Opened from an image element instead, the unpacking waited until the picture was first used, and held a frame up.)
+  try{
+    const c=src.indexOf(','),b64=src.slice(c+1),mime=src.slice(5,src.indexOf(';'));let bytes;
+    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(b64);else{const bin=atob(b64);bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);}
+    createImageBitmap(new Blob([bytes],{type:mime}),{premultiplyAlpha:'premultiply'}).then(bm=>ARTQ.push({k,bm,done}),old);
+  }catch(err){old();}
 }
 function artStep(){ // once a frame: waiting pictures go to the graphics card, a little at a time
   if(!R3||!ARTQ.length)return;
-  const t0=performance.now(),late=t0-artAt>120;artAt=t0;
+  const t0=performance.now(),room=artAt?clamp((t0-artAt)*.3,3,80):3;artAt=t0;
   do{
   const j=ARTQ.shift(),{k,bm}=j;
   if(SURF[k]){ // a surface picture replaces the plain colour outright
@@ -3120,7 +3075,7 @@ function artStep(){ // once a frame: waiting pictures go to the graphics card, a
   }
   if(bm.close)bm.close();
   j.done();
-  }while(ARTQ.length&&(late||performance.now()-t0<3));
+  }while(ARTQ.length&&performance.now()-t0<room);
 }
 function loadArt(){
   if(typeof ARTK==='undefined'||!ARTK.length)return;
@@ -4840,11 +4795,60 @@ function frame(dt,now){ // one step of everything; the loop below calls it once 
   hudT-=dt;if(hudT<=0){hudT=.1;hud();ambience();}
 }
 const FPSM={on:true,t:0,n:0,sum:0,work:0,worst:0,el:null,hist:[]}; // a small readout of how the game is running. ON from the start for now (the designer, 2026-12-24: "can we put an fps meter into the game for a bit"); F3 hides and shows it
+/* ---------- telling the notes page, and at home the log, what is going on ---------- */
+// The designer, 2026-12-24: "we will make two pages, one for the game and one for things like debugging, explanation and how to solve the map. this
+// will let me see what should work in theory and it will help you be able to see stats without being in the game ... if we get a local version you
+// will be able to look at logs.. which should be created so we can get more data at anytime".
+// Once a second the game says how it is running and where everything is: to the notes page open beside it (a BroadcastChannel, no server needed),
+// and, when it is served by serve.py on this computer, to that server, which keeps logs/latest.json and writes logs/game.log.
+const TELE={bc:null,srv:false,n:0,sum:0,worst:0,work:0,wworst:0,at:0,stat:0,hello:0,lines:[],id:Math.random().toString(36).slice(2,8),errAt:0};
+try{TELE.bc=new BroadcastChannel('last-rites');TELE.bc.onmessage=e=>{if(e.data==='hello?')TELE.hello=0;};}catch(err){}
+try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))fetch('/ping').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.lastRites){TELE.srv=true;tlog('open',{agent:navigator.userAgent,dpr:devicePixelRatio,window:innerWidth+'x'+innerHeight});}}).catch(()=>{});}catch(err){}
+function tlog(k,d){TELE.lines.push(Object.assign({k,ms:Math.round(performance.now())},d||{}));if(TELE.lines.length>300)TELE.lines.shift();} // one line for the log
+addEventListener('error',e=>tlog('error',{m:String(e.message).slice(0,300),at:(e.filename||'').split('/').pop()+':'+e.lineno}));
+addEventListener('unhandledrejection',e=>tlog('error',{m:('promise: '+(e.reason&&e.reason.message||e.reason)).slice(0,300)}));
+function solveLines(){ // the answer to this house, for the notes page: what it is, where it keeps, what it wants, where everything is, what to say
+  if(!G||atTitle())return [];
+  const t=TYPES[G.type],fb=G.floorboard,L=[];
+  L.push(`It is ${the(G.type)} (${t.kind.toLowerCase()}). Its three habits: ${t.habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}. Seeing any two names it.`);
+  L.push(`It keeps to the ${lairRoom().name}. The cold spot is at ${G.heart.x.toFixed(1)}, ${G.heart.y.toFixed(1)}.`);
+  L.push(`It wants ${NEEDS[G.need].n.toLowerCase()}. ${NEEDS[G.need].how}`);
+  L.push(`The three signs of that want: ${NEEDS[G.need].signs.map(k=>SIGNS[k].n.toLowerCase()).join(', ')}.`);
+  L.push(`Where things are: ${G.items.filter(it=>IT[it.k].found).map(it=>`${it.k==='page'?'a letter page':IT[it.k].n.toLowerCase()} in ${where(it.x,it.y)}`).join('; ')||'nothing left lying about'}; the loose floorboard in ${where(fb.x+.5,fb.y+.5)}${fb.open?' (open)':''}.`);
+  L.push(`The words of the farewell: ${finaleLines(G.need).join(' / ')}.`);
+  if(G.story)L.push(`This is a written case: ${STORIES[G.story].name}, ${STORIES[G.story].place}.`);
+  L.push(G.lobby?'Right now: the truck is shut. Take the case at the panel by the cab.':G.peace?'Right now: it is at peace. Walk back to the truck.':!G.known?'Right now: part one. Find its room and watch what it does.':!G.briefed?'Right now: it has a name. Go back to the truck for its file.':`Right now: ${howToGive(G.need)}`);
+  return L;
+}
+function teleTick(gap,work,now){ // every frame: keep count; once a second: tell
+  const T=TELE;T.n++;T.sum+=gap;T.work+=work;if(gap>T.worst)T.worst=gap;if(work>T.wworst)T.wworst=work;
+  if(now-T.at<1000)return;
+  if(!T.bc&&!T.srv){T.at=now;T.n=T.sum=T.work=T.worst=T.wworst=0;return;}
+  const st={id:T.id,t:Date.now(),fps:+(1000*T.n/T.sum).toFixed(1),frame:+(T.sum/T.n).toFixed(1),slowest:Math.round(T.worst),work:+(T.work/T.n).toFixed(2),workMax:+T.wworst.toFixed(1),
+    mode:G?G.mode:'',focus:document.hasFocus(),visible:document.visibilityState,view:METER3?METER3():'',boot:BOOT.sec.length>=10||now-BOOT.t0>10500?bootText().trim():''};
+  T.at=now;T.n=T.sum=T.work=T.worst=T.wworst=0;
+  try{
+    if(G&&!atTitle()){
+      const e=G.ent;
+      st.game={lobby:!!G.lobby,name:G.name,type:G.type,need:G.need,known:G.known,briefed:G.briefed,peace:G.peace,unrest:Math.round(G.unrest),stage:STAGES[G.stage],time:Math.round(G.stats.time),hunts:G.stats.hunts,lair:G.lair,
+        hunting:huntOn(),online:!!G.online,heart:[+G.heart.x.toFixed(2),+G.heart.y.toFixed(2)],ghost:[+e.x.toFixed(2),+e.y.toFixed(2),e.state],
+        players:G.ps.map(p=>({x:+p.x.toFixed(2),y:+p.y.toFixed(2),a:+p.a.toFixed(2),resolve:Math.round(p.res),breath:Math.round(p.st),down:p.down,hidden:p.hidden,light:p.light,hands:p.slots.map(q=>q?q.k:''),carry:p.carry||''})),
+        items:G.items.map(it=>[it.k,+it.x.toFixed(1),+it.y.toFixed(1)]),floorboard:[G.floorboard.x,G.floorboard.y,G.floorboard.open?1:0],candles:G.candles.length,lights:Object.keys(G.lights).filter(k=>G.lights[k]),doorsShut:G.doors.join('')};
+      st.solve=solveLines();
+    }
+  }catch(err){st.err=String(err&&err.message||err);}
+  if(++T.stat>=5){T.stat=0;tlog('stat',{fps:st.fps,frame:st.frame,slowest:st.slowest,work:st.work,workMax:st.workMax,mode:st.mode,focus:st.focus,visible:st.visible,view:st.view,where:st.game?st.game.players[0].x+','+st.game.players[0].y:''});}
+  let hello=null;
+  if(!T.hello||now-T.hello>15000){T.hello=now;hello={map:MAP,rooms:ROOMS.map(r=>({id:r.id,name:r.name,x:r.x,y:r.y,w:r.w,h:r.h})),truck:[TRK.x,TRK.y],grave:[GRAVE.x,GRAVE.y],explain:EXPLAIN};}
+  const lines=T.lines.splice(0);
+  try{if(T.bc)T.bc.postMessage({state:st,hello,lines});}catch(err){}
+  if(T.srv){try{fetch('/tick',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({state:st,hello,lines})}).catch(()=>{});}catch(err){}}
+}
 // The first ten seconds, second by second, shown under the readout for now (the designer, 2026-12-24: "12 fps it says when i first loadin"): how many
 // frames came, how much of each second the game itself used, the longest wait for a frame, and the long jobs the browser reports (in the game, or
 // outside it: the page around it, or the browser). It tells apart a slow game from a game that is being kept waiting.
 const BOOT={t0:0,sec:[],long:[]};
-try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(BOOT.long.length<80)BOOT.long.push([e.name==='self'?0:1,Math.round(e.duration)]);}).observe({type:'longtask',buffered:true});}catch(err){}
+try{new PerformanceObserver(l=>{for(const e of l.getEntries()){if(BOOT.long.length<80)BOOT.long.push([e.name==='self'?0:1,Math.round(e.duration)]);tlog('long job',{took:Math.round(e.duration),where:e.name==='self'?'in the game':'outside it ('+e.name+')'});}}).observe({type:'longtask',buffered:true});}catch(err){}
 function bootNote(gap,work,now){
   if(!BOOT.t0)BOOT.t0=now-gap;
   const s=Math.floor((now-BOOT.t0)/1000);if(s>=10)return;
@@ -4866,8 +4870,8 @@ function meter(gap,work,now){
 function loop(now){
   const gap=now-last,dt=Math.min(.05,gap/1000);last=now;
   const w0=performance.now();
-  try{frame(dt,now);}catch(err){if(!errShown){errShown=true;console.error(err);}}
-  const wk=performance.now()-w0;bootNote(gap,wk,now);
+  try{frame(dt,now);}catch(err){if(!errShown){errShown=true;console.error(err);}if(now-TELE.errAt>2000){TELE.errAt=now;tlog('frame error',{m:String(err&&err.stack||err).slice(0,500)});}}
+  const wk=performance.now()-w0;bootNote(gap,wk,now);teleTick(gap,wk,now);
   if(FPSM.on)meter(gap,wk,now);
   requestAnimationFrame(loop);
 }
