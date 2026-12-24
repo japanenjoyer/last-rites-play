@@ -1353,7 +1353,7 @@ function lose(){
 
 /* ---------- evidence ---------- */
 function jlog(k){const e=G.log.find(x=>x.k===k);if(e)e.t=G.stats.time;else G.log.push({k,t:G.stats.time});G.unread++;}
-const where=(x,y)=>{const r=roomAt(x,y);return r?`the ${r.name}`:y>=FY?'the street':'the garden';};
+const where=(x,y)=>{const r=roomAt(x,y);return r?`the ${r.name}`:y>=FY?'the street':y>=21.5?'the garden':'a doorway';};
 function found(s,msg,detail){if(G.seen[s+'+'])return;G.ev[s]=1;G.seen[s+'+']=1;G.seen[s]=detail||msg;jlog('sign:'+s);say(msg+' (in your journal)','gold',6);sfx.chime();}
 function rule(s,msg,detail){if(G.seen[s+'-']||G.seen[s+'+'])return;G.ev[s]=-1;G.seen[s+'-']=1;G.seen[s]=detail||msg;jlog('sign:'+s);say(msg+' (in your journal)','',5);}
 function updEvidence(dt){
@@ -2404,7 +2404,7 @@ function coach(){ // the plan on the whiteboard: every step, which are done, and
 const coachTitle=()=>G.briefed?TYPES[G.type].name.toUpperCase():'WHAT IS IT?'; // the heading on the whiteboard
 function truckPlan(){
   const st=coach(),now=st.findIndex(x=>!x.done),steps=`<ol class="steps">${st.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><b>${x.t}</b>${x.d}</li>`).join('')}</ol>`;
-  const hunts=`When it hunts, the front door slams shut and it comes looking: first where it last noticed you, then the room it keeps to, then room by room. It has to see you to catch you: get out of its sight, shut doors behind you (a shut door hides you and holds it up for a moment), or hide in a closet before it sees you go in. One touch and it has you. It cannot leave the house.`; // where the closets are is for the team to find
+  const hunts=`When it hunts, the front door slams shut and it comes looking: first where it last noticed you, then the room it keeps to, then room by room. It has to see you to catch you: get out of its sight, shut doors behind you (a shut door hides you and holds it up for a moment)${G.known&&G.type==='widow'?'':', or hide in a closet before it sees you go in'}. One touch and it has you. It cannot leave the house.`; // where the closets are is for the team to find
   const odds=[G.known?(TYPES[G.type].early?'This kind hunts early: even calm, it may come for you.':'It will not hunt while it is calm, unless you provoke it.'):'Hunts are unlikely yet, though one kind of spirit hunts early.','It may start to hunt.','Expect hunts.','It hunts often now.','It will not stop hunting.'][G.stage];
   if(!G.briefed){
     const fit=TYPE_KEYS.filter(typeFits);
