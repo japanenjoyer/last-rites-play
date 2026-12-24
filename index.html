@@ -718,6 +718,24 @@ function freeSpot(r,m){
   }
   return c.length?pick(c):null;
 }
+// The designer, 2026-12-24: "Make hunts come for me". A hunt used to begin by searching a room picked at random and then another, and as a rule it
+// never came near anyone: two rounds of test players stood in the spirit's own room through whole hunts untouched. Now it comes looking: first
+// where it last noticed one of you (if that was within the last minute), then the room it keeps to, then room by room, the nearest first.
+// It still has to SEE you to chase you: out of its sight, behind a shut door or in a closet, it walks on to the next room.
+const nearE=(x,y)=>{x=Math.floor(x);y=Math.floor(y);if(walkE(x,y))return {x,y};for(const [dx,dy] of D8)if(walkE(x+dx,y+dy))return {x:x+dx,y:y+dy};return null;};
+function huntNext(e){ // the next room to look in
+  const here=roomAt(e.x,e.y);if(here)e.sr[here.id]=1;
+  let left=ROOMS.filter(q=>!e.sr[q.id]);
+  if(!left.length){e.sr={};if(here)e.sr[here.id]=1;left=ROOMS.filter(q=>!e.sr[q.id]);}
+  const lr=lairRoom(),far=q=>Math.hypot(q.x+q.w/2-e.x,q.y+q.h/2-e.y);
+  const r=left.includes(lr)?lr:left.sort((a,b)=>far(a)-far(b))[0];
+  e.sr[r.id]=1;return freeSpot(r,0);
+}
+function huntFirst(e){ // where a hunt begins its search
+  e.sr={};
+  if(e.kt!=null&&G.stats.time-e.kt<60){const s=nearE(e.kx,e.ky);if(s)return s;}
+  return huntNext(e);
+}
 function farSpot(minD,rooms){ // a floor tile at least minD from every player still standing
   let best=null,bd=-1;
   for(let i=0;i<40;i++){
@@ -1085,8 +1103,9 @@ function updEntity(dt){
   e.vis=Math.max(0,e.vis-dt);
   if(e.state==='gone')return;
   if(e.stun>0){e.stun-=dt;if(e.state==='hunt'){e.hunt-=dt;if(e.hunt<=0)endHunt();}return;}
-  if(e.state==='warn'){e.t-=dt;if(e.t<=0){const s=freeSpot(pick(ROOMS),0)||{x:Math.floor(e.x),y:Math.floor(e.y)};e.state='hunt';e.hunt=(G.gentle?12:16)+rand(0,5);e.lx=s.x+.5;e.ly=s.y+.5; /* it does not know where you are: it starts by searching a room */e.rp=0;e.see=0;e.ht=0;e.blink=rand(3.5,5);e.bw=0;}return;}
+  if(e.state==='warn'){e.t-=dt;if(e.t<=0){const s=huntFirst(e)||{x:Math.floor(e.x),y:Math.floor(e.y)};e.state='hunt';e.hunt=(G.gentle?12:16)+rand(0,5);e.lx=s.x+.5;e.ly=s.y+.5; /* it does not know where you are now: it starts where it last noticed you, or in its own room */e.rp=0;e.see=0;e.ht=0;e.blink=rand(3.5,5);e.bw=0;}return;}
   if(e.state==='hunt')return hunt(dt);
+  for(const p of live())if(!p.hidden&&inHouse(p)&&dist(e,p)<9&&los(e.x,e.y,p.x,p.y)){e.kx=p.x;e.ky=p.y;e.kt=G.stats.time;break;} // whoever comes into its sight it notices, and it remembers where: that is where its next hunt begins
   const rage=1+G.stage*.25+(G.rite.started?.3:0);
   if(e.wait>0)e.wait-=dt;
   else if(!e.path.length){
@@ -1100,7 +1119,7 @@ function updEntity(dt){
   e.cd-=dt;e.hc-=dt;
   if(e.hc<=0){
     e.hc=1;
-    if(G.pendHunt<=0&&e.cd<=0&&live().some(inHouse)){
+    if(G.pendHunt<=0&&e.cd<=0&&live().some(inHouse)&&G.inT>8){ // (nobody is hunted in the first seconds after stepping in from outside)
       let pr=[0,.02,.035,.06,.3][G.stage];if(ty.early&&G.stage===0)pr=.01;
       pr*=ty.huntMult*(avgRes()<40?1.5:1)*(G.gentle?.6:1)*(G.rite.on?1.2:1);
       if(Math.random()<pr)tryHunt(false);
@@ -1192,7 +1211,7 @@ function tryHunt(forced){
   const cr=G.crosses.find(c=>c.ch>0&&(dist(c,e)<5||(near&&dist(c,near)<5)));
   if(cr){cr.ch=0;e.cd=20;sfx.sizzle(cr.x,cr.y);G.fx.push({k:'flare',x:cr.x,y:cr.y,t:1,m:1});say('The crucifix burns black. The hunt is turned aside.','gold');return;}
   if(live().some(p=>dist(e,p)<6)){const s=farSpot(7);if(s){e.x=s.x+.5;e.y=s.y+.5;}} // never start a hunt on top of anyone
-  e.state='warn';e.t=2.6;e.path=[];G.stats.hunts++;G.piano=-1;
+  e.state='warn';e.t=3.5;e.path=[];G.stats.hunts++;G.piano=-1;
   G.rite.on=false;
   for(const p of G.ps)p.chan=null;
   if(FRONT>=0&&!G.doors[FRONT]){closeDoor(FRONT,true);sfx.knock(DOORS[FRONT].x+.5,DOORS[FRONT].y+.5);} // it shuts you in
@@ -1212,12 +1231,12 @@ function hunt(dt){
   e.hunt-=dt;if(e.hunt<=0)return endHunt();
   let seen=null,bd=14;
   for(const p of live()){if(p.hidden||!inHouse(p))continue;const d=dist(e,p);if(d<bd&&los(e.x,e.y,p.x,p.y)){bd=d;seen=p;}}
-  if(seen){e.lx=seen.x;e.ly=seen.y;e.see+=dt;}else e.see=Math.max(0,e.see-dt*.5);
+  if(seen){e.lx=seen.x;e.ly=seen.y;e.see+=dt;e.sr={};}else e.see=Math.max(0,e.see-dt*.5); // (having seen you, it searches afresh from where it lost you)
   e.rp-=dt;
   if(e.rp<=0){
     e.rp=.3;
     const path=bfs(Math.floor(e.x),Math.floor(e.y),Math.floor(e.lx),Math.floor(e.ly));
-    if((!path||!path.length)&&!seen){const s=freeSpot(pick(ROOMS),0);if(s){e.lx=s.x+.5;e.ly=s.y+.5;}} // nobody here: search another room
+    if((!path||!path.length)&&!seen){const s=huntNext(e);if(s){e.lx=s.x+.5;e.ly=s.y+.5;}} // nobody here: on to the next room, the nearest it has not looked in
     e.path=path||[];
   }
   e.ht=(e.ht||0)+dt;
@@ -1272,6 +1291,7 @@ function take(p){
   if(p.carry){G.items.push({id:G.nid++,k:p.carry,x:p.x,y:p.y});p.carry=null;}
   p.down=true;p.chan=null;p.hidden=false;
   if(G.rite.on&&G.rite.reader===p.i)G.rite.on=false;
+  G.tookAt=where(p.x,p.y);
   if(!live().length)return lose();
   sfx.shriek(G.ent.x,G.ent.y);G.hurt=.8;
   say(`${pname(p)} was taken! Pray over them to bring them back.`,'danger',6);
@@ -1510,6 +1530,7 @@ function update(dt){
   if(G.lobby){for(const p of G.ps)updPlayer(p,dt);for(const p of G.ps)updChan(p,dt);updFx(dt);aupdate(dt);return;} // in the shut truck, before a case is taken: no clock, no house, only your own feet
   if(G.swing>0)G.swing=Math.max(0,G.swing-dt); // the back doors swinging open
   G.stats.time+=dt;
+  G.inT=live().some(inHouse)?(G.inT||0)+dt:0; // how long somebody has been inside the house
   for(const p of G.ps){ // shut in a closet, you are hidden. Also note which rooms anyone has set foot in.
     const i=DOORI[Math.floor(p.x)+Math.floor(p.y)*MW];p.hidden=!p.down&&i>=0&&DOORS[i].k==='closet'&&!!G.doors[i];
     const r=p.down?null:roomAt(p.x,p.y);if(r)G.been[r.id]=1;
@@ -2339,7 +2360,7 @@ function coach(){ // the plan on the whiteboard: every step, which are done, and
 const coachTitle=()=>G.briefed?TYPES[G.type].name.toUpperCase():'WHAT IS IT?'; // the heading on the whiteboard
 function truckPlan(){
   const st=coach(),now=st.findIndex(x=>!x.done),steps=`<ol class="steps">${st.map((x,i)=>`<li class="${x.done?'done':i===now?'now':''}"><b>${x.t}</b>${x.d}</li>`).join('')}</ol>`;
-  const hunts=`When it hunts, the front door slams shut and it searches room by room. It does not know where you are: stay out of its sight, shut doors behind you (a shut door hides you and holds it up for a moment), or shut yourself in a closet. One touch and it has you. It cannot leave the house.`; // where the closets are is for the team to find
+  const hunts=`When it hunts, the front door slams shut and it comes looking: first where it last noticed you, then the room it keeps to, then room by room. It has to see you to catch you: get out of its sight, shut doors behind you (a shut door hides you and holds it up for a moment), or shut yourself in a closet. One touch and it has you. It cannot leave the house.`; // where the closets are is for the team to find
   const odds=[G.known?(TYPES[G.type].early?'This kind hunts early: even calm, it may come for you.':'It will not hunt while it is calm, unless you provoke it.'):'Hunts are unlikely yet, though one kind of spirit hunts early.','It may start to hunt.','Expect hunts.','It hunts often now.','It will not stop hunting.'][G.stage];
   if(!G.briefed){
     const fit=TYPE_KEYS.filter(typeFits);
@@ -2388,7 +2409,7 @@ const SCREENS={
   win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} was ${the(G.type)}, and wanted ${NEEDS[G.need].want.toLowerCase()}. You gave it.</p>
     <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${fmt(s.named)}</b><span>To name it (${Math.round(s.named/Math.max(1,s.time)*100)}% of the job)</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`;},
-  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>${G.known?'':'You never learned what it was. '}It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
+  lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.${G.tookAt?` It found you in ${G.tookAt}.`:''}</p><p>${G.known?'':'You never learned what it was. '}It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`,
   fail:()=>`<div class="scr"><h2>Case dropped</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It was ${the(G.type)}. It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
     ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`,
