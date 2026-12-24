@@ -505,6 +505,7 @@ const STAGE_MSG=['','It is growing restless.','It is angry now.','It is furious.
 const IT={
   water:{n:'Holy water',st:2},salt:{n:'Salt',st:2},candle:{n:'Candles',st:4},cross:{n:'Crucifix',st:1},
   recorder:{n:'Recorder'},lantern:{n:'Lantern'},board:{n:'Spirit board'},crowbar:{n:'Crowbar'},
+  diary:{n:'Diary page',found:1},tin:{n:'Tin box',found:1},key:{n:'Key',found:1},
   page:{n:'Letter pages',found:1},locket:{n:'Locket',found:1},music:{n:'Sheet music',found:1},confession:{n:'Confession',found:1},remains:{n:'Remains',found:1,heavy:1},
 };
 const CONS=new Set(['water','salt','candle']);
@@ -521,6 +522,9 @@ const ICON={
   lantern:'<svg viewBox="0 0 24 24"><path d="M9 4h6l1 3H8z" fill="#8a7a5a"/><rect x="7.5" y="7" width="9" height="12" rx="2" fill="#a0e0e6" stroke="#8a7a5a" stroke-width="1.5"/><path d="M10 2h4" stroke="#8a7a5a" stroke-width="2"/></svg>',
   board:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="#7a5a3a"/><path d="M5 10h14M5 13h14" stroke="#e8d8b0" stroke-width="1" stroke-dasharray="1.5 1.5"/><path d="M12 13l3 4h-6z" fill="#e8d8b0"/></svg>',
   crowbar:'<svg viewBox="0 0 24 24"><path d="M5 20L18 6c1-1 3-1 3 1" stroke="#c0392b" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+  diary:'<svg viewBox="0 0 24 24"><path d="M5 4l13-1 1 17-13 1z" fill="#d9cdb0"/><path d="M8 9l8-.6M8 12l8-.6M8 15l5-.4" stroke="#6a5a4a" stroke-width="1"/><path d="M5 4l2 1-1 2 2 1" stroke="#8a7a62" fill="none"/></svg>',
+  tin:'<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="10" rx="1.5" fill="#5d6b63"/><path d="M3 9l2-3h14l2 3z" fill="#7d8c83"/><rect x="10.5" y="10" width="3" height="3" fill="#c9a24a"/></svg>',
+  key:'<svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4" fill="none" stroke="#b9a06a" stroke-width="2.4"/><path d="M11 12h10M17 12v4M20 12v3" stroke="#b9a06a" stroke-width="2.4" fill="none"/></svg>',
   page:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" fill="#e6dcc4"/><path d="M8.5 10h8M8.5 13h8M8.5 16h5" stroke="#6a5a4a" stroke-width="1"/></svg>',
   locket:'<svg viewBox="0 0 24 24"><path d="M8 3c0 4 8 4 8 0" stroke="#c9a24a" stroke-width="1.4" fill="none"/><circle cx="12" cy="14" r="6" fill="#d8b25a"/><circle cx="12" cy="14" r="3.5" fill="#b08a3a"/></svg>',
   music:'<svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z" fill="#e6dcc4"/><path d="M7 8h10M7 10h10M7 14h10M7 16h10" stroke="#6a5a4a" stroke-width=".8"/><circle cx="10" cy="10" r="1.3" fill="#222"/><circle cx="14" cy="15" r="1.3" fill="#222"/></svg>',
@@ -649,6 +653,7 @@ function doorAsk(p,i){ // what E does to the door beside you
     return shut&&G.ps.some(q=>q!==p&&!q.down&&Math.floor(q.x)===d.x&&Math.floor(q.y)===d.y)?{k:'none',label:'Someone is hiding in there'}:{k:'door',o:i,label:'Hide in the closet'};
   }
   if(d.k==='front')return {k:'door',o:i,label:shut?(huntOn()?'The front door will not open':'Open the front door'):'Close the front door'};
+  if(lockedDoor(i))return G.bag.key?{k:'door',o:i,label:'Unlock the door'}:{k:'locked',o:i,label:'Locked'};
   return {k:'door',o:i,label:shut?'Open the door':'Close the door'};
 }
 function closeDoor(i,force){ // shut a door, easing out anyone who stands half in its way. False if someone is right in the doorway.
@@ -675,6 +680,7 @@ function useDoor(p,i){
     p.spied=e.state==='hunt'&&((dist(e,p)<14&&los(e.x,e.y,p.x,p.y))||(e.sawP===p.i&&G.stats.time-e.sawT<.6));
     p.x=d.x+.5;p.y=d.y+.5;p.a=Math.PI;p.hidden=true;G.doors[i]=1;syncDoors();sfx.shut(d.x+.5,d.y+.5);return;
   }
+  if(lockedDoor(i)){if(!G.bag.key)return;G.puz.open=true;G.bag.key=0;G.seen.lock=1;jlog('clue:lock');sfx.click(d.x+.5,d.y+.5);} // the key turns, and stays in the lock
   if(G.doors[i]){
     if(d.k==='front'&&huntOn()){sfx.knock(d.x+.5,d.y+.5);say('The front door will not move. It has shut you in.','danger');return;}
     G.doors[i]=0;syncDoors();sfx.creak(d.x+.5,d.y+.5);
@@ -763,6 +769,44 @@ function wallPos(x,y,s,off){let px=(x+.5)*T,py=(y+.5)*T;if(s==='u')py=y*T+off;el
 
 /* ---------- a new case ---------- */
 function mkPlayer(i,x,y){return {i,x,y,a:-Math.PI/2,hidden:false,hx:0,hy:0,st:100,tired:false,light:true,res:100,down:false,sel:0,slots:[null,null,null],carry:null,chan:null,step:0,breath:0,lq:0};}
+/* ---------- the house's own puzzle ----------
+   The designer, 2026-12-24: "in order for this game to really stand out, the house needs to have its own puzzles... like finding a key to unlock a
+   door to a room that has items that tell you about the ghost you are trying to exorcise.. i need more of these kind of random puzzles", and
+   "gate puzzles behind items in combinations so that its even more random and strange, like candles uncover glyphs or crowbars are needed to open
+   boxes ... we just need more creativity in that integration".
+   The first one: every case deals a locked room, a key hidden somewhere else, and a clue to the key in the room the spirit keeps to. Inside the
+   locked room are the dead one's own things, and the thing the farewell needs. Each link is dealt one of two ways, so the same puzzle is never
+   quite the same job twice:
+     the clue      a page torn from a diary, lying there  |  words scratched in the floor that only a candle flame brings up
+     the key       in a piece of furniture, found by hand |  in a box nailed shut, which takes the crowbar
+   G.puz holds it: room, door, open; how ('page'|'glyph'), glyph {x,y}; gate ('hand'|'pry'), cache (a CACHES id), box {x,y,open}; clue, key, told; tried. */
+const LOCKABLE={nursery:[5,7],master:[16,7],study:[28,7],bath:[30,10],parlor:[25,18]}; // the rooms with one door, and that door's tile
+const CACHES=[ // furniture a key can be hidden in: where to face (x,y), what E says there, and what the dead wrote about it
+  {id:'crib',room:'nursery',x:3,y:2,look:'Look under the crib',say:'I put the key where the little one slept.'},
+  {id:'bed',room:'master',x:16,y:3.6,look:'Look under the bed',say:'The key is under the bed, where I could reach it in the night.'},
+  {id:'books',room:'study',x:30.5,y:1.6,look:'Look behind the books',say:'I hid the key behind the books. Nobody reads them now.'},
+  {id:'clock',room:'hall',x:20.5,y:8.1,look:'Look inside the clock',say:'The key hangs inside the clock. It stopped when I did.'},
+  {id:'cupboard',room:'kitchen',x:3,y:11.6,look:'Look in the cupboard',say:'The key is in the kitchen cupboard, behind the flour.'},
+  {id:'hearth',room:'living',x:22,y:11.6,look:'Feel up inside the chimney',say:'I set the key on the ledge inside the chimney, above the fire.'},
+  {id:'bath',room:'bath',x:32.5,y:12.6,look:'Look under the bath',say:'The key is under the bath. Nobody looks there.'},
+];
+const TIN_SAYS={ // what lies on top in the tin of its things: it does not say what the spirit wants, it shows it
+  burial:'A doctor\'s bill, never paid. Pinned to it, a note in another hand: "Under the floor in here. No one is to know where."',
+  keepsake:'A jeweller\'s box, empty, its velvet worn to the shape of a locket. Inside the lid: "So that you keep me with you."',
+  letter:'A bundle of envelopes, addressed and never posted. One has been torn open, and its pages are gone.',
+  song:'A programme for a recital that was never given. On the back, in pencil: "Play it for me once. Just once."',
+  truth:'A newspaper cutting: DEATH BY MISADVENTURE. Scored across it, so hard the pen went through: "A LIE."',
+  vigil:'A funeral card with a black border. On the back: "Nobody sat up with the body. The candles were never lit."',
+};
+const lockedDoor=i=>!!(G&&G.puz)&&G.puz.door===i&&!G.puz.open;
+function clueLine(){const z=G.puz;return z.gate==='pry'?`I nailed the key into the box in the ${roomById(z.boxRoom).name}. It will take iron to get it out.`:CACHES.find(c=>c.id===z.cache).say;}
+function gotKey(){G.puz.key=true;G.bag.key=1;jlog('clue:key');sfx.chime();say('A key. (in your journal)','gold',5);}
+function updPuz(){ // words in the floor of its room that only a candle flame brings up
+  const z=G.puz;if(!z||z.how!=='glyph'||z.clue)return;
+  const gx=z.glyph.x+.5,gy=z.glyph.y+.5;
+  if(G.candles.some(c=>c.lit&&Math.hypot(c.x-gx,c.y-gy)<2.4)&&anySees(gx,gy,6)){z.clue=true;jlog('clue:diary');sfx.chime();say('Words come up out of the floor in the candlelight. (in your journal)','gold',6);}
+  else if(!G.seen.marks&&live().some(p=>Math.hypot(p.x-gx,p.y-gy)<1.3)){G.seen.marks=1;jlog('clue:marks');say('Marks on the floor here. The torch washes them out. (in your journal)','',5);}
+}
 function newGame(type,mode='play',sk=''){
   let st=sk?STORIES[sk]:null;if(st)type=st.type;
   const ty=TYPES[type],coop=(OPT.coop||NET.on)&&mode!=='title',need=st?st.need:pick(ty.wants);
@@ -773,11 +817,17 @@ function newGame(type,mode='play',sk=''){
   const spotIn=r=>{let s=null;for(let i=0;i<40;i++){s=freeSpot(r,0);if(s&&used.every(u=>Math.hypot(u.x-s.x,u.y-s.y)>=2.2))break;}used.push(s);return s;};
   const items=[];let nid=1;
   const add=(k,s,extra)=>items.push(Object.assign({id:nid++,k,x:s.x+.5,y:s.y+.5},extra||{}));
-  shuffle(ROOMS).slice(0,3).forEach((r,i)=>add('page',spotIn(r),{pages:[i]}));
-  add('locket',spotIn(pick(ROOMS)));
-  add('music',spotIn(pick(ROOMS.filter(r=>r.id!=='parlor'))));
-  add('confession',spotIn(pick(ROOMS)));
-  const fb=spotIn(pick(ROOMS.filter(r=>r.id!==lair.id)));
+  const lockR=roomById(pick(Object.keys(LOCKABLE).filter(id=>id!==lair.id))),ni=NEED_ITEM[need]; // the locked room: never the one it keeps to. What the farewell needs is in there
+  shuffle(ROOMS.filter(r=>r!==lockR)).slice(0,3).forEach((r,i)=>add('page',spotIn(i===0&&ni==='page'?lockR:r),{pages:[i]}));
+  add('locket',spotIn(ni==='locket'?lockR:pick(ROOMS)));
+  add('music',spotIn(ni==='music'?lockR:pick(ROOMS.filter(r=>r.id!=='parlor'))));
+  add('confession',spotIn(ni==='confession'?lockR:pick(ROOMS)));
+  const fb=spotIn(ni==='remains'?lockR:pick(ROOMS.filter(r=>r.id!==lair.id)));
+  add('tin',spotIn(lockR));
+  const puz={room:lockR.id,door:DOORS.findIndex(d=>d.x===LOCKABLE[lockR.id][0]&&d.y===LOCKABLE[lockR.id][1]),open:false,how:Math.random()<.5?'page':'glyph',glyph:null,gate:Math.random()<.5?'hand':'pry',cache:'',box:null,boxRoom:'',clue:false,key:false,told:false,tried:{}};
+  if(puz.how==='page')add('diary',spotIn(lair));else puz.glyph=spotIn(lair);
+  if(puz.gate==='hand')puz.cache=pick(CACHES.filter(c=>c.room!==lockR.id)).id;
+  else{const br=pick(ROOMS.filter(r=>r!==lockR&&r.id!=='hall'));puz.boxRoom=br.id;const s=spotIn(br);puz.box={x:s.x,y:s.y,open:false};}
   let scratch;
   if(need==='burial')scratch={x:fb.x+.5,y:fb.y+.5,floor:true};
   else{
@@ -788,7 +838,7 @@ function newGame(type,mode='play',sk=''){
   const e2=freeSpot(lair,0)||hs;
   const echoes=st?[{x:st.seat.x,y:st.seat.y,vis:0}]:[{x:heart.x+rand(-.6,.6),y:heart.y+rand(-.6,.6),vis:0},need==='burial'?{x:fb.x+.5,y:fb.y+.5,vis:0}:need==='keepsake'?{x:items[3].x,y:items[3].y,vis:0}:{x:e2.x+.5,y:e2.y+.5,vis:0}];
   const notes=[5,5,6].map(n=>Array.from({length:n},()=>pick('CDEFGAB'.split(''))).join(' '));
-  const g={v:9,story:sk,beats:{see:0,hear:0,ask:0},bye:null,byeSay:0,hab:Object.fromEntries(HABIT_KEYS.map(k=>[k,0])),hseen:{},known:false,briefed:false,test:{dark:0,doors:0},doors:DOORS.map(d=>d.k==='closet'?1:0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0},gentle:OPT.gentle,flicker:OPT.flicker,
+  const g={v:10,puz,story:sk,beats:{see:0,hear:0,ask:0},bye:null,byeSay:0,hab:Object.fromEntries(HABIT_KEYS.map(k=>[k,0])),hseen:{},known:false,briefed:false,test:{dark:0,doors:0},doors:DOORS.map((d,i)=>d.k==='closet'||i===puz.door?1:0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0,key:0},gentle:OPT.gentle,flicker:OPT.flicker,
     name:st?st.name:pick(NAMES.filter(n=>!Object.values(STORIES).some(s=>s.name===n))),killer:pick(KILLERS), // a name that belongs to a written case is kept for that case
     letter:Math.floor(Math.random()*LETTERS.length),notes,
     unrest:0,stage:0,peace:false,tellT:tellGap(TELL[0],TELL[1]),lair:lair.id,lairKnown:false,heart,scratch,echoes,
@@ -904,6 +954,11 @@ function updChan(p,dt){
     G.items.push({id:G.nid++,k:'remains',x:fb.x+.5,y:fb.y+.5});
     G.unrest=Math.min(100,G.unrest+5);sfx.crash(fb.x+.5,fb.y+.5);
     G.seen.fb=1;jlog('clue:remains');say('Under the board, wrapped in old cloth: human remains. (in your journal)','gold',5);
+  }else if(c.k==='search'){
+    G.puz.tried[c.o]=1;
+    if(G.puz.gate==='hand'&&G.puz.cache===c.o&&!G.puz.key)gotKey();else say('Nothing there.');
+  }else if(c.k==='box'){
+    const b=G.puz.box;b.open=true;sfx.crash(b.x+.5,b.y+.5);gotKey();
   }else if(c.k==='pray'){
     const q=G.ps[c.o];
     if(q&&q.down){
@@ -980,6 +1035,8 @@ function pickUp(i,it){
   }
   if(IT[it.k].found){ // clues go in the shared satchel and never take a hand
     if(it.k==='page'){for(const n of it.pages)if(!G.bag.page.includes(n))G.bag.page.push(n);G.bag.page.sort();}
+    else if(it.k==='diary')G.puz.clue=true;
+    else if(it.k==='tin')G.puz.told=true;
     else G.bag[it.k]=1;
   }else if(!give(p,it)){say('Your hands are full. Drop something, or put it back in the truck.');return;}
   G.items=G.items.filter(x=>x!==it);sfx.click(p.x,p.y);
@@ -988,6 +1045,8 @@ function pickUp(i,it){
 }
 function paperText(it){
   const n=whoIs();
+  if(it.k==='diary')return `<p>A page torn from a diary:</p><p>"${clueLine()}"</p>`;
+  if(it.k==='tin')return `<p>A tin box of someone's own things, kept under lock. On top:</p><p>${TIN_SAYS[G.need]}</p>`;
   if(it.k==='page'){const i=it.pages[0];return `<p>Page ${i+1} of 3, in a careful hand:</p><p>"${pageLine(i)}"</p><p class="small">A letter that was never sent. ${G.bag.page.length>=3?'That is all three pages.':'The other pages must be somewhere in the house.'}${blot()&&pageLine(i)!==letterLines()[i]?' The name at the foot is blotted out.':''}</p>`;}
   if(it.k==='confession')return `<p>A folded confession, never posted:</p><p>"I put the powder in the tea. I watched until it was over. May God forgive me."</p><p class="small">Signed <b>${G.killer}</b>.</p>`;
   if(it.k==='locket')return `<p>A silver locket. Inside is a tiny photograph of <b>${n}</b>, and a lock of hair.</p><p class="small">Someone kept this close for a long time.</p>`;
@@ -1016,6 +1075,10 @@ function nearby(p){
   const sw=swNear(p),di=doorNear(p),dO=di>=0?offD(di):9,sO=sw?offS(sw):9; // a door and a light switch are often side by side
   const faced=Math.min(di>=0?off(DOORS[di].x+.5,DOORS[di].y+.5):9,sw?off(swPos(sw)[0]/T,swPos(sw)[1]/T):9);
   if(it&&!(faced<.35&&off(it.x,it.y)>faced+.35))return {k:'pick',label:`Pick up the ${it.k==='page'?'letter page':IT[it.k].n.toLowerCase()}`,o:it}; // a thing on the floor comes first, unless you have turned squarely to the door or the switch and the thing lies off to one side
+  const pz=G.puz;
+  if(pz&&pz.box&&!pz.box.open&&Math.hypot(pz.box.x+.5-p.x,pz.box.y+.5-p.y)<1.5)return {k:'box',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry the box open':'A box, nailed shut. It needs a crowbar'};
+  const ca=pz&&!G.lobby?CACHES.find(c=>!pz.tried[c.id]&&Math.hypot(c.x-p.x,c.y-p.y)<1.75&&off(c.x,c.y)<.8):null; // a piece of furniture you have turned to, and not yet looked in
+  if(ca)return {k:'search',label:ca.look,o:ca.id};
   const fb=G.floorboard;
   if(!fb.open&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.3)return {k:'floor',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry up the loose board':'A loose board. It needs a crowbar'};
   const c=G.candles.find(c=>!c.lit&&dist(c,p)<1.2);if(c)return {k:'candle',label:'Relight the candle',o:c};
@@ -1054,6 +1117,9 @@ function interact(i){
   else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
   else if(n.k==='finale')beginFinale(i,n.need);
   else if(n.k==='pick')pickUp(i,n.o);
+  else if(n.k==='search'){p.chan={k:'search',t:0,dur:1.8,o:n.o};sfx.creak(p.x,p.y);}
+  else if(n.k==='box'){if(p.slots.some(s=>s&&s.k==='crowbar')){p.chan={k:'box',t:0,dur:1.6};sfx.creak(p.x,p.y);}else say('It will not open. There is a crowbar in the truck.');}
+  else if(n.k==='locked'){const d=DOORS[n.o];sfx.shut(d.x+.5,d.y+.5);if(!G.seen.lock){G.seen.lock=1;jlog('clue:lock');}}
   else if(n.k==='floor'){if(p.slots.some(s=>s&&s.k==='crowbar'))pry(p);else say('It will not budge. There is a crowbar in the truck.');}
   else if(n.k==='candle'){n.o.lit=true;sfx.match(n.o.x,n.o.y);}
   else if(n.k==='switch')setLight(n.o.id,n.hold?true:!G.lights[n.o.id]);
@@ -1084,7 +1150,7 @@ function stow(pi,j){
 function lairRoom(){return roomById(G.lair);}
 function ghostDoor(){ // it opens any room door it walks into. Closets and the front door it leaves alone.
   const e=G.ent,i=DOORI[Math.floor(e.x)+Math.floor(e.y)*MW];
-  if(i>=0&&DOORS[i].k==='room'&&G.doors[i]){G.doors[i]=0;syncDoors();sfx.creak(e.x,e.y);}
+  if(i>=0&&DOORS[i].k==='room'&&G.doors[i]&&!lockedDoor(i)){G.doors[i]=0;syncDoors();sfx.creak(e.x,e.y);} // (a locked door it passes through, and leaves locked)
 }
 function nearestIn(){let b=null,bd=1e9;for(const p of live()){if(!inHouse(p))continue;const d=dist(G.ent,p);if(d<bd){bd=d;b=p;}}return b;} // the nearest of you still inside the house
 function tuneNote(L){ // every note played at the piano: has someone just played the tune this house knows?
@@ -1293,7 +1359,7 @@ function hunt(dt){
   if(G.type==='widow'&&widowBlink(dt,seen))return;
   // "Shut doors behind you", kept: a shut door on its way stops it for a moment (a bang on the door, then the handle) before it comes through
   const nt=e.path[0],nd=nt?DOORI[nt[0]+nt[1]*MW]:-1;
-  if(nd>=0&&DOORS[nd].k==='room'&&G.doors[nd]){
+  if(nd>=0&&DOORS[nd].k==='room'&&G.doors[nd]&&!lockedDoor(nd)){
     if(!(e.dw>0)){e.dk=e.dk||{};e.dw=e.dk[nd]?.3:1.5;e.dk[nd]=1;sfx.knock(nt[0]+.5,nt[1]+.5);} // (the same door shut on it again in the same hunt barely slows it)
     e.dw-=dt;if(e.dw>0)return;
     G.doors[nd]=0;syncDoors();sfx.creak(nt[0]+.5,nt[1]+.5);
@@ -1595,7 +1661,7 @@ function update(dt){
   for(const p of G.ps)updChan(p,dt);
   if(!simOn())return;
   updUnrest(dt);updEntity(dt);if(!simOn())return;
-  updHabits(dt);if(G.known&&!G.briefed&&live().some(p=>tile(Math.floor(p.x),Math.floor(p.y))==='T'))brief();
+  updHabits(dt);updPuz();if(G.known&&!G.briefed&&live().some(p=>tile(Math.floor(p.x),Math.floor(p.y))==='T'))brief();
   if(G.bye&&G.bye.t>0){G.bye.t-=dt;if(G.byeSay>0){G.byeSay-=dt;if(G.byeSay<=0)say(story().bye[1],'gold',7);}if(G.bye.t<=0)say(`${G.name} is at peace. Go back to the truck.`,'gold',10);}
   updEvidence(dt);updProj(dt);updRite(dt);updFx(dt);
   if(G.pendTune>0){G.pendTune-=dt;if(G.pendTune<=0){sfx.piano(PIANO.x,PIANO.y-.6,1);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});}} // the piano answering your tune
@@ -1977,7 +2043,7 @@ function riteUI(){
 function satchel(){ // clues never take a hand: they go in one bag the whole team shares
   const b=G.bag,l=[];
   if(b.page.length)l.push(`${ICON.page}Letter pages, ${b.page.length} of 3`);
-  for(const k of ['locket','music','confession'])if(b[k])l.push(`${ICON[k]}${IT[k].n}`);
+  for(const k of ['key','locket','music','confession'])if(b[k])l.push(`${ICON[k]}${IT[k].n}`);
   const c=G.ps.find(p=>p.carry);if(c)l.push(`${ICON.remains}Remains, in ${G.coop?pname(c)+'\'s':'your'} arms`);
   return `<h5>Satchel</h5>${l.length?`<div class="hands">${l.map(x=>`<div class="hs">${x.replace(/<\/svg>/,'</svg><span>')}</span></div>`).join('')}</div>`:'<p>Clues you find go here. They never take a hand.</p>'}`;
 }
@@ -2246,6 +2312,11 @@ function entryRaw(k){
     case 'music':return {snap:pic('music'),title:'Sheet music',obs:[`"For ${n}." Soft at the folds, played often. In the margin: "the parlor piano, Sundays."`,`The notes: ${G.notes.join(' / ')}`],mean:'If it wants its song: play it at the parlor piano. When the piano plays by itself, it plays the first phrase. Play that phrase back yourself: if it wants its song, the piano answers.'};
     case 'confession':return {snap:pic('confession'),title:'A confession',obs:['"I put the powder in the tea. I watched until it was over." A shaky hand, and the ink has run.',`Signed: ${G.killer}.`],mean:'If it wants the truth: say that name aloud at the cold spot.'};
     case 'tune':return {snap:pic('note'),title:'Its tune, played back',obs:[G.tuneAns>0?`We played ${G.notes[0]} at the parlor piano, and the piano went on by itself with the next line.`:`We played ${G.notes[0]} at the parlor piano. The house stayed silent.`],mean:G.tuneAns>0?'It wants its song. Find the sheet music and play all of it at the piano.':'So it is not its song.',stamp:G.tuneAns>0?'':'RULED OUT'};
+    case 'lock':{const r=roomById(G.puz.room).name;return {snap:pic('key'),title:'A locked door',obs:[G.puz.open?`The ${r} was locked. The key opened it.`:`The door to the ${r} is locked.`],mean:G.puz.open?'':'There is a key somewhere in this house.'};}
+    case 'marks':return {snap:pic('diary'),title:'Marks on the floor',obs:[`Something is scratched into the floor of the ${lairRoom().name}. The torch washes it out, and so does the lamp.`],mean:G.puz.clue?'A candle flame brought them up.':'Try a flame.'};
+    case 'diary':return {snap:pic('diary'),title:G.puz.how==='glyph'?'Words in the candlelight':'A page from a diary',obs:[`"${clueLine()}"`],mean:G.puz.key?'The key was there.':''};
+    case 'key':return {snap:pic('key'),title:'A key',obs:['An old iron key, cold to hold.'],mean:G.puz.open?`It opened the ${roomById(G.puz.room).name}.`:'It fits a door in this house.'};
+    case 'tin':return {snap:pic('tin'),title:'A tin box of its things',obs:[`Kept under lock in the ${roomById(G.puz.room).name}. ${TIN_SAYS[G.need]}`],mean:'What it could not let go of.'};
     case 'floorboard':return {snap:pic('boards'),title:'A loose floorboard',obs:[`In ${at}, one board sits proud of the rest. The nails are gone.`],mean:'Something is under it. The crowbar is in the truck.'};
     case 'remains':return {snap:pic('remains'),title:'Remains under the floor',obs:[`Under the board in ${at}: bones wrapped in old cloth. Heavy to carry.`],mean:'If it wants a burial: carry them to the grave in the front garden. No running with them.'};
   }
@@ -2254,7 +2325,7 @@ function entryRaw(k){
 function satchelList(){
   const b=G.bag,l=[];
   if(b.page.length)l.push(['page',`Letter pages, ${b.page.length} of 3`]);
-  for(const k of ['locket','music','confession'])if(b[k])l.push([k,IT[k].n]);
+  for(const k of ['key','locket','music','confession'])if(b[k])l.push([k,IT[k].n]);
   if(G.ps.some(p=>p.carry))l.push(['remains','The remains, carried in arms']);
   return l.length?l.map(([k,s])=>`<div class="ob"><span class="ico">${pic(k)}</span>${s}</div>`).join(''):'<div class="none">Empty. Clues you pick up go here.</div>';
 }
@@ -2487,11 +2558,12 @@ function enterHouse(){G.mode='play';screen(null);say(G.lobby?(guest()?'You are i
 // for a hunt now, so a script does not have to wait for one. Without any of those words in the address nothing here does anything.
 let TESTER=false;
 function toLobby(){
-  let ask='',ty='',wn='';
-  try{const q=new URLSearchParams(location.search);ask=q.get('case')||'';ty=q.get('type')||'';wn=q.get('want')||'';TESTER=q.has('tester')||!!(ask||ty||wn);}catch(err){} // ?case=agnes in the address asks for a written case, for testing
+  let ask='',ty='',wn='',cl='',ky='';
+  try{const q=new URLSearchParams(location.search);ask=q.get('case')||'';ty=q.get('type')||'';wn=q.get('want')||'';cl=q.get('clue')||'';ky=q.get('key')||'';if(ky==='box')ky='pry';TESTER=q.has('tester')||!!(ask||ty||wn||cl||ky);}catch(err){} // ?case=agnes in the address asks for a written case, for testing
   const kind=()=>Object.hasOwn(TYPES,ty)?ty:pick(TYPE_KEYS);
   G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(kind()); // the house decides which case it is, and a case that has a story tells it
   if(!Object.hasOwn(STORIES,ask)&&Object.hasOwn(NEEDS,wn))for(let i=0;i<400&&G.need!==wn;i++)G=newGame(kind()); // deal again until it wants what the script is about
+  if(cl||ky)for(let i=0;i<400&&((cl&&G.puz.how!==cl)||(ky&&G.puz.gate!==ky)||(!G.story&&Object.hasOwn(NEEDS,wn)&&G.need!==wn));i++)G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(kind()); // for testers: ?clue=page|glyph and ?key=hand|box deal that form of the house's puzzle
   G.lobby=true;for(const p of G.ps)p.a=0; // facing the cab, and the panel on its wall
   enterHouse();
 }
@@ -4442,6 +4514,8 @@ function thing3(F,k,x,z,now,it){ // anything that can lie on the floor
     return;
   }
   if(k==='locket'||k==='remains'){prop3(F,k,x,.012,z,it?it.id*1.3:.4,{s:k==='locket'?1.5:1.05});return;} // these two are shapes too (prop3)
+  if(k==='diary'){if(ARTIN.i_page)fq(AL,x,z,.44/HS,.44/HS,.9+(it?it.id:0),.014,[.9,.82,.66],1,.16,'i_page');else fq(F,x,z,.32,.4,.9,.02,C3('#d9cdb0'));return;} // a page torn from a diary: the letter page's picture, yellower, lying askew
+  if(k==='tin'){const m=mk(F,x,0,z,it?it.id*1.3:.4),g1=C3('#55635b'),g2=C3('#7d8c83');m.box(-.17,0,-.11,.17,.1,.11,g1);m.box(-.18,.1,-.12,.18,.125,.12,g2);m.box(-.025,.045,-.122,.025,.09,-.108,C3('#c9a24a'));m.box(-.025,.045,.108,.025,.09,.122,C3('#c9a24a'));return;} // the tin box of its things
   if(ARTIN[key]&&FLAT[k]){const [s,r]=FLAT[k];fq(AL,x,z,s/HS,s/HS,r+(it?it.id*1.3:0),.014,WHITE,1,.16,key);return;}
   const pale=C3('#e4dcc6'),gold=C3('#d8b25a');
   if(k==='page')fq(F,x,z,.36,.46,.25,.02,pale);
@@ -4644,6 +4718,22 @@ function scene3D(now){
       for(let i=0;i<3;i++)fq(F,px-.3+i*.3+hash(i,ph.x)*.1,pz+.3,.05,.05,r+i,.012,C3('#c8d4de'));
     }
   }
+  const pz=g.puz; // the house's puzzle: a box nailed shut, and words scratched in the floor that only a candle flame brings up
+  if(pz&&pz.box){
+    const b=pz.box,r=hash(b.x,b.y)*1.5,m=mk(F,b.x+.5,0,b.y+.5,r,1.3),W=C3('#6b4a2c'),Wd=C3('#4a3220'),N=C3('#17100a');
+    m.box(-.3,0,-.22,.3,.3,.22,W);m.box(-.31,.09,-.23,.31,.13,.23,Wd);m.box(-.31,.2,-.23,.31,.24,.23,Wd);
+    if(b.open){m.box(-.27,.296,-.19,.27,.302,.19,C3('#0d0806'));mk(F,b.x+.5+.7*Math.cos(r)/HS,0,b.y+.5+.7*Math.sin(r),r+.6,1.3).box(-.32,0,-.24,.32,.04,.24,Wd);} // its lid lies beside it
+    else{m.box(-.32,.3,-.24,.32,.34,.24,Wd);for(const [nx,nz] of [[-.27,-.19],[.27,-.19],[-.27,.19],[.27,.19],[0,-.19],[0,.19]])m.box(nx-.014,.34,nz-.014,nx+.014,.35,nz+.014,N);}
+  }
+  if(pz&&pz.glyph&&!title){
+    const gx=pz.glyph.x+.5,gz=pz.glyph.y+.5,lit=pz.clue||g.candles.some(c=>c.lit&&Math.hypot(c.x-gx,c.y-gz)<2.4);
+    for(let i=0;i<13;i++){
+      const a=i/13*6.283,rr=.36+hash(i,5)*.07,x=gx+Math.cos(a)*rr/HS,z=gz+Math.sin(a)*rr,tw=a+hash(i,9)*1.4;
+      if(lit)fq(F,x,z,.034/HS,.12,tw,.016,[1,.6,.22],1,1);else fq(F,x,z,.026/HS,.1,tw,.013,C3('#75634e'));
+      if(i%3===0){if(lit)fq(F,x,z,.03/HS,.08,tw+1.57,.016,[1,.6,.22],1,1);else fq(F,x,z,.022/HS,.07,tw+1.57,.013,C3('#75634e'));}
+    }
+    if(lit)spr(AD,'glow',gx,.1,gz,1,.5,[1,.58,.22],.12+.04*Math.sin(now*.004),1);
+  }
   const fb=g.floorboard; // the loose floorboard
   if(fb.open){fq(F,fb.x+.5,fb.y+.5,.62,.5,0,.012,C3('#0d0806'));box(F,fb.x+.12,0,fb.y+.82,fb.x+.88,.05,fb.y+.96,C3('#5a3b26'));}
   else{fq(F,fb.x+.5,fb.y+.37,.82,.22,0,.012,C3('#3d2718'));fq(F,fb.x+.16,fb.y+.37,.04,.04,0,.016,C3('#1a1008'));fq(F,fb.x+.84,fb.y+.37,.04,.04,0,.016,C3('#1a1008'));}
@@ -4819,7 +4909,7 @@ function hud3D(now){ // the few things drawn over the 3D picture
     let txt='',key=PADS[ME]&&padUsed[ME]?'A':'E';
     if(G.piano===ME){txt='A to G play notes. Esc to stand';key='';}
     else if(p.chan){
-      txt={salt:'Pouring salt...',pray:'Praying...',pry:'Prying up the board...'}[p.chan.k];key='';
+      txt={salt:'Pouring salt...',pray:'Praying...',pry:'Prying up the board...',search:'Looking...',box:'Prying the box open...'}[p.chan.k];key='';
       ctx.strokeStyle='rgba(236,232,222,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2,HV/2,18,-Math.PI/2,-Math.PI/2+Math.PI*2*p.chan.t/p.chan.dur);ctx.stroke();
     }else{const nb=nearby(p);if(nb){txt=nb.label;if(nb.k==='none')key='';
       if((nb.g||nb.k==='drop')&&R3.aim&&R3.aim.n===R3.fn){ // corner marks round the one thing you are pointing at
@@ -4942,6 +5032,7 @@ function solveLines(){ // the answer to this house, for the notes page: what it 
   const t=TYPES[G.type],fb=G.floorboard,L=[];
   L.push(`It is ${the(G.type)} (${t.kind.toLowerCase()}). Its three habits: ${t.habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}. Seeing any two names it.`);
   L.push(`It keeps to the ${lairRoom().name}. The cold spot is at ${G.heart.x.toFixed(1)}, ${G.heart.y.toFixed(1)}.`);
+  const z=G.puz;if(z)L.push(`The house's puzzle: the ${roomById(z.room).name} is locked${z.open?' (open now)':''}. The clue to its key is in the ${lairRoom().name}: ${z.how==='page'?'a page torn from a diary, on the floor':'words in the floor that show when a lit candle is set down beside them'}${z.clue?' (read)':''}. The key is ${z.gate==='hand'?`in the ${roomById(CACHES.find(c=>c.id===z.cache).room).name}: ${CACHES.find(c=>c.id===z.cache).look.toLowerCase()}`:`in a box nailed shut in the ${roomById(z.boxRoom).name}: it takes the crowbar`}${z.key?' (found)':''}. In the locked room: a tin box of its things, and what the farewell needs.`);
   L.push(`It wants ${NEEDS[G.need].n.toLowerCase()}. ${NEEDS[G.need].how}`);
   L.push(`The three signs of that want: ${NEEDS[G.need].signs.map(k=>SIGNS[k].n.toLowerCase()).join(', ')}.`);
   L.push(`Where things are: ${G.items.filter(it=>IT[it.k].found).map(it=>`${it.k==='page'?'a letter page':IT[it.k].n.toLowerCase()} in ${where(it.x,it.y)}`).join('; ')||'nothing left lying about'}; the loose floorboard in ${where(fb.x+.5,fb.y+.5)}${fb.open?' (open)':''}.`);
@@ -5011,7 +5102,7 @@ function start(d){
   OPT.coop=false; // two players on one screen needed the overhead view, which is no longer offered: two players is online now
   buildMap();init3D();
   const s=d.G;
-  if(s&&s.v===9&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','truck','journal'].includes(s.mode)){G=s;G.mode='pause';screen(G.mode);}
+  if(s&&s.v===10&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','truck','journal'].includes(s.mode)){G=s;G.mode='pause';screen(G.mode);}
   else toLobby();
   window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
   try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other

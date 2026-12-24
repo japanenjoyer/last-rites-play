@@ -96,7 +96,7 @@ table.pairs th{color:var(--dim);font-weight:600}
 <script>
 // Every step: [id, what to do, what should happen, a known rough edge (optional)]. An id never changes once notes may hang on it.
 const SCRIPTS=[
-{id:'widow',tab:'The Widow',title:'The Widow: the written case',link:'./?case=agnes',time:'about 15 minutes',
+{id:'widow',tab:'The Widow',title:'The Widow: the written case',link:'./?case=agnes&clue=page&key=hand',time:'about 15 minutes',
  about:'Agnes Marrow, the one case with a story. It is also the full tour: the truck, the boards, the journal, part one and part two, and the farewell. Her own rules: she is slow, a closet does not fool her, holy water ends her hunt, and she sings while you speak.',
  parts:[
  ['The start',[
@@ -121,12 +121,18 @@ const SCRIPTS=[
   ['w-light','Switch the study light on (<kbd>E</kbd> at the switch by the door) and stay in or near the study. Watch and listen until she is named.','Gold lines as she shows her habits: humming, a dark figure standing in plain sight, slow footsteps. Two facts name her (two habits seen, or one seen and one ruled out, such as "The doors near it stay open. It leaves doors alone."): "Now you know what it is: the Widow. In life it was AGNES MARROW. Go back to the truck. Its file is on the whiteboard." A dark figure only counts once it is in front of you: if you hear a breath behind you, turn round. <span class="q">Write the clock when it happened. It should usually be between one and three minutes, and only rarely under thirty seconds.</span>'],
   ['w-wait','Think back over that wait.','<span class="q">Did you see her? Hear her? Was there a stretch with nothing to do? Did you feel you worked it out, or were you told?</span>'],
  ]],
+ ['The locked room',[
+  ['w-locked','Try the doors as you go round the house.','One room is locked: the prompt reads "Locked" and <kbd>E</kbd> only rattles it. It is never the room the spirit keeps to.'],
+  ['w-clue','In the room it keeps to, look on the floor for a torn page and pick it up (<kbd>E</kbd>).','"A page torn from a diary", with one line about where a key is. It is in the journal afterwards.'],
+  ['w-key','Go to the piece of furniture the line means, face it, and press <kbd>E</kbd>. Try one wrong piece first if you like.','The prompt names the look ("Look under the crib", "Look inside the clock"...). A moment of looking, then "A key." In the wrong place: "Nothing there." <span class="q">Was the line enough to tell you where?</span>'],
+  ['w-unlock','Back at the locked door: <kbd>E</kbd>. Go in and pick up the tin box.','"Unlock the door", and it opens. The tin holds something of the dead one\'s, with a few words on it. What the farewell needs is in this room too. <span class="q">Did the tin tell you what it wants? Before the tools did, or after? Did finding it feel like your own work?</span>','The game does not tick anything off for the tin: what it means is left to you.'],
+ ]],
  ['Part two: what does she want?',[
   ['w-file','Walk back to the truck and step in.','A gold line announces part two and the whiteboard is put in front of you: "The file on the Widow", her four rules, and three questions (See, Hear, Ask).','She can start a hunt by herself at any time from here on, sometimes within seconds of being named. If she does, go on to the hunt steps below and come back.'],
   ['w-tools','Put the candles back. Take the recorder and the spirit board. Keep the holy water.','They come off the rack now.'],
   ['w-ask','At the cold spot in the study: choose the recorder\'s hand and press <kbd>G</kbd> to set it down. Do the same with the board.','Within a few seconds each: "The recorder caught her voice: ...I never said it..." and "The pointer moves by itself: READ", then "She wants her letter read aloud."'],
   ['w-lantern','If you like: fetch the lantern and walk into the study with it as the hand in use.','"Through the lantern: she sits at the desk, writing..." and a pale figure by the desk. <span class="q">Could you see her?</span>'],
-  ['w-pages','Find the three letter pages. <kbd>E</kbd> picks one up and shows it.','They go in the satchel, not in a hand. The whiteboard in the truck says which rooms the rest are in.','The journal does not say where they are, only the whiteboard. The pages lie in different rooms each time the case is dealt.'],
+  ['w-pages','Find the three letter pages. <kbd>E</kbd> picks one up and shows it.','They go in the satchel, not in a hand. The whiteboard in the truck says which rooms the rest are in.','The journal does not say where they are, only the whiteboard. One page is always in the locked room. The others lie in different rooms each time the case is dealt.'],
  ]],
  ['A hunt',[
   ['w-hunt','Somewhere in the house, with holy water in a hand, press <kbd>H</kbd>. (If she has already hunted by herself, use that hunt.)','Red line: "It is hunting. The front door slams shut. Hide, or stay out of its sight!" Red edges and a heartbeat. She stands still for about three and a half seconds, then comes looking, first where she last noticed you.'],
@@ -141,7 +147,7 @@ const SCRIPTS=[
   ['w-peace','Finish the third line.','"She looks up from the desk, and at you, for the first time." Then her last words, and "AGNES MARROW is at peace. Go back to the truck." Every light in the house comes on. She stands at the desk in front of you, whole and calm, for about ten seconds. <span class="q">Did you see her?</span>'],
   ['w-end','Walk back to the truck.','"The house is quiet", with your times. "Back to the truck" deals Agnes again (her pages in other rooms); "Take another case" goes straight into a new case, any spirit.','The page opens as you reach the pavement, a little short of the truck.'],
  ]]]},
-{id:'rattler',tab:'The Rattler',title:'The Rattler, wanting a burial',link:'./?type=rattler&want=burial',time:'about 15 minutes',
+{id:'rattler',tab:'The Rattler',title:'The Rattler, wanting a burial',link:'./?type=rattler&want=burial&clue=glyph&key=box',time:'about 15 minutes',
  about:'The one that throws things. Its own rules: one steady pace a little under your walk, salt catches what it throws, and it does look in a closet it saw you get into. The burial is the longest errand in the game: a crowbar, a loose board, remains to carry, and a grave in the garden.',
  parts:[
  ['Set out',[
@@ -151,6 +157,12 @@ const SCRIPTS=[
  ['Part one',[
   ['r-habits','Stay near its room and watch. Its habits are throwing things, humming, and shutting doors.','Gold lines such as "It throws something at you!", "Something smashes on the floor nearby.", "Somebody is humming, close by.", "A door swings shut by itself." If the light has been on beside it for most of a minute before it is named, you may also get: "The light near it stays on. It does not mind the light." Two facts name it. <span class="q">Write the clock, and what named it.</span>'],
   ['r-salt','Choose the salt and press <kbd>Space</kbd>. Stand inside the ring while it throws.','A moment of pouring, then a ring on the floor. A thrown thing that reaches the ring: "The salt catches it." After three: "The salt ring breaks!" Outside a ring a hit is "Something strikes you!" and your resolve drops.'],
+ ]],
+ ['The locked room',[
+  ['r-locked','Try the doors as you go round the house.','One room is locked: the prompt reads "Locked" and <kbd>E</kbd> only rattles it. It is never the room the spirit keeps to.'],
+  ['r-clue','In the room it keeps to, walk the floor until a line says there are marks on it. Fetch candles from the truck and set one down beside the marks (<kbd>Space</kbd>).','First: "Marks on the floor here. The torch washes them out." With a candle lit beside them: "Words come up out of the floor in the candlelight." and a ring of glowing marks. The words are in the journal: one line about where a key is.','Before the candle the marks are very faint. <span class="q">Did you find them without the line? Did "try a flame" in the journal come across?</span>'],
+  ['r-key','Fetch the crowbar. Find the box in the room the line names and press <kbd>E</kbd> with the crowbar in the hand in use.','Without the crowbar: "A box, nailed shut. It needs a crowbar". With it: "Pry the box open", a moment of work, then "A key." The lid lies beside the box.'],
+  ['r-unlock','Back at the locked door: <kbd>E</kbd>. Go in and pick up the tin box.','"Unlock the door", and it opens. The tin holds something of the dead one\'s, with a few words on it. What the farewell needs is in this room too. <span class="q">Did the tin tell you what it wants? Before the tools did, or after? Did finding it feel like your own work?</span>','The game does not tick anything off for the tin: what it means is left to you.'],
  ]],
  ['Part two',[
   ['r-file','Back to the truck for its file. Put the salt and the holy water back; take the recorder and the lantern. Keep the crowbar.','The file gives the Rattler\'s rules and the three things it can want.'],
@@ -163,14 +175,14 @@ const SCRIPTS=[
   ['r-escape','In another hunt, let it see you get into a closet, then press <kbd>E</kbd> to step out before it reaches the door, and get away.','<span class="q">Is there time? Does it feel fair?</span>','Every closet is in a corner: you will probably have to run to get past it.'],
  ]],
  ['The burial',[
-  ['r-board','Find the loose floorboard (the whiteboard says which room). Stand on it and press <kbd>E</kbd>.','"Pry up the loose board", a second or two of work, then "Under the board, wrapped in old cloth: human remains."'],
+  ['r-board','Find the loose floorboard: it is in the locked room (the whiteboard says which room). Stand on it and press <kbd>E</kbd>.','"Pry up the loose board", a second or two of work, then "Under the board, wrapped in old cloth: human remains."'],
   ['r-carry','<kbd>E</kbd> lifts the remains. Carry them out of the front door.','They are in your arms, not a hand. You cannot run. <kbd>G</kbd> sets them down.'],
   ['r-grave','Take them to the headstone in the front garden: on your right as you come out of the door.','"Lay the remains in the grave". Three lines to type: REST NOW IN QUIET GROUND, NOTHING KEEPS YOU HERE, GO IN PEACE and its name. Then it is at peace; walk to the truck.'],
  ]],
  ['One more, in a new case',[
   ['r-seen','After the ending, choose "Back to the truck" and take the case again. In the house press <kbd>H</kbd>, wait until it is coming at you, and get into a closet in front of its eyes. Stay there.','It walks to the closet. A knock. About a second and a half later the door opens and it takes you: "You were taken... It found you in the ..."','"Back to the truck" deals a Rattler wanting a burial again, but in another house: a different name and room.'],
  ]]]},
-{id:'umbral',tab:'The Umbral',title:'The Umbral, wanting a vigil',link:'./?type=umbral&want=vigil',time:'about 12 minutes',
+{id:'umbral',tab:'The Umbral',title:'The Umbral, wanting a vigil',link:'./?type=umbral&want=vigil&clue=page&key=box',time:'about 12 minutes',
  about:'The one that eats the light. Its own rules: it puts out lights and candles, it cannot take you under a lit lamp, and you need light to read the farewell by. The vigil is four candles kept lit while it tries to snuff them.',
  parts:[
  ['Set out',[
@@ -179,6 +191,12 @@ const SCRIPTS=[
  ]],
  ['Part one',[
   ['u-habits','Stay near. Its habits are putting out lights, showing itself, and shutting doors.','"A light went out, and nobody touched the switch.", "A candle is snuffed out by nothing at all.", "It shows itself: a dark figure, standing there.", "A door swings shut by itself." Two name it. <span class="q">Write the clock, and what named it.</span>'],
+ ]],
+ ['The locked room',[
+  ['u-locked','Try the doors as you go round the house.','One room is locked: the prompt reads "Locked" and <kbd>E</kbd> only rattles it. It is never the room the spirit keeps to.'],
+  ['u-clue','In the room it keeps to, look on the floor for a torn page and pick it up (<kbd>E</kbd>).','"A page torn from a diary", with one line about where a key is. It is in the journal afterwards.'],
+  ['u-key','Fetch the crowbar. Find the box in the room the line names and press <kbd>E</kbd> with the crowbar in the hand in use.','Without the crowbar: "A box, nailed shut. It needs a crowbar". With it: "Pry the box open", a moment of work, then "A key." The lid lies beside the box.'],
+  ['u-unlock','Back at the locked door: <kbd>E</kbd>. Go in and pick up the tin box.','"Unlock the door", and it opens. The tin holds something of the dead one\'s, with a few words on it. What the farewell needs is in this room too. <span class="q">Did the tin tell you what it wants? Before the tools did, or after? Did finding it feel like your own work?</span>','The game does not tick anything off for the tin: what it means is left to you.'],
  ]],
  ['The lamp',[
   ['u-start','In a room with the light on, press <kbd>H</kbd>.','No hunt: "The lights die. It wants the dark." It will not start a hunt on someone standing in a lit room. It puts the light out first.','Candles on the floor do not count as a lit room: only the room\'s own light does.'],
@@ -198,7 +216,7 @@ const SCRIPTS=[
  ['One more, in a new case',[
   ['u-wrong','After the ending, choose "Back to the truck" and take the case again. Do the lamp wrong once: in a hunt, stand in its lit room well away from the switch.','The light gutters, goes out, and it takes you.','"Back to the truck" deals an Umbral wanting a vigil again, but in another house: a different name and room.'],
  ]]]},
-{id:'keeper',tab:'The Keeper',title:'The Keeper, wanting the truth',link:'./?type=keeper&want=truth',time:'about 12 minutes',
+{id:'keeper',tab:'The Keeper',title:'The Keeper, wanting the truth',link:'./?type=keeper&want=truth&clue=glyph&key=hand',time:'about 12 minutes',
  about:'The one that hunts early and often. Its own rules: its hunts start slow and speed up, a crucifix stops one hunt, and it hunts after every line of the farewell unless a crucifix holds it back. This script also covers a wrong guess and the two ways of leaving a case.',
  parts:[
  ['Set out',[
@@ -213,12 +231,18 @@ const SCRIPTS=[
  ['Part one',[
   ['k-habits','Watch for its habits: throwing things, putting out lights, pacing.','Two name it. A door left open near it for a minute also rules out "shuts doors". <span class="q">Write the clock, and what named it.</span>'],
  ]],
+ ['The locked room',[
+  ['k-locked','Try the doors as you go round the house.','One room is locked: the prompt reads "Locked" and <kbd>E</kbd> only rattles it. It is never the room the spirit keeps to.'],
+  ['k-clue','In the room it keeps to, walk the floor until a line says there are marks on it. Fetch candles from the truck and set one down beside the marks (<kbd>Space</kbd>).','First: "Marks on the floor here. The torch washes them out." With a candle lit beside them: "Words come up out of the floor in the candlelight." and a ring of glowing marks. The words are in the journal: one line about where a key is.','Before the candle the marks are very faint. <span class="q">Did you find them without the line? Did "try a flame" in the journal come across?</span>'],
+  ['k-key','Go to the piece of furniture the line means, face it, and press <kbd>E</kbd>. Try one wrong piece first if you like.','The prompt names the look ("Look under the crib", "Look inside the clock"...). A moment of looking, then "A key." In the wrong place: "Nothing there." <span class="q">Was the line enough to tell you where?</span>'],
+  ['k-unlock','Back at the locked door: <kbd>E</kbd>. Go in and pick up the tin box.','"Unlock the door", and it opens. The tin holds something of the dead one\'s, with a few words on it. What the farewell needs is in this room too. <span class="q">Did the tin tell you what it wants? Before the tools did, or after? Did finding it feel like your own work?</span>','The game does not tick anything off for the tin: what it means is left to you.'],
+ ]],
  ['Part two',[
   ['k-file','Back to the truck. Read its file. Put back what you are holding, then take the lantern, the recorder and the spirit board; fetch two more crucifixes later.','It can want the truth, its keepsake, or its letter.'],
   ['k-signs','Set the recorder and the board down by the cold spot and hold the lantern there.','For the truth: the board answers (WHO, KILLED or LIES), the recorder catches only static (once the spirit has spent about twenty seconds near it, which can take a minute or two), and the lantern "shows no echoes, even here" after a few seconds. You may find a framed photo face down, or hear scratching.','For a Keeper the spirit board answers whatever it wants, so the board alone tells you nothing. <span class="q">What settled it for you?</span>'],
  ]],
  ['The truth',[
-  ['k-conf','Find the confession (the whiteboard says which room). Set two crucifixes down beside the cold spot.','The confession goes in the satchel.'],
+  ['k-conf','Find the confession: it is in the locked room. Set two crucifixes down beside the cold spot.','The confession goes in the satchel.'],
   ['k-name','Stand on the cold spot.','"Name the killer". Three lines: IT WAS and a name, WE KNOW WHAT WAS DONE TO YOU, GO IN PEACE and its name.'],
   ['k-lines','Type the lines.','After each line it tries to hunt. A crucifix near you burns black and holds it back, one hunt each. With none left a hunt begins and steps you away by itself: hide, then come back to "Resume the farewell" on the same line, with the letters you had typed kept.'],
  ]],
