@@ -1,9 +1,9 @@
 # Last Rites
 
-A ghost-hunting game for the browser. The first team found out what haunts the house. You find out what it wants.
+A first-person ghost-hunting game for the browser. Something haunts the house. Find out what it is, then what it wants.
 
-- First person: https://japanenjoyer.github.io/last-rites-play/3d/
-- Overhead view: https://japanenjoyer.github.io/last-rites-play/
+Play: https://japanenjoyer.github.io/last-rites-play/
 
-To play with a friend, one of you picks **Host online** on the case board and shares the five-letter room code.
-The other picks **Join a friend** and types it. Keyboard and mouse, in Chrome or Edge.
+You start inside the truck. The panel on the wall behind the cab takes a case. To play with a friend, one of you
+picks **Host online** on that panel and shares the five-letter room code; the other picks **Join a friend** and
+types it. Keyboard and mouse, in Chrome or Edge.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Rites 3D</title>
-<meta name="claude:search" content="Last Rites 3D is a first-person haunted-house game for keyboard and mouse, solo or online with a friend. Nobody knows what haunts the house. First you watch its habits to find out what kind of spirit it is; then, back at the truck, its file tells you the three things it can want, and you collect evidence with recorders, lanterns and spirit boards to work out which, and give it that before its rising anger turns deadly. You walk a dark house by torchlight, with a truck in the moonlit yard to restock. One key switches to a fixed overhead view of the same game. Paranormal investigation horror in the spirit of ghost-hunting games.">
+<meta name="claude:search" content="Last Rites 3D is a first-person haunted-house game for keyboard and mouse, solo or online with a friend. Nobody knows what haunts the house. First you watch its habits to find out what kind of spirit it is; then, back at the truck, its file tells you the three things it can want, and you collect evidence with recorders, lanterns and spirit boards to work out which, and give it that before its rising anger turns deadly. You walk a dark house by torchlight, with a truck in the moonlit yard to restock. Paranormal investigation horror in the spirit of ghost-hunting games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;600&family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
@@ -32,6 +32,13 @@ kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3
 #case p{margin:0 0 8px;color:var(--dim)}
 #case b{color:var(--gold);font-weight:600}
 #case .part{color:var(--gold);font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 6px}
+.pnl{text-align:center;max-width:44em;margin:0 auto}
+.setl{display:grid;gap:8px;max-width:34em;margin:1em auto;text-align:left}
+.setl .row{display:flex;align-items:center;justify-content:space-between;gap:1.2em;background:rgba(16,17,25,.92);border:1px solid var(--line);border-radius:10px;padding:.6em .9em;min-height:44px}
+.setl .row b{display:block}.setl .row small{color:var(--dim)}
+.setl input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.setl select{font:inherit;font-size:16px;background:#161722;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.3em .5em;min-height:40px}
+.pm{display:flex;align-items:center;gap:.6em;flex:none}.pm b{min-width:3.2em;text-align:center}
 .start{display:grid;justify-items:center;gap:.45em;margin:1.1em 0 1em}
 .start small{color:var(--blue)}
 .btn.go{font:400 1.6em/1.1 'IM Fell English SC',Georgia,serif;padding:.5em 1.7em;margin:0;letter-spacing:.02em}
@@ -276,7 +283,7 @@ td.n{color:#3a3d4c;text-align:center}
 <body>
 <header>
   <h1>Last Rites</h1>
-  <p>Find out what haunts the house. Then find out what it wants. This is the first-person trial: press <kbd>V</kbd> in a case for the overhead view.</p>
+  <p>Find out what haunts the house. Then find out what it wants.</p>
 </header>
 <div id="wrap">
   <div id="game">
@@ -320,7 +327,6 @@ td.n{color:#3a3d4c;text-align:center}
         <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Walk. Hold <kbd>Shift</kbd> to run</dd>
         <dt>Mouse</dt><dd>Look around. Click the view first; <kbd>Esc</kbd> frees the mouse</dd>
         <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Turn without the mouse</dd>
-        <dt><kbd>V</kbd></dt><dd>Switch between first person and the overhead view</dd>
         <dt><kbd>1</kbd> to <kbd>3</kbd></dt><dd>Choose a hand (or scroll)</dd>
         <dt>Click or <kbd>Space</kbd></dt><dd>Use what's in that hand: throw, pour, place, set down</dd>
         <dt><kbd>E</kbd></dt><dd>Pick up, doors and closets, lights, the truck, the farewell</dd>
@@ -355,8 +361,7 @@ td.n{color:#3a3d4c;text-align:center}
         <li>First person, through your own eyes. The view only turns when you turn it.</li>
         <li>No head-bob, screen shake, zoom or field-of-view changes.</li>
         <li>A steady dot sits in the middle of the view for your eyes to rest on.</li>
-        <li>Press <kbd>V</kbd> for the overhead view, where the camera never moves at all.</li>
-        <li>Two players share the overhead view.</li>
+        <li>Two players each have their own view, online.</li>
         <li>Flicker can be set to Soft or Off on the case board.</li>
       </ul>
     </div>
@@ -398,9 +403,9 @@ const MAP=[
   row('g'.repeat(12),'h','g'.repeat(5),'_','g'.repeat(17)),
   row('g'.repeat(12),'r','g'.repeat(5),'_','g'.repeat(17)),
   '_'.repeat(36),
-  row('='.repeat(20),'VVVVVV','='.repeat(10)),
-  row('='.repeat(20),'TTTTVV','='.repeat(10)),
-  row('='.repeat(20),'TTTTVV','='.repeat(10)),
+  row('='.repeat(20),'VVVVVVV','='.repeat(9)),
+  row('='.repeat(20),'TTTTTVV','='.repeat(9)),
+  row('='.repeat(20),'TTTTTVV','='.repeat(9)),
   '='.repeat(36),
   '='.repeat(36),
 ];
@@ -419,7 +424,7 @@ const RUGS=[[2.6,2.8,5,2.8,'#7d6680'],[12.6,4.2,7.6,1.6,'#4a3352'],[24.2,4,7.4,2
 const PHOTOS=[[4,8,'u'],[24,8,'u'],[10,9,'d'],[15,20,'d'],[13,13,'l'],[12,6,'d'],[34,2,'r'],[11,18,'r'],[34,18,'r'],[1,3,'l']];
 const FIRE={x:22,y:12.15},GRAVE={x:12.5,y:23.4},PIANO={x:32,y:17.2};
 const FY=24,TRK={x:20,y:FY+1},LAMPS=[[7.5,FY+.8],[30.5,FY+.8]]; // FY: the line of the garden fence (the pavement is the row beyond it, then the road). TRK: where the truck's box begins (its back, kerb side). LAMPS: the two street lamps on our stretch of pavement
-const inZone=(x,y)=>x>=16.5&&x<27.5&&y>=FY; // at the truck: the stretch of pavement and road around it
+const inZone=(x,y)=>x>=16.5&&x<28.5&&y>=FY; // at the truck: the stretch of pavement and road around it
 const TYPES={
   widow:{name:'The Widow',kind:'Grieving spirit',speed:2.05,huntMult:1,eye:[205,230,255],eyeY:-.32,tag:'Sings before it strikes.',
     story:'Someone who waited at the window for a ship that never came home.',
@@ -641,7 +646,7 @@ function syncDoors(){ // keep the map of shut doors in step with the game
 // The truck is two tiles wide inside (the designer, 2026-12-23: "making the truck taller and wider"): shelves along one side, the boards along the other.
 // Each is its own thing to walk up to (the designer, 2026-12-24: "lets make these separate interactions in the truck"): E looks at it, E steps back.
 // The fourth is the red button on the wall behind the cab: "a button on the truck that leaves the mission ... a big red button like Drop the case".
-const STATIONS=[{tab:1,x0:20.4,x1:21.8,y0:28,y1:28},{tab:2,x0:22.2,x1:23.6,y0:28,y1:28},{tab:3,x0:24,x1:24,y0:26.3,y1:26.8,r:1.9}];
+const STATIONS=[{id:'plan',x0:20.4,x1:21.8,y0:27.8,y1:27.8},{id:'map',x0:22.2,x1:23.6,y0:27.8,y1:27.8},{id:'set',x0:23.95,x1:24.75,y0:27.8,y1:27.8},{id:'drop',x0:25,x1:25,y0:26.3,y1:26.8,r:1.9},{id:'case',x0:25,x1:25,y0:27.05,y1:27.85}]; // the whiteboard, the map and the settings along one wall; the red button and the case panel on the wall behind the cab
 // The designer, 2026-12-24: "take gear from the shelves should be more focused on the gear i am scrolling over.. i dont want the whole shelf to be an
 // interface.. i want each thing to be something we can take or give back", and "basically need more precision for clicking these". So there is no
 // gear page any more. Each tool has its own place on the rack, and E takes the one you point at, or puts yours back in its place; the whiteboard,
@@ -659,7 +664,7 @@ function aim2(p){ // overhead: what in the truck you are pointing at. With the m
     if(sc<bs){bs=sc;best=id;}
   };
   for(const q of SHELF)pt('gear:'+q.k,q.x,q.y,2.9);
-  for(const q of STATIONS)for(let i=0;i<=4;i++)pt(q.tab===1?'plan':q.tab===2?'map':'drop',q.x0+(q.x1-q.x0)*i/4,q.y0+(q.y1-q.y0)*i/4-(q.tab<3?.2:0),q.r||2.9);
+  for(const q of STATIONS)for(let i=0;i<=4;i++)pt(q.id,q.x0+(q.x1-q.x0)*i/4,q.y0+(q.y1-q.y0)*i/4,q.r||2.9);
   return best;
 }
 function shelfAsk(p,k){ // one tool on the rack: take it, or put yours back in its place
@@ -674,7 +679,9 @@ function truckStation(p){ // inside the truck each thing is its own: a tool on t
   if(tile(Math.floor(p.x),Math.floor(p.y))!=='T')return null;
   let t=AIM3?AIM3(p):undefined;if(t===undefined)t=aim2(p);
   if(!t)return null;
-  if(t==='drop')return {k:'drop',label:guest()?'Drop the case (only the host can)':performance.now()<dropArm?'Press again: drop the case and drive away':'Drop the case'};
+  if(t==='drop')return G.lobby?{k:'none',label:'No case is open yet'}:{k:'drop',label:guest()?'Drop the case (only the host can)':performance.now()<dropArm?'Press again: drop the case and drive away':'Drop the case'};
+  if(t==='case')return {k:'truck',label:G.lobby&&!guest()?'Take a case at the panel':'Look at the case panel',o:4};
+  if(t==='set')return {k:'truck',label:'Change the settings',o:5};
   if(t==='plan')return {k:'truck',label:G.briefed?`Read the file on ${the(G.type)}`:'Read the plan on the whiteboard',o:1};
   if(t==='map')return {k:'truck',label:'Look at the map on the wall',o:2};
   return shelfAsk(p,t.slice(5));
@@ -812,7 +819,7 @@ function newGame(type,mode='play',sk=''){
     truck:{recorder:2,lantern:2,board:1,crowbar:1,cross:2,stash:[]},
     ev:Object.fromEntries(SIGN_KEYS.map(k=>[k,0])),wrong:[],read:{},log:[],unread:0,seen:{},
     sched:{music:rand(20,32),scratch:rand(14,26),photo:rand(22,36)},
-    ps:(coop?[mkPlayer(0,22.5,27),mkPlayer(1,21.5,27)]:[mkPlayer(0,22.5,27)]).map(q=>(q.a=Math.PI,q)), // everyone starts inside the truck, facing the open back doors
+    ps:(coop?[mkPlayer(0,22.6,27.45),mkPlayer(1,21.6,26.9)]:[mkPlayer(0,22.6,27.45)]).map(q=>(q.a=Math.PI,q)), // everyone starts inside the truck, facing its back doors (toLobby turns them to the panel by the cab)
     ent:{x:heart.x,y:heart.y,state:'roam',path:[],wait:2,t:0,vis:0,stun:0,hunt:0,cd:ty.early?30:45,ev:7,hc:1,lx:0,ly:0,see:0,rp:0},
     candles:[],circles:[],crosses:[],proj:[],fx:[],shards:[],offer:null,
     lights:{},flick:{},fOff:{},
@@ -856,9 +863,10 @@ function readPads(){
 const PR=.28;
 // Thin things that stand on the line between two rows of tiles: the far side of the truck (and the back door swung out along it), and the garden
 // fence either side of its gate. s 1: solid, nothing is set down across it. s 0: low, you cannot walk through it but you can reach over.
-const EDGES=[{y:TRK.y+3,x0:TRK.x-.95,x1:TRK.x+4,s:1},{y:FY,x0:0,x1:17.8,s:0},{y:FY,x0:19.2,x1:MW,s:0}];
+const EDGES=[{y:TRK.y+3,x0:TRK.x-.95,x1:TRK.x+5,s:1},{y:FY,x0:0,x1:17.8,s:0},{y:FY,x0:19.2,x1:MW,s:0}];
 const edged=(x,y)=>EDGES.some(e=>Math.abs(y-e.y)<PR&&x>e.x0-PR&&x<e.x1+PR);
-const blocked=(x,y)=>edged(x,y)||!walkP(Math.floor(x-PR),Math.floor(y-PR))||!walkP(Math.floor(x+PR),Math.floor(y-PR))||!walkP(Math.floor(x-PR),Math.floor(y+PR))||!walkP(Math.floor(x+PR),Math.floor(y+PR));
+const lobbyOut=(x,y)=>!!G&&!!G.lobby&&[[-PR,-PR],[PR,-PR],[-PR,PR],[PR,PR]].some(([a,b])=>tile(Math.floor(x+a),Math.floor(y+b))!=='T'); // until a case is taken the truck is shut: nobody leaves it
+const blocked=(x,y)=>lobbyOut(x,y)||edged(x,y)||!walkP(Math.floor(x-PR),Math.floor(y-PR))||!walkP(Math.floor(x+PR),Math.floor(y-PR))||!walkP(Math.floor(x-PR),Math.floor(y+PR))||!walkP(Math.floor(x+PR),Math.floor(y+PR));
 function move(p,dx,dy){
   if(dx){if(!blocked(p.x+dx,p.y))p.x+=dx;else if(!dy&&!edged(p.x+dx,p.y))nudge(p,'y',dx);}
   if(dy){if(!blocked(p.x,p.y+dy))p.y+=dy;else if(!dx&&!edged(p.x,p.y+dy))nudge(p,'x',dy);} // (a fence or the side of the truck is no doorway: nothing to slide toward)
@@ -1523,6 +1531,8 @@ function updRes(p,dt){
 function updFx(dt){for(const x of G.fx){x.t-=dt;if(x.vx){x.x+=x.vx*dt;x.y+=x.vy*dt;}}G.fx=G.fx.filter(x=>x.t>0);}
 function update(dt){
   syncDoors();
+  if(G.lobby){for(const p of G.ps)updPlayer(p,dt);for(const p of G.ps)updChan(p,dt);updFx(dt);aupdate(dt);return;} // in the shut truck, before a case is taken: no clock, no house, only your own feet
+  if(G.swing>0)G.swing=Math.max(0,G.swing-dt); // the back doors swinging open
   G.stats.time+=dt;
   for(const p of G.ps){ // shut in a closet, you are hidden. Also note which rooms anyone has set foot in.
     const i=DOORI[Math.floor(p.x)+Math.floor(p.y)*MW];p.hidden=!p.down&&i>=0&&DOORS[i].k==='closet'&&!!G.doors[i];
@@ -1599,7 +1609,7 @@ function furn(c,x,y,w,h,tiles){
     case 'h':X.fillStyle='rgba(0,0,0,.4)';rr(x+9,y+8,18,22,8);X.fill();X.fillStyle='#6d6e74';rr(x+7,y+5,18,24,8);X.fill();R(x+15,y+10,2,12,'#4a4b50');R(x+11,y+14,10,2,'#4a4b50');break;
     case 'V':{ // the truck from above with the roof of its box cut away: shelves down the kerb side, the whiteboard and the map down the other,
       // the red button on the wall behind the cab; then the cab itself, narrower than the box, and four wheels showing past its sides
-      const bw=4*T,cl=1.55*T;
+      const bw=5*T,cl=1.55*T;
       X.fillStyle='rgba(0,0,0,.35)';rr(x+5,y+7,bw+cl,h,6);X.fill();
       for(const wx of [x+T*.95,x+bw+cl*.55])for(const wy of [y-3,y+h-3]){X.fillStyle='#0c0d10';rr(wx-10,wy,20,6,2);X.fill();}
       R(x,y,bw,T,'#2c3a4a');R(x,y+h-5,bw,5,'#2c3a4a');R(x+bw-3,y,3,h,'#2c3a4a');
@@ -1927,11 +1937,12 @@ function hud(){
   $('meters').hidden=$('journal').hidden=!play;
   $('toasts').classList.toggle('low',!!G&&G.rite.on&&reader().y>11);
   if(!play){
-    set('case',`<h4>No case open</h4><p>Take the case to begin. Nobody knows what haunts the house. Find out what it is, then what it wants.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':(OPT.view==='3d'&&R3?'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, look with the mouse, press <kbd>E</kbd> to interact. <kbd>V</kbd> switches to the overhead view.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.')}</p>`);
+    set('case',`<h4>No case open</h4><p>Take the case to begin. Nobody knows what haunts the house. Find out what it is, then what it wants.</p><p>${OPT.coop?'Two players share this screen and keyboard. Player 1 uses <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the mouse; Player 2 uses the arrow keys or a controller.':(OPT.view==='3d'&&R3?'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, look with the mouse, press <kbd>E</kbd> to interact.':'Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, aim with the mouse, press <kbd>E</kbd> to interact.')}</p>`);
     set('toasts','');return;
   }
   const ty=TYPES[G.type],u=G.unrest,col=u>=75?'var(--red)':u>=50?'#ff9a4a':u>=25?'var(--gold)':'var(--blue)';
-  set('case',`<h4>${G.known?ty.name:'Unknown spirit'}</h4><p class="part">${G.peace?'At peace':G.briefed?'Part two: what does it want?':G.known?'Go back to the truck for its file':'Part one: what is it?'}</p><p>${houseOf()}${G.lairKnown?`. It lingers in the ${lairRoom().name}`:''}.</p><div class="m"><span>Unrest</span><div class="bar"><i style="width:${Math.round(u)}%;background:${G.peace?'var(--blue)':col}"></i></div><small>${G.peace?'At peace':STAGES[G.stage]}</small></div>${satchel()}`);
+  if(G.lobby)set('case',`<h4>In the truck</h4><p class="part">No case open</p><p>${guest()?'Your friend takes the case at the panel by the cab.':'The panel on the wall by the cab takes a case. The back doors stay shut until then.'}</p>`);
+  else set('case',`<h4>${G.known?ty.name:'Unknown spirit'}</h4><p class="part">${G.peace?'At peace':G.briefed?'Part two: what does it want?':G.known?'Go back to the truck for its file':'Part one: what is it?'}</p><p>${houseOf()}${G.lairKnown?`. It lingers in the ${lairRoom().name}`:''}.</p><div class="m"><span>Unrest</span><div class="bar"><i style="width:${Math.round(u)}%;background:${G.peace?'var(--blue)':col}"></i></div><small>${G.peace?'At peace':STAGES[G.stage]}</small></div>${satchel()}`);
   set('meters',G.ps.map(p=>{
     const c=p.res<35?'var(--red)':p.res<60?'var(--gold)':'var(--blue)';
     const tag=p.down?' <em class="bad">taken</em>':p.carry?' <em>carrying the remains</em>':p.hidden?' <em>hiding</em>':G.rite.on&&G.rite.reader===p.i?' <em>speaking</em>':inZone(p.x,p.y)?' <em>at the truck</em>':'';
@@ -2235,7 +2246,6 @@ const kb=s=>s.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ');
 const KEYS_P1=solo=>[
   ...(FP()?[[kb('W A S D'),`Walk and sidestep. Hold ${kb('Shift')} to run`],['Mouse',`Look around. Click the view to take the mouse; ${kb('Esc')} lets it go`],[kb('\u2190 \u2192'),'Turn without the mouse'],[kb('[ ]'),'Look slower or faster'],[kb('- ='),'Draw the house narrower or wider']]
     :[[kb('W A S D')+(solo?' or arrows':''),`Walk. Hold ${kb('Shift')} to run`],['Mouse','Aim your torch and your throws']]),
-  [kb('V'),'Switch between first person and the overhead view'],
   [kb('1 2 3')+' or scroll','Choose a hand'],
   ['Click or '+kb('Space'),'Use what is in that hand: throw, pour, place, set down'],
   [kb('E'),'Pick up, doors and closets, lights, the truck, the farewell'],
@@ -2263,8 +2273,30 @@ const keyRows=rows=>rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 /* inside the truck: the plan on the whiteboard and the map on the wall (the gear has no page: see SHELF). Each is what you walked up to and nothing else:
    there are no tabs to flip between them, and the key that opened it steps back from it ("if E views it, E exits it").
    For now it tells you everything, so the game can be learned. Harder settings can take pieces of it away later. */
+function casePanel(){ // the panel on the wall behind the cab: where a case is taken, and where a friend is brought in. (All of it was the game's title page once.)
+  const done=TYPE_KEYS.flatMap(k=>[BEST[k]?`${TYPES[k].name} ${fmt(BEST[k])}`:'',BEST[k+'-2']?`${TYPES[k].name}, with a friend ${fmt(BEST[k+'-2'])}`:'']).filter(Boolean);
+  const top=!G.lobby?`<p class="path">A case is open: ${G.story&&!G.known?'the house on <b>'+story().place+'</b>':'the house of <b>'+G.name+'</b>'}. The red button beside this panel drops it.</p>`
+    :guest()?'<p class="path">Your friend takes the case from this panel. The back doors open when they do.</p>'
+    :`<div class="start"><button class="btn go" data-act="case">Take the case</button><small>The back doors open and the clock starts.</small>${done.length?`<small>Laid to rest so far: ${done.join('; ')}</small>`:''}</div>`;
+  const net=NET.on?`<p class="path">${guest()?'You are in your friend\'s truck.':'Your friend is in the truck with you.'}</p>`:NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:G.lobby?'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>':'';
+  return `<div class="pnl"><h2>Last Rites</h2>
+    <p class="lede">Something haunts the house. Find out what it is. Then find out what it wants.</p>
+    ${top}
+    <div class="opts net">${net}</div>
+    <p class="small">No head-bob, no shake, and a steady dot to rest your eyes on. Headphones help.${matchMedia('(pointer:coarse)').matches?' This game needs a keyboard and mouse.':''}</p></div>`;
+}
+function settingsPanel(){ // a panel of its own (the designer, 2026-12-24: "stuff like gentle pace and flicker probably need to be built into some general settings panel and not on the same panel as starting a game")
+  const fp=typeof lookSpeed==='function',pm=(act,v)=>`<span class="pm"><button class="btn sm ghost" data-act="${act}" data-d="-1" aria-label="Less">\u2212</button><b>${v}</b><button class="btn sm ghost" data-act="${act}" data-d="1" aria-label="More">+</button></span>`;
+  return `<div class="pnl"><h2>Settings</h2><div class="setl">
+    <label class="row"><span><b>Gentle pace</b><small>The spirit angers, hunts and moves more slowly.${guest()?' Your friend sets this.':''}</small></span><input type="checkbox" id="optGentle"${(guest()?G.gentle:OPT.gentle)?' checked':''}${guest()?' disabled':''}></label>
+    <label class="row"><span><b>Flicker</b><small>How hard the lights and your torch flicker when it is near.</small></span><select id="optFlicker">${['full','soft','off'].map(v=>`<option value="${v}"${OPT.flicker===v?' selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>
+    <label class="row"><span><b>Sound</b><small>${kb('M')} does the same.</small></span><input type="checkbox" id="optSound"${OPT.mute?'':' checked'}></label>
+    ${fp?`<div class="row"><span><b>Look speed</b><small>${kb('[')} and ${kb(']')} do the same.</small></span>${pm('sens',Math.round(OPT.sens*100)+'%')}</div>
+    <div class="row"><span><b>How wide the house is drawn</b><small>${kb('-')} and ${kb('=')} do the same.</small></span>${pm('wide',Math.round(HS*100)+'%')}</div>`:''}
+  </div></div>`;
+}
 function truckHTML(){
-  const tab=G.ttab||1,body=tab===1?truckPlan():truckMap(),ptitle=G.briefed?`The file on ${the(G.type)}`:'The plan';
+  const tab=G.ttab||1,body=tab===1?truckPlan():tab===2?truckMap():tab===4?casePanel():settingsPanel(),ptitle=G.briefed?`The file on ${the(G.type)}`:'The plan';
   const key=G.coop&&!G.online?`${kb('E')} or ${kb('.')}`:PADS[ME]&&padUsed[ME]?kb('B'):kb('E');
   return `<div class="scr truck">${tab===1?`<p class="kicker">${houseOf()}</p>`:''}${tab===1?`<h2>${ptitle}</h2>`:''}${body}${tab===1&&G.coop?(G.online?DUO_NET:DUO):''}
     <p class="back"><button class="backb" data-act="closeTruck">${key} Step back</button></p></div>`;
@@ -2371,32 +2403,19 @@ function truckMap(){ // the sheet pinned to the truck wall, with a pin for each 
     <div><div class="pinned"><h3>Its unrest so far</h3>${graph}<p>${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p></div><div class="pinned"><h3>The team</h3>${who}</div></div></div>`;
 }
 const SCREENS={
-  title:()=>{const done=TYPE_KEYS.flatMap(k=>[BEST[k]?`${TYPES[k].name} ${fmt(BEST[k])}`:'',BEST[k+'-2']?`${TYPES[k].name}, co-op ${fmt(BEST[k+'-2'])}`:'']).filter(Boolean);return `<div class="scr">
-    <h2>Last Rites</h2>
-    <p class="lede">Something haunts the house. Find out what it is. Then find out what it wants.</p>
-    <div class="start"><button class="btn go" data-act="case">Take the case</button>${done.length?`<small>Laid to rest so far: ${done.join('; ')}</small>`:''}</div>
-    <div class="opts">
-      <div class="seg" role="group" aria-label="Players"><button class="segb${OPT.coop?'':' on'}" data-act="players" data-n="1" aria-pressed="${!OPT.coop}">1 player</button><button class="segb${OPT.coop?' on':''}" data-act="players" data-n="2" aria-pressed="${OPT.coop}">2 players</button></div>
-      <label><input type="checkbox" id="optGentle"${OPT.gentle?' checked':''}> Gentle pace</label>
-      <label>Flicker <select id="optFlicker">${['full','soft','off'].map(v=>`<option value="${v}"${OPT.flicker===v?' selected':''}>${v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select></label>
-      <div class="seg" role="group" aria-label="View"><button class="segb${OPT.view==='3d'?' on':''}" data-act="view" data-v="3d" aria-pressed="${OPT.view==='3d'}">First person</button><button class="segb${OPT.view==='2d'?' on':''}" data-act="view" data-v="2d" aria-pressed="${OPT.view==='2d'}">Overhead</button></div>
-    </div>
-    <div class="opts net">${NET.on?'<p class="path">Your friend is connected. Take the case when you are both ready.</p>':NET.code?`<p class="path">Room ${NET.code} is open. Your friend can join at any time.</p>`:'<button class="btn ghost" data-act="host">Host online</button><button class="btn ghost" data-act="join">Join a friend</button>'}</div>
-    <p class="small">${OPT.coop?'Two players, one screen, one keyboard: Player 1 on WASD and the mouse, Player 2 on the arrow keys or a controller. ':''}${OPT.view==='3d'&&R3?(OPT.coop?'Two players on one screen share the overhead view. ':'First person: no head-bob, no shake, and a steady dot to rest your eyes on. Press V in a case for the overhead view. '):'Fixed overhead view: the camera never moves, bobs, shakes or zooms. '}Headphones help.${matchMedia('(pointer:coarse)').matches?' This game needs a keyboard and mouse.':''}</p>
-  </div>`;},
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
   truck:truckHTML,
   journal:journalHTML,
   pause:()=>`<div class="scr"><h2>${NET.on?'Controls':'Paused'}</h2><p class="lede">${NET.on?'Online, the house does not wait. Your partner is still in there.':'The house waits for you.'}</p>
     <div class="pk"><div><h3 class="c1">${G.coop&&!G.online?'Player 1':'Controls'}</h3><dl>${keyRows(KEYS_P1(!G.coop||G.online))}</dl></div>${G.coop&&!G.online?`<div><h3 class="c2">Player 2</h3><dl>${keyRows(KEYS_P2)}</dl></div>`:''}</div>
-    <button class="btn" data-act="resume">Resume</button>${guest()?'':'<button class="btn ghost" data-act="drop">Drop the case</button>'}</div>`,
+    <button class="btn" data-act="resume">Resume</button>${guest()||G.lobby?'':'<button class="btn ghost" data-act="drop">Drop the case</button>'}</div>`,
   win:()=>{const t=TYPES[G.type],s=G.stats;return `<div class="scr"><h2>The house is quiet</h2><p class="lede">${G.name} was ${the(G.type)}, and wanted ${NEEDS[G.need].want.toLowerCase()}. You gave it.</p>
     <div class="stats"><div><b>${fmt(s.time)}</b><span>Time</span></div><div><b>${fmt(s.named)}</b><span>To name it (${Math.round(s.named/Math.max(1,s.time)*100)}% of the job)</span></div><div><b>${s.wrong}</b><span>Wrong guesses</span></div><div><b>${s.hunts}</b><span>Hunts survived</span></div>${G.coop?`<div><b>${s.revives}</b><span>Revives</span></div>`:''}<div><b>${STAGES[G.stage]}</b><span>Its worst mood</span></div></div>
-    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the title</button>')}</div>`;},
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`;},
   lose:()=>`<div class="scr"><h2>${G.coop?'You were both taken':'You were taken'}</h2><p class="lede">${TYPES[G.type].name} keeps the house tonight.</p><p>${G.known?'':'You never learned what it was. '}It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p><p class="small">${TIPS[G.type]} A closet with its door shut is a safe place to wait out a hunt, and it cannot follow you outside.</p>
-    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the title</button>')}</div>`,
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`,
   fail:()=>`<div class="scr"><h2>Case dropped</h2><p class="lede">You drove away. ${G.name} is still in there.</p><p>It was ${the(G.type)}. It wanted <b class="path">${NEEDS[G.need].want.toLowerCase()}</b>. ${NEEDS[G.need].how}</p>
-    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the title</button>')}</div>`,
+    ${hostOnly('<button class="btn" data-act="retry">Take another case</button><button class="btn ghost" data-act="title">Back to the truck</button>')}</div>`,
 };
 function screen(k){
   const o=$('ovl');
@@ -2404,27 +2423,44 @@ function screen(k){
   unlockPointer();o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
 }
-function enterHouse(){G.mode='play';screen(null);say(`${G.story&&!G.known?'The house on '+story().place:'The house of '+G.name}. The plan is on the whiteboard.`,'gold',8);} // no page before the case: it starts in the truck, and what needs explaining is on the truck's boards
-function toTitle(){G=newGame(pick(Object.keys(TYPES)),'title');screen('title');}
+function enterHouse(){G.mode='play';screen(null);say(G.lobby?(guest()?'You are in the truck. Your friend takes the case at the panel by the cab.':'The panel by the cab takes a case.'):`${G.story&&!G.known?'The house on '+story().place:'The house of '+G.name}. The plan is on the whiteboard.`,'gold',8);} // no page before the case: it starts in the truck, and what needs explaining is on the truck's boards
+// The designer, 2026-12-24, about the title page: "i wanna take all of this and build it into the truck on a panel, the truck can be closed until you
+// start off that panel. This way when i start the game i am immediately in the truck". So there is no title page. The game opens, and comes back
+// after a case, to the inside of the shut truck (G.lobby): the case is already chosen, the clock is stopped, and nobody can leave. The panel on the
+// wall behind the cab takes the case (takeCase): the back doors swing open and the job begins. Settings have a panel of their own.
+function toLobby(){
+  let ask='';try{ask=new URLSearchParams(location.search).get('case')||'';}catch(err){} // ?case=agnes in the address asks for a written case, for testing
+  G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(pick(TYPE_KEYS)); // the house decides which case it is, and a case that has a story tells it
+  G.lobby=true;for(const p of G.ps)p.a=0; // facing the cab, and the panel on its wall
+  enterHouse();
+}
+function takeCase(){
+  if(!G||!G.lobby||guest())return;
+  const was=!!G.gentle;G.gentle=!!OPT.gentle;if(G.gentle!==was)G.ent.cd+=G.gentle?25:-25;
+  G.lobby=false;G.swing=1.2;sfx.click(TRK.x+.4,TRK.y+2);enterHouse();
+}
 function pause(){G.mode='pause';screen('pause');}
 function toggleMute(){OPT.mute=!OPT.mute;if(A.m)A.m.gain.value=OPT.mute?0:.9;say(OPT.mute?'Sound off.':'Sound on.');}
+$('ovl').addEventListener('change',e=>{ // the settings panel: each one takes hold as you change it
+  const t=e.target;
+  if(t.id==='optGentle'){if(!guest()){OPT.gentle=t.checked;if(G&&!G.lobby)G.gentle=OPT.gentle;}}
+  else if(t.id==='optFlicker')OPT.flicker=t.value;
+  else if(t.id==='optSound'){if(!!OPT.mute===t.checked)toggleMute();}
+});
 $('ovl').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   ainit();
   const act=b.dataset.act,pi=+b.dataset.p||0;
-  if(guest()&&['case','retry','title','players','drop'].includes(act))return; // the host decides those
-  if(act==='players'){OPT.coop=b.dataset.n==='2';screen('title');const nb=$('ovl').querySelector(`[data-n="${b.dataset.n}"]`);if(nb)nb.focus({preventScroll:true});}
-  else if(act==='case'){
-    const gi=$('optGentle'),fi=$('optFlicker');if(gi)OPT.gentle=gi.checked;if(fi)OPT.flicker=fi.value;
-    let ask='';try{ask=new URLSearchParams(location.search).get('case')||'';}catch(err){} // ?case=agnes in the address asks for a written case, for testing
-    G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(pick(TYPE_KEYS));enterHouse(); // one start: the house decides which case it is, and a case that has a story tells it
-  }else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
+  if(guest()&&['case','retry','title','drop'].includes(act))return; // the host decides those
+  if(act==='case')takeCase();
+  else if(act==='sens'){if(typeof lookSpeed==='function')lookSpeed(+b.dataset.d>0?1.15:1/1.15);screen('truck');}
+  else if(act==='wide'){if(typeof widen==='function')widen(+b.dataset.d>0?.1:-.1);screen('truck');}
+  else if(act==='resume'||act==='closeNote'||act==='closeTruck'||act==='closeJournal'){G.mode='play';screen(null);}
   else if(act==='jtab')jtab(+b.dataset.t,true);
   else if(act==='sign'){const k=b.dataset.sign;if(guest())NET.acts.push(['sign',k]);G.ev[k]=G.ev[k]===0?1:G.ev[k]===1?-1:0;cache.journal='';screen('journal');}
   else if(act==='drop'){G.mode='fail';screen('fail');}
-  else if(act==='title')toTitle();
-  else if(act==='view'){OPT.view=b.dataset.v;screen('title');}
-  else if(act==='retry'){OPT.coop=G.coop&&!G.online;G=newGame(pick(TYPE_KEYS));enterHouse();} // a new house, and nobody knows what is in it
+  else if(act==='title')toLobby();
+  else if(act==='retry'){G=newGame(pick(TYPE_KEYS));enterHouse();} // a new house, and nobody knows what is in it
   else netClick(act);
 });
 $('ovl').addEventListener('change',e=>{if(e.target.id==='optGentle')OPT.gentle=e.target.checked;if(e.target.id==='optFlicker')OPT.flicker=e.target.value;});
@@ -2480,7 +2516,6 @@ addEventListener('keydown',e=>{
     case 'Digit1':case 'Digit2':case 'Digit3':G.ps[ME].sel=+code.slice(5)-1;break;
     case 'Space':useItem(ME);break;
     case 'KeyM':toggleMute();break;
-    case 'KeyV':toggleView();break;
     case 'BracketLeft':lookSpeed(.8);break;
     case 'BracketRight':lookSpeed(1.25);break;
     case 'Minus':widen(-.1);break;
@@ -2701,7 +2736,7 @@ function bedAt(b,x,y,vol,reach){ // keep a never-ending sound in its place: loud
 function ambience(){ // ten times a second: what reaches you of the yard, the truck, the fire and the house depends on where you stand
   if(!A.c||!A.drone||!G)return;
   const e=ears(),l=e.l,t=A.c.currentTime,out=l.some(p=>p.y>=21.6),inT=l.some(p=>tile(Math.floor(p.x),Math.floor(p.y))==='T');
-  const d=Math.min(...l.map(p=>Math.hypot(p.x-24.6,p.y-26.5))),hunting=huntOn()&&!atTitle(); // the engine idles under the cab
+  const d=Math.min(...l.map(p=>Math.hypot(p.x-25.6,p.y-26.5))),hunting=huntOn()&&!atTitle(); // the engine idles under the cab
   A.drone.g.gain.setTargetAtTime(out?clamp(1-(d-3)/7,0,1)*.05:0,t,.35);A.drone.lp.frequency.setTargetAtTime(inT?170:16000,t,.3);
   A.wind.g.gain.setTargetAtTime(out?(inT?.015:.06):.008,t,.6);A.wind.lp.frequency.setTargetAtTime(out&&!inT?16000:700,t,.5);
   AT.gust-=.1;if(AT.gust<=0){AT.gust=rand(2.5,7);A.gust.g.gain.setTargetAtTime(out&&!inT?rand(0,.07):rand(0,.006),t,rand(.8,2));}
@@ -2755,12 +2790,12 @@ Object.assign(SCREENS,{
   online:()=>`<div class="scr"><h2>Host a case</h2>
     ${NET.code?`<p class="kicker">Your room code</p><p class="code">${NET.code}</p><p>Your friend opens the game, picks <b>Join a friend</b> and types this code. You are Player 1 and speak the farewell. Your friend is Player 2.</p>`:''}
     <p class="${NET.code?'small':'lede'}">${NET.status||'Waiting for your friend...'}</p>
-    ${NET.code?'<p class="small">The house lives on your computer, so keep the game open while you play.</p><button class="btn" data-act="netPlay">Go on while you wait</button><button class="btn ghost" data-act="copyCode">Copy the code</button>':''}<button class="btn ghost" data-act="netBack">Cancel</button></div>`,
+    ${NET.code?'<p class="small">The house lives on your computer, so keep the game open while you play.</p><button class="btn" data-act="netPlay">Back to the truck while you wait</button><button class="btn ghost" data-act="copyCode">Copy the code</button>':''}<button class="btn ghost" data-act="netBack">Cancel</button></div>`,
   join:()=>`<div class="scr"><h2>Join a friend</h2><p class="lede">Type the room code your friend gave you.</p>
     <p><input id="joinCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" value="${NET.typed}"></p>
     <p class="small">${NET.status}</p>
     <button class="btn" data-act="joinGo">Join</button><button class="btn ghost" data-act="netBack">Back</button></div>`,
-  wait:()=>`<div class="scr"><h2>Connected</h2><p class="lede">You are Player 2. The case starts when your friend takes it.</p>
+  wait:()=>`<div class="scr"><h2>Connected</h2><p class="lede">You are Player 2. You will be in your friend's truck in a moment.</p>
     <p>You play on your own screen with the Player 1 controls: W A S D, the mouse and <kbd>E</kbd>.</p>
     <button class="btn ghost" data-act="netBack">Leave</button></div>`,
 });
@@ -2772,8 +2807,8 @@ function netClick(act){
   if(act==='host')hostOnline();
   else if(act==='join'){netClose();G.mode='join';netStatus('');}
   else if(act==='joinGo'){if(NET.typed.length!==5)netStatus('The code is five letters.');else joinOnline(NET.typed);}
-  else if(act==='netBack'){netClose();toTitle();}
-  else if(act==='netPlay'){G.mode='title';screen('title');}
+  else if(act==='netBack'){netClose();toLobby();}
+  else if(act==='netPlay'){G.mode='play';screen(null);}
   else if(act==='copyCode'){try{navigator.clipboard.writeText(NET.code).then(()=>netStatus('Copied. Waiting for your friend...'),()=>{});}catch(err){}}
 }
 $('ovl').addEventListener('input',e=>{if(e.target.id==='joinCode')NET.typed=e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);});
@@ -2835,8 +2870,8 @@ function netUp(link){
   Object.assign(NET,{link,on:true,live:false,in:null,q:[],acts:[],snd:[],loc:[],rp:null,tp:0,ph:'',acc:0,tg:null,rxAt:performance.now()});
   if(!NET.host){ME=1;G.mode='wait';screen('wait');return;}
   ME=0;
-  if(atTitle()){G.mode='title';screen('title');return;}
-  const back=G.coop; // they walked in on a case already under way
+  if(atTitle()){G.mode='play';screen(null);} // you were reading the room code: back into the truck, where your friend now is
+  const back=G.coop; // they walked in on a case already under way, or into the shut truck before one
   if(!G.coop){G.coop=true;G.ps.push(mkPlayer(1,21.5,27));}
   G.online=true;say(back?'Your friend is back.':'Your friend has joined. They are in the truck.','gold',6);
 }
@@ -2844,7 +2879,7 @@ function netDown(){
   if(!NET.on)return;
   const hosting=NET.host;NET.on=false;NET.link=null;NET.live=false;
   if(hosting){if(atTitle())screen(G.mode);else say('Your friend lost the connection. They can join again with the same code.','danger',8);return;}
-  netClose();toTitle();G.mode='join';netStatus('The connection to your friend was lost. You can join again with the same code.');
+  netClose();toLobby();G.mode='join';netStatus('The connection to your friend was lost. You can join again with the same code.');
 }
 function netClose(){
   const l=NET.link,p=NET.peer;
@@ -2981,7 +3016,7 @@ const ARTK=['metal','tread','plywood','asphalt','paving','siding','planks','roof
 const EYE=2.2,WH=3.7,DOORH=2.8,TRUCKH=3.3,FOVY=62*Math.PI/180,NPL=12,VS=13;
 const CAM={pitch:0,locked:false,drag:false,escAt:0,lostAt:0,blurAt:-1e9,lockErr:0,push:0,scale:Math.min(DPR,1.5),scale0:Math.min(DPR,1.5),ft:16,slow:0,quick:0,ups:0,lastNow:0,
   x:0,y:EYE,z:0,fx:1,fy:0,fz:0,hx:1,hz:0,rx:0,rz:1,ux:0,uy:1,uz:0,vp:new Float32Array(16)};
-if(OPT.view!=='2d')OPT.view='3d';
+OPT.view=/[?&]view=2d(&|$)/.test(location.search)?'2d':'3d'; // first person is the game now (the designer, 2026-12-24: "lets also remove overhead as an option"). The overhead drawing is kept only as a test aid: add ?view=2d to the address
 if(!(OPT.sens>0))OPT.sens=1;
 let gl=null,R3=null;
 // HS: how many times wider than its map the house is drawn in first person (the designer, 2026-12-22: "everything is so narrow ... i'd expand the
@@ -3585,13 +3620,13 @@ function furn3(S,c,x0,z0,x1,z1,tiles){ // furniture: wood, cloth and brick are p
 }
 function buildTruck(S){ // the truck you walk into from the back: a rack of shelves on your left, the whiteboard and the map on your right, the cab ahead
   // The designer, 2026-12-23: "making the truck taller and wider". Inside it is two tiles across now (it was one) and TRUCKH high (it was 2.55).
-  const F=S.flat,M=S.metal,KM=1.6,mt=h=>tintOf(h,1.67),body=mt('#2c3a4a'),inner=mt('#5d6872'),dark=mt('#2a3540'),shelf=mt('#69757f'),x0=24,x1=28,xc=29,zr=22.42,zs=24.97,HT=TRUCKH,RT=TRUCKH+.25;
+  const F=S.flat,M=S.metal,KM=1.6,mt=h=>tintOf(h,1.67),body=mt('#2c3a4a'),inner=mt('#5d6872'),dark=mt('#2a3540'),shelf=mt('#69757f'),x0=24,x1=29,xc=30,zr=22.42,zs=24.97,HT=TRUCKH,RT=TRUCKH+.25;
   const glass=C3('#0a0f15'),red=C3('#ff3a2a'),fit=Math.min(1,HS/1.5); // fit: drawn narrower than 150%, the boards and crates shrink with the truck instead of running into each other
   // outside. The truck stands free at the kerb now (the designer, 2026-12-24: "the truck itself is a box right now, we need to make it an actual truck and
   // not jus a box attached to a fense and the house"): a box body with ribbed sides, a flat-nosed cab in front of it, four wheels in their arches, lamps
   // and markers. The skin of the box stops a hand above the road: below it is the dark under the truck, and the wheels stand in front of that.
-  // It is built where it first stood (x 24 to 29.55, z 22 to 25); buildWorld then moves every corner of it to where the map has it (TDX, TDZ).
-  const SK=.2,CH=2.55,cz0=22.2,cz1=24.8,cx1=29.55,cab=C3('#2c3d50'),under=C3('#0b0c0f'),rib=C3('#1c2733'),amber=C3('#f2a23a');
+  // It is built where it first stood (x 24 to 30.55, z 22 to 25: one tile longer since 2026-12-24, for the case panel and the settings board); buildWorld then moves every corner of it to where the map has it (TDX, TDZ).
+  const SK=.2,CH=2.55,cz0=22.2,cz1=24.8,cx1=30.55,cab=C3('#2c3d50'),under=C3('#0b0c0f'),rib=C3('#1c2733'),amber=C3('#f2a23a');
   txz(M,22,x0,x1,SK,RT,-1,body,KM);txz(M,25,x0,x1,SK,RT,1,body,KM);txy(M,RT,x0,22,x1,25,1,body,KM);                // the two sides of the box and its roof
   txx(M,x1,22,25,CH,RT,1,body,KM);txx(M,x1,22,cz0,SK,CH,1,body,KM);txx(M,x1,cz1,25,SK,CH,1,body,KM);              // its front: over the cab, and the strips either side of it
   for(const [z,n] of [[22,-1],[25,1]]){
@@ -3634,17 +3669,12 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
     for(const zz of [22.85,23.5,24.15])box(F,top-.07,CH,zz-.05,top,CH+.045,zz+.05,amber,{e:.6});                   // three markers on the cab roof
   }
   txx(M,x0,22,23,0,RT,-1,body,KM);txx(M,x0,23,25,HT,RT,-1,body,KM);                                            // the back: the panel beside the doorway, the header over it
-  tbox(M,x0-.08,.1,22.05,x0-.01,RT-.1,22.95,body,KM);                                                          // one back door folded flat against the panel,
-  tbox(M,x0-.97,.1,24.9,x0-.01,RT-.1,24.965,body,KM);                                                          // the other swung wide, along the fence
   { // the back, as you walk up to it: round red lamps and a plate over the doorway, amber markers along the roof edge, ribs and hinges on both doors
     const dk=C3('#1e2832'),ch=C3('#8d9299');
     for(const zz of [23.22,24.78]){const m=mk(F,x0,HT+.125,zz,Math.PI/2);m.rod([0,0,0],[0,0,.03],.085,.085,ch,{n:12,caps:0});m.rod([0,0,.012],[0,0,.036],.07,.06,red,{n:12,caps:1,e:1});}
     box(F,x0-.014,HT+.05,23.8,x0,HT+.2,24.2,C3('#d2ccb2'));box(F,x0-.018,HT+.1,23.86,x0-.014,HT+.15,24.14,C3('#2a2c30'));
     for(const zz of [23.6,24,24.4])box(F,x0-.02,RT-.09,zz-.035,x0,RT-.04,zz+.035,C3('#f2a23a'),{e:.6});
-    for(const y of [.55,1.55,2.75]){box(F,x0-.096,y,22.08,x0-.08,y+.05,22.92,dk);box(F,x0-.95,y,24.884,x0-.03,y+.05,24.9,dk);}
-    for(const y of [.5,1.7,2.9]){box(F,x0-.1,y,22.04,x0-.07,y+.12,22.09,ch);box(F,x0-.07,y,24.87,x0-.01,y+.12,24.9,ch);}
   }
-  box(F,x0-.1,1.2,22.42,x0-.08,1.3,22.58,C3('#15191e'));                                                       // the handle of the folded door
   box(F,x0-.2,0,23,x0,.09,25,C3('#15191e'),{bot:false});                                                       // the step at the back,
   for(let i=0;i<8;i++)Q(F,x0+.005,.002,23+i*.25,x0+.1,.002,23+i*.25,x0+.1,.002,23.125+i*.25,x0+.005,.002,23.125+i*.25,0,1,0,C3('#c9a227')); // and the yellow marks along the sill
   // inside
@@ -3657,7 +3687,7 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
   tbox(M,x0,0,zr,x1,.15,22.988,dark,KM);
   const SH=[.85,1.5,2.15,2.8];
   for(const y of SH)tbox(M,x0,y-.06,zr,x1,y,22.992,shelf,KM,{bot:true});
-  for(const x of [x0+.02,26-.03,x1-.08])tbox(M,x,0,22.94,x+.06,HT,23,shelf,KM);                                 // the uprights of the rack
+  for(const x of [x0+.02,26-.03,28-.03,x1-.08])tbox(M,x,0,22.94,x+.06,HT,23,shelf,KM);                                 // the uprights of the rack
   if(S.ply){ // the lower walls are lined with scuffed plywood (art/surfaces/plywood.jpg)
     const pc=[1.05,1.02,.96];txz(S.ply,zs-.012,x0,x1,0,.95,-1,pc,1.5);txx(S.ply,x1-.012,23,25,0,.95,-1,pc,1.5);
     box(F,x0,.95,zs-.03,x1,1,zs,C3('#3c444c'));box(F,x1-.03,.95,23,x1,1,zs,C3('#3c444c'));
@@ -3675,6 +3705,7 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
     };
     cr(24.2,.15,.9,.55,.7,pine);cr(25.0,.15,.7,.4,.62,dkw);cr(26.2,.15,1.1,.5,.7,pine);cr(27.15,.15,.8,.62,.6,dkw);
     cr(24.15,SH[2],.75,.42,.6,card);cr(24.75,SH[2],.55,.3,.5,card);cr(26.15,SH[2],.9,.48,.62,card);cr(27.2,SH[2],.6,.36,.5,pine);
+    cr(28.14,.15,.74,.5,.66,dkw);cr(28.1,SH[0],.76,.4,.6,card);cr(28.22,SH[1],.6,.34,.5,pine);cr(28.12,SH[2],.8,.4,.6,pine);cr(28.2,SH[3],.7,.3,.56,card); // the fifth bay, nearest the cab: stores only
     cr(24.3,SH[3],1.0,.36,.6,pine);cr(25.3,SH[3],.6,.3,.5,card);cr(26.3,SH[3],.7,.38,.6,card);cr(27.1,SH[3],.9,.3,.6,dkw);
     const tb=mk(F,25.55,SH[2],22.74,.1);tb.box(-.3,0,-.13,.3,.2,.13,MC.red);tb.box(-.31,.2,-.14,.31,.235,.14,MC.redD);tb.rod([-.12,.235,0],[-.12,.3,0],.012,.012,MC.sil,{n:5,caps:0});tb.rod([.12,.235,0],[.12,.3,0],.012,.012,MC.sil,{n:5,caps:0});tb.rod([-.13,.3,0],[.13,.3,0],.014,.014,MC.dk,{n:6});
     const co=mk(F,25.72,.15,22.72,0);for(let i=0;i<5;i++)co.tube(0,0,i*.035,i*.035+.04,.2-(i%2)*.012,.2-(i%2)*.012,C3('#22252b'),{n:14,caps:1});co.tube(0,0,0,.2,.11,.11,C3('#101114'),{n:10,caps:1});
@@ -3688,7 +3719,7 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
   for(const [dx,c] of [[-.3,'#b3261e'],[-.1,'#1c2430'],[.12,'#2c8a4a']])mk(F,25.1+dx*fit/HS,by0-.06,zs-.035,0).rod([-.07,.012,0],[.07,.012,0],.012,.012,C3(c),{n:5});
   // Each thing in the truck is its own thing to walk up to, with a plate that says what it is (the designer, 2026-12-24: "something clear that is the
   // map, the plan and an explanation of the gear.. they can be various boards"). The plates are one picture, four rows (paintPlates).
-  const pw=.44*fit/HS,ph=.14*fit,row=i=>[i/4+.004,(i+1)/4-.004],py=by1+.1;
+  const pw=.44*fit/HS,ph=.14*fit,row=i=>[i/6+.003,(i+1)/6-.003],py=by1+.1;
   {const [va,vb]=row(0),y=2.0,z=23.012;Q(S.plate,26-pw,y,z,26+pw,y,z,26+pw,y+ph,z,26-pw,y+ph,z,0,0,1,WHITE,1,.3,0,vb,1,va);box(F,26-pw,y,23,26+pw,y+ph,z-.002,C3('#2a2c30'));}             // on the rack, at eye height
   for(const [i,cx] of [[1,25.1],[2,26.925]]){const [va,vb]=row(i);Q(S.plate,cx+pw,py,zz,cx-pw,py,zz,cx-pw,py+ph,zz,cx+pw,py+ph,zz,0,0,-1,WHITE,1,.3,0,vb,1,va);}                             // over the whiteboard and the map
   { // "a button on the truck that leaves the mission ... a big red button like Drop the case": on the wall behind the cab, under its little window
@@ -3701,6 +3732,21 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
     m.rod([0,0,.075],[0,0,.11],.115,.115,bk,{n:18,caps:0});
     m.rod([0,0,.105],[0,0,.15],.15,.135,C3('#d3261c'),{n:20,caps:1,e:.3});
     m.rod([0,0,.15],[0,0,.165],.135,.09,C3('#e2382c'),{n:20,caps:1,e:.3});
+  }
+  { // The case panel, on the wall behind the cab beside the red button: where a case is taken and a friend brought in (the designer, 2026-12-24:
+    // "i wanna take all of this and build it into the truck on a panel"). Its face is a picture that is repainted as things change (paintCase).
+    const cz=24.42,hw=.62*fit/HS,y0=1.2,y1=2.3,fx=x1-.052,[va,vb]=row(5);
+    box(F,x1-.05,y0-.05,cz-hw-.05/HS,x1,y1+.05,cz+hw+.05/HS,C3('#2a2018'));
+    Q(S.caseb,fx,y0,cz-hw,fx,y0,cz+hw,fx,y1,cz+hw,fx,y1,cz-hw,-1,0,0,WHITE,1,.35,0,1,1,0);
+    Q(S.plate,x1-.012,y1+.1,cz-pw,x1-.012,y1+.1,cz+pw,x1-.012,y1+.1+ph,cz+pw,x1-.012,y1+.1+ph,cz-pw,-1,0,0,WHITE,1,.3,0,vb,1,va);
+    AIMS.push({id:'case',b:[x1-.09+TDX,y0,cz-hw+TDZ,x1+TDX,y1,cz+hw+TDZ],reach:2.9});
+  }
+  { // The settings board, at the cab end of the wall with the whiteboard and the map ("a general settings panel and not on the same panel as starting a game").
+    const cx=28.36,hw=.6*fit/HS,y0=1.25,y1=2.25,[va,vb]=row(4);
+    wq(F,cx,zs-.008,0,-1,y0-.05,y1+.05,2*hw+.1/HS,C3('#2a2c30'));
+    Q(S.setb,cx+hw,y0,zz,cx-hw,y0,zz,cx-hw,y1,zz,cx+hw,y1,zz,0,0,-1,WHITE,1,.35,0,1,1,0);
+    Q(S.plate,cx+pw,y1+.1,zz,cx-pw,y1+.1,zz,cx-pw,y1+.1+ph,zz,cx+pw,y1+.1+ph,zz,0,0,-1,WHITE,1,.3,0,vb,1,va);
+    AIMS.push({id:'set',b:[cx-hw+TDX,y0,zz-.03+TDZ,cx+hw+TDX,y1,zz+TDZ],reach:2.9});
   }
 }
 // Real grass (the designer, 2026-12-23: "making the grass real"): every blade is its own little shape, growing in tufts, taller along the fence
@@ -3757,8 +3803,6 @@ function dress(S){
     };
     for(const [x,z,sd,k,wd,along,y0] of PAINT){const [px,pz,nx,nz]=wallSpot(x,z,sd,.03);hang(px+nz*along,pz-nx*along,nx,nz,k,wd,y0);}
     hang(22,11.45,0,1,'moor',1.6,2.3);                                                    // the house itself, over the mantel
-    const [u0,v0,u1,v1]=duv('pinboard'),w=Math.min(.675/HS,.56),ph=1.25+2*w*HS; // it stays square, and clear of the cab window and the far wall, at any width                                        // the truck: cuttings and photographs from other jobs, pinned up behind the cab
-    {const bx=27.975+TDX,bz=24.36+TDZ;Q(D,bx,1.25,bz-w,bx,1.25,bz+w,bx,ph,bz+w,bx,ph,bz-w,-1,0,0,[1.25,1.25,1.25],1,.2,u0,v1,u1,v0);}
   }
   if(HAVE('curtain')){ // curtains drawn back at every window, each room's own colour, on a wooden pole
     const CURT={kitchen:[1.3,1.16,.9],living:[1.15,.38,.34],parlor:[.4,.62,.48]};
@@ -3812,16 +3856,36 @@ function dress(S){
   }
   {const m=mk(F,1.5,1.2,12.5);for(const dx of [-.22,.22])for(const dz of [-.22,.22]){m.tube(dx,dz,0,.012,.13,.13,C3('#17181a'),{n:12,caps:1});m.tube(dx,dz,.012,.016,.07,.07,C3('#2c2d30'),{n:10,caps:1});}} // the range: four black rings
 }
-const BOARD=cnv(512,392),TMAP=cnv(PLW*PLK,PLH*PLK),PLATES=cnv(512,384),PLATET=['GEAR','THE PLAN','THE MAP','DROP THE CASE'];
+const BOARD=cnv(512,392),TMAP=cnv(PLW*PLK,PLH*PLK),PLATES=cnv(512,576),PLATET=['GEAR','THE PLAN','THE MAP','DROP THE CASE','SETTINGS','THE CASE'],CASEB=cnv(512,454),SETB=cnv(512,426);
 function paintPlates(){ // enamel plates, screwed on: cream with dark letters, and a red one for the button
   const m=PLATES.getContext('2d'),f='"Special Elite","Courier New",monospace';
   PLATET.forEach((s,i)=>{
-    const y=i*96,red=i===3;
+    const y=i*96,red=i===3;if(i===0)m.clearRect(0,0,512,576);
     m.fillStyle=red?'#a3201a':'#e6dec6';m.fillRect(0,y,512,96);
     m.strokeStyle=red?'#f6ecd9':'#2a2520';m.lineWidth=5;m.strokeRect(10,y+10,492,76);
     m.fillStyle=red?'#fff6e6':'#221d18';m.font=`400 ${red?50:58}px ${f}`;m.textAlign='center';m.textBaseline='middle';m.fillText(s,256,y+52);
     m.fillStyle=red?'#5a100c':'#6a655c';for(const sx of [28,484]){m.beginPath();m.arc(sx,y+48,6,0,6.3);m.fill();}
   });
+}
+function paintCase(){ // the case panel: the firm's name, what the job is, and the one thing to do here
+  const m=CASEB.getContext('2d'),f='"IM Fell English SC","IM Fell English",Georgia,serif',lobby=!!G&&!!G.lobby&&!atTitle(),mine=lobby&&!guest();
+  m.fillStyle='#14161d';m.fillRect(0,0,512,454);m.strokeStyle='#6a5430';m.lineWidth=6;m.strokeRect(9,9,494,436);
+  m.textAlign='center';m.textBaseline='middle';m.fillStyle='#f2b347';m.font=`400 66px ${f}`;m.fillText('Last Rites',256,74);
+  m.fillStyle='#b9b3a4';m.font='italic 23px "IM Fell English",Georgia,serif';m.fillText('Something haunts the house. Find out',256,128);m.fillText('what it is. Then find out what it wants.',256,157);
+  m.fillStyle=mine?'#f2b347':'#2a2d38';m.beginPath();if(m.roundRect)m.roundRect(62,200,388,100,14);else m.rect(62,200,388,100);m.fill();
+  m.fillStyle=mine?'#1a1206':'#9a968a';m.font=`400 ${mine?46:36}px ${f}`;m.fillText(mine?'Take the case':lobby?'Your friend takes the case':'A case is open',256,252);
+  m.fillStyle='#8fd0ff';m.font='600 22px Inter,system-ui,sans-serif';m.fillText(NET.on?'A friend is in the truck with you':NET.code?`Room ${NET.code} is open`:lobby?'Host online  \u00b7  Join a friend':'',256,346);
+  m.fillStyle='#7a766a';m.font='500 20px Inter,system-ui,sans-serif';m.fillText('Press E to use this panel',256,408);
+}
+function paintSet(){ // the settings board: what each one is set to just now
+  const m=SETB.getContext('2d'),up=v=>v[0].toUpperCase()+v.slice(1);
+  m.fillStyle='#23262e';m.fillRect(0,0,512,426);m.strokeStyle='#4a4f5c';m.lineWidth=6;m.strokeRect(9,9,494,408);m.textBaseline='middle';
+  [['Pace',OPT.gentle?'Gentle':'Usual'],['Flicker',up(OPT.flicker||'full')],['Sound',OPT.mute?'Off':'On'],['Look speed',Math.round(OPT.sens*100)+'%'],['House drawn',Math.round(HS*100)+'% wide']].forEach(([a,b],i)=>{
+    const y=60+i*64;m.fillStyle='#161820';m.fillRect(30,y-25,452,50);
+    m.textAlign='left';m.fillStyle='#b9b3a4';m.font='500 26px Inter,system-ui,sans-serif';m.fillText(a,48,y);
+    m.textAlign='right';m.fillStyle='#f2b347';m.font='600 27px Inter,system-ui,sans-serif';m.fillText(b,464,y);
+  });
+  m.textAlign='center';m.fillStyle='#7a766a';m.font='500 20px Inter,system-ui,sans-serif';m.fillText('Press E to change these',256,392);
 }
 function plateTex(){paintPlates();if(!R3)return;gl.bindTexture(gl.TEXTURE_2D,R3.TX.plate);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,PLATES);gl.generateMipmap(gl.TEXTURE_2D);}
 function paintBoard(){ // the whiteboard: the steps of the plan, ticked off, with the one to do now marked
@@ -3852,10 +3916,12 @@ function truckTex(now){ // repaint the two boards about once a second while anyo
   if(now-R3.boardAt<1000)return;R3.boardAt=now;
   const me=G&&G.ps&&!atTitle()?G.ps[ME]||G.ps[0]:null;
   if(me&&me.y<FY-1)return; // from the garden and the house the boards cannot be seen: they are painted when you are back at the street (painting and sending them costs a frame or two)
+  const up=(t,c)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);};
+  const pk=[G&&G.lobby&&!atTitle()?1:0,guest()?1:0,NET.on?1:0,NET.code,OPT.gentle?1:0,OPT.flicker,OPT.mute?1:0,OPT.sens,HS,planFonts].join(); // the case panel and the settings board: painted when what they say changes
+  if(pk!==R3.panelKey){R3.panelKey=pk;paintCase();paintSet();up(R3.TX.caseb,CASEB);up(R3.TX.setb,SETB);}
   const st=G&&!atTitle()?coach():[],key=st.map(x=>x.t.length+(x.done?'+':'-')).join('')+(G&&G.briefed?'B':'')+(G&&G.ps?G.ps.map(q=>Math.round(q.x*2)+','+Math.round(q.y*2)).join(';'):'')+(plan(),planKey);
   if(key===R3.boardKey)return;R3.boardKey=key;
-  paintBoard();paintTMap();
-  for(const [t,c] of [[R3.TX.board,BOARD],[R3.TX.tmap,TMAP]]){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);}
+  paintBoard();paintTMap();up(R3.TX.board,BOARD);up(R3.TX.tmap,TMAP);
 }
 /* ---------- the street ---------- */
 // The designer, 2026-12-24: "we built this huge fence around the yard and house so nothing can be seen outside of it.. i dont think thats very
@@ -3992,7 +4058,7 @@ function buildStreet(S){
   }
 }
 function buildWorld(){
-  const S={map:mkB(80),wall:mkB(700),wood:mkB(200),side:mkB(60),stone:mkB(2),board:mkB(2),tmap:mkB(2),plate:mkB(8),flat:mkB(3000),fwood:mkB(60),ftile:mkB(8),fcarp:mkB(40),ceil:mkB(4),furn:mkB(500),fab:mkB(60),brick:mkB(40),items:mkB(24),
+  const S={map:mkB(80),wall:mkB(700),wood:mkB(200),side:mkB(60),stone:mkB(2),board:mkB(2),tmap:mkB(2),caseb:mkB(2),setb:mkB(2),plate:mkB(12),flat:mkB(3000),fwood:mkB(60),ftile:mkB(8),fcarp:mkB(40),ceil:mkB(4),furn:mkB(500),fab:mkB(60),brick:mkB(40),items:mkB(24),
     metal:mkB(160),tread:mkB(8),grass:mkB(120),gravel:mkB(16),road:mkB(60),pave:mkB(80),hedge:mkB(80),roof:mkB(4),enamel:mkB(40),books:mkB(8),ply:mkB(8),blades:mkB(36000),
     wfloral:mkB(120),wstripe:mkB(120),wwillow:mkB(120),wstudy:mkB(120),wtile:mkB(200),rugs:mkB(8),decor:mkB(80),curtain:mkB(24),tufted:mkB(30),cut:mkB(100)};
   const WB=r=>S[r&&WALLB[r.id]||'wall']; // the list a room's wall faces go into
@@ -4203,7 +4269,7 @@ function init3D(){
     const one=cnv(1,1),o2=one.getContext('2d');o2.fillStyle='#fff';o2.fillRect(0,0,1,1);
     const flat=h=>{const k=cnv(2,2),m=k.getContext('2d');m.fillStyle=h;m.fillRect(0,0,2,2);return k;}; // a plain colour, until the real picture has loaded
     const TX={white:tex(one),map:tex(mapCv,{near:1}),metal:tex(flat('#9a9a9a'),{rep:1}),tread:tex(flat('#55585c'),{rep:1}),grass:tex(flat('#27331f'),{rep:1}),gravel:tex(flat('#5d574e'),{rep:1}),road:tex(flat('#333438'),{rep:1}),pave:tex(flat('#6c6a64'),{rep:1}),hedge:tex(flat('#2a4020'),{rep:1}),roof:tex(flat('#3b3d44'),{rep:1}),enamel:tex(flat('#d2d3d1'),{rep:1}),books:tex(flat('#4a3226'),{rep:'x'}),ply:tex(flat('#a58d68'),{rep:1}),wall:tex(wallCanvas(),{rep:'x'}),wfloral:tex(wallCanvas(),{rep:'x'}),wstripe:tex(wallCanvas(),{rep:'x'}),wwillow:tex(wallCanvas(),{rep:'x'}),wstudy:tex(wallCanvas(),{rep:'x'}),wtile:tex(wallCanvas(),{rep:'x'}),
-      rugs:tex(flat('#3a2420')),decor:tex(flat('#2a2018')),curtain:tex(flat('#666666'),{rep:'x'}),tufted:tex(flat('#666666'),{rep:1}),wood:tex(woodCanvas(),{rep:1}),side:tex(sidingCanvas(),{rep:1}),atlas:tex(ATLAS=atlasCanvas()),fwood:tex(flat('#2e2219'),{rep:1}),ftile:tex(flat('#b4b4b4'),{rep:1}),fcarp:tex(flat('#c2c2c2'),{rep:1}),ceil:tex(flat('#8d8678'),{rep:1}),furn:tex(flat('#9a8a78'),{rep:1}),fab:tex(flat('#b8b8b8'),{rep:1}),brick:tex(flat('#5a3026'),{rep:1}),door:tex(flat('#9a8a78')),stone:(paintStone(null),tex(STONE)),board:(paintBoard(),tex(BOARD)),tmap:(paintTMap(),tex(TMAP)),plate:(paintPlates(),tex(PLATES))};
+      rugs:tex(flat('#3a2420')),decor:tex(flat('#2a2018')),curtain:tex(flat('#666666'),{rep:'x'}),tufted:tex(flat('#666666'),{rep:1}),wood:tex(woodCanvas(),{rep:1}),side:tex(sidingCanvas(),{rep:1}),atlas:tex(ATLAS=atlasCanvas()),fwood:tex(flat('#2e2219'),{rep:1}),ftile:tex(flat('#b4b4b4'),{rep:1}),fcarp:tex(flat('#c2c2c2'),{rep:1}),ceil:tex(flat('#8d8678'),{rep:1}),furn:tex(flat('#9a8a78'),{rep:1}),fab:tex(flat('#b8b8b8'),{rep:1}),brick:tex(flat('#5a3026'),{rep:1}),door:tex(flat('#9a8a78')),stone:(paintStone(null),tex(STONE)),board:(paintBoard(),tex(BOARD)),tmap:(paintTMap(),tex(TMAP)),plate:(paintPlates(),tex(PLATES)),caseb:(paintCase(),tex(CASEB)),setb:(paintSet(),tex(SETB))};
     const grid=new Uint8Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)grid[x+y*MW]=MAP[y][x]==='#'||MAP[y][x]==='V'?255:0; // walls, and the truck's rack and cab: light stops at them
     const gt=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gt);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
@@ -4223,7 +4289,7 @@ function init3D(){
     R3={c,U,TX,S,D,mesh,stoneKey:'',grid,gk:'',boardAt:0,boardKey:'',sw:1,lawn:1,fixKey:null,gpu:''};
     try{const di=gl.getExtension('WEBGL_debug_renderer_info');R3.gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \(([^,]*, )?/,'').replace(/ \(0x[0-9A-Fa-f]+\).*$| Direct3D.*$|, D3D.*$/,''):'';}catch(err){}
     loadArt();
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R3)R3.stoneKey=null;}); // cut the letters again once the proper font has arrived
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R3){R3.stoneKey=null;R3.panelKey=null;R3.boardAt=0;}}); // cut the letters again once the proper font has arrived
     try{document.fonts.load('40px "Special Elite"').then(plateTex,()=>{});}catch(err){}
   }catch(err){console.error('The 3D view could not start',err);R3=null;}
 }
@@ -4421,11 +4487,21 @@ function scene3D(now){
       if(shut)leaf(x+.46,z+.03,x+.54,z+.97,z+.85);else leaf(x+.04,z+.03,x+.96,z+.11,x+.85);
     }
   });
+  { // The truck's two back doors. They are shut until a case is taken at the panel ("the truck can be closed until you start off that panel"), then
+    // swing open: the near one folds back flat against the truck, the far one stands out along the road side.
+    const o=g.lobby&&!title?0:1-clamp((g.swing||0)/1.2,0,1),e=o*o*(3-2*o),col=[.31,.37,.44],rb=[.2,.25,.31],hn=C3('#8d9299');
+    for(const [hz,a] of [[TRK.y+.99,Math.PI/2+e*Math.PI],[TRK.y+3.01,-Math.PI/2-e*Math.PI/2]]){ // shut, the two meet in the middle and close the doorway to its edges
+      const m=mk(F,TRK.x-.022,0,hz,a),L=HS*1.01;
+      m.box(0,.02,-.03,L,TRUCKH+.02,.03,col);
+      for(const y of [.55,1.55,2.75])m.box(.05,y,-.045,L-.05,y+.05,.045,rb);
+      m.box(L-.22,1.15,-.06,L-.14,1.45,.06,hn);
+    }
+  }
   let torch=0; // your torch falters when it is hunting, or close
   if(!title&&p.light&&!p.down&&!p.hidden){torch=1;if(f&&(hunting||(g.ent.state!=='gone'&&dist(g.ent,p)<3.5)))torch=flickOn(now*1.7+5)?1:1-.9*f;}
   if(!title&&!p.down&&!p.hidden&&holding(p,'lantern'))pl(CAM.x+CAM.hx*.3,1.7,CAM.z+CAM.hz*.3,4.6,.42,.9,.95,1);
   const ff=.75+.1*Math.sin(now*.011)+.06*Math.sin(now*.037);
-  pl(22,.7,11.8,6,1.8*ff,.76*ff,.25*ff,1);pl(26+TDX,TRUCKH-.55,24+TDZ,5.8,1.3,1.02,.72,1); // the fire, and the light inside the truck (its own walls stop it)
+  pl(22,.7,11.8,6,1.8*ff,.76*ff,.25*ff,1);pl(26.5+TDX,TRUCKH-.55,24+TDZ,6.2,1.3,1.02,.72,1); // the fire, and the light inside the truck (its own walls stop it)
   for(let i=0;i<5;i++){const h=.32+.16*Math.sin(now*.012+i*1.7)+.1*Math.sin(now*.031+i);spr(AD,'flame',21.42+i*.29,.14+h/2,11.42,.3,h,i%2?[1,.5,.16]:[1,.72,.3],1,1,true);}
   spr(AD,'glow',22,.5,11.5,2.2,1.6,[1,.42,.15],.3*ff,1,true);
   const lit=g.candles.filter(c=>c.lit).map(c=>[Math.hypot(c.x-CAM.x,c.y-CAM.z),c]).sort((a,b)=>a[0]-b[0]).slice(0,6);
@@ -4575,7 +4651,7 @@ function render3D(now){
     gl.bindTexture(gl.TEXTURE_2D,t);gl.drawArrays(gl.TRIANGLES,0,B.n/VS);
   };
   gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(U.uAdd,0);
-  draw(S.metal,TX.metal);draw(S.tread,TX.tread);draw(S.grass,TX.grass);draw(S.gravel,TX.gravel);draw(S.road,TX.road);draw(S.pave,TX.pave);draw(S.hedge,TX.hedge);draw(S.roof,TX.roof);draw(S.enamel,TX.enamel);draw(S.books,TX.books);draw(S.fwood,TX.fwood);draw(S.ftile,TX.ftile);draw(S.fcarp,TX.fcarp);draw(S.ceil,TX.ceil);draw(S.map,TX.map);draw(S.wall,TX.wall);draw(S.wfloral,TX.wfloral);draw(S.wstripe,TX.wstripe);draw(S.wwillow,TX.wwillow);draw(S.wstudy,TX.wstudy);draw(S.wtile,TX.wtile);draw(S.rugs,TX.rugs);draw(S.decor,TX.decor);draw(S.curtain,TX.curtain);draw(S.tufted,TX.tufted);draw(S.wood,TX.wood);draw(S.side,TX.side);draw(S.stone,TX.stone);draw(S.board,TX.board);draw(S.tmap,TX.tmap);draw(S.plate,TX.plate);draw(S.furn,TX.furn);draw(S.fab,TX.fab);draw(S.brick,TX.brick);draw(S.ply,TX.ply);gl.uniform1f(U.uCut,.5);draw(S.cut,TX.atlas);gl.uniform1f(U.uCut,0);draw(S.flat,TX.white);draw(D.fix,TX.white,D.fix.dirty);D.fix.dirty=false;draw(D.flat,TX.white,true);draw(D.door,TX.door,D.door.dirty);D.door.dirty=false;
+  draw(S.metal,TX.metal);draw(S.tread,TX.tread);draw(S.grass,TX.grass);draw(S.gravel,TX.gravel);draw(S.road,TX.road);draw(S.pave,TX.pave);draw(S.hedge,TX.hedge);draw(S.roof,TX.roof);draw(S.enamel,TX.enamel);draw(S.books,TX.books);draw(S.fwood,TX.fwood);draw(S.ftile,TX.ftile);draw(S.fcarp,TX.fcarp);draw(S.ceil,TX.ceil);draw(S.map,TX.map);draw(S.wall,TX.wall);draw(S.wfloral,TX.wfloral);draw(S.wstripe,TX.wstripe);draw(S.wwillow,TX.wwillow);draw(S.wstudy,TX.wstudy);draw(S.wtile,TX.wtile);draw(S.rugs,TX.rugs);draw(S.decor,TX.decor);draw(S.curtain,TX.curtain);draw(S.tufted,TX.tufted);draw(S.wood,TX.wood);draw(S.side,TX.side);draw(S.stone,TX.stone);draw(S.board,TX.board);draw(S.tmap,TX.tmap);draw(S.plate,TX.plate);draw(S.caseb,TX.caseb);draw(S.setb,TX.setb);draw(S.furn,TX.furn);draw(S.fab,TX.fab);draw(S.brick,TX.brick);draw(S.ply,TX.ply);gl.uniform1f(U.uCut,.5);draw(S.cut,TX.atlas);gl.uniform1f(U.uCut,0);draw(S.flat,TX.white);draw(D.fix,TX.white,D.fix.dirty);D.fix.dirty=false;draw(D.flat,TX.white,true);draw(D.door,TX.door,D.door.dirty);D.door.dirty=false;
   if(S.blades.n){ // the lawn: blades are seen from both sides
     gl.uniform1f(U.uGrass,1);gl.disable(gl.CULL_FACE);gl.bindVertexArray(S.blades.vao);gl.bindTexture(gl.TEXTURE_2D,TX.white);
     gl.drawArrays(gl.TRIANGLES,0,Math.floor(S.blades.n/VS/9*R3.lawn)*9);gl.enable(gl.CULL_FACE);gl.uniform1f(U.uGrass,0);
@@ -4756,10 +4832,11 @@ function loop(now){
 function start(d){
   d=d||{};
   try{if(d.OPT)Object.assign(OPT,d.OPT);if(d.BEST)Object.assign(BEST,d.BEST);}catch(err){}
+  OPT.coop=false; // two players on one screen needed the overhead view, which is no longer offered: two players is online now
   buildMap();init3D();
   const s=d.G;
   if(s&&s.v===9&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','truck','journal'].includes(s.mode)){G=s;G.mode='pause';screen(G.mode);}
-  else toTitle();
+  else toLobby();
   window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
   try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other
   requestAnimationFrame(loop);
