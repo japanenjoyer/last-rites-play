@@ -2470,9 +2470,17 @@ function enterHouse(){G.mode='play';screen(null);say(G.lobby?(guest()?'You are i
 // start off that panel. This way when i start the game i am immediately in the truck". So there is no title page. The game opens, and comes back
 // after a case, to the inside of the shut truck (G.lobby): the case is already chosen, the clock is stopped, and nobody can leave. The panel on the
 // wall behind the cab takes the case (takeCase): the back doors swing open and the job begins. Settings have a panel of their own.
+// For whoever is testing (the designer, 2026-12-24: "the deverlopers hand scripts to testers to run ... build me about 4 core scripts one for each
+// ghost"): the test scripts page (tests.html) opens the game with ?type=rattler&want=burial (or ?case=agnes, or just ?tester) in the address. That
+// deals the kind of spirit and the want a script is written for, every time "Back to the truck" is chosen, and turns on one tester's key: H asks
+// for a hunt now, so a script does not have to wait for one. Without any of those words in the address nothing here does anything.
+let TESTER=false;
 function toLobby(){
-  let ask='';try{ask=new URLSearchParams(location.search).get('case')||'';}catch(err){} // ?case=agnes in the address asks for a written case, for testing
-  G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(pick(TYPE_KEYS)); // the house decides which case it is, and a case that has a story tells it
+  let ask='',ty='',wn='';
+  try{const q=new URLSearchParams(location.search);ask=q.get('case')||'';ty=q.get('type')||'';wn=q.get('want')||'';TESTER=q.has('tester')||!!(ask||ty||wn);}catch(err){} // ?case=agnes in the address asks for a written case, for testing
+  const kind=()=>Object.hasOwn(TYPES,ty)?ty:pick(TYPE_KEYS);
+  G=Object.hasOwn(STORIES,ask)?newGame(STORIES[ask].type,'play',ask):newGame(kind()); // the house decides which case it is, and a case that has a story tells it
+  if(!Object.hasOwn(STORIES,ask)&&Object.hasOwn(NEEDS,wn))for(let i=0;i<400&&G.need!==wn;i++)G=newGame(kind()); // deal again until it wants what the script is about
   G.lobby=true;for(const p of G.ps)p.a=0; // facing the cab, and the panel on its wall
   enterHouse();
 }
@@ -2572,6 +2580,7 @@ addEventListener('keydown',e=>{
     case 'BracketRight':lookSpeed(1.15);break;
     case 'Minus':widen(-.1);break;
     case 'Equal':widen(.1);break;
+    case 'KeyH':if(TESTER&&!G.lobby&&!G.peace&&!guest()&&!huntOn()){say('Tester\'s key: a hunt is asked for.','',3);tryHunt(true);}break; // only in a game opened from the test scripts page
     case 'Escape':case 'KeyP':pause();break;
   }
 });

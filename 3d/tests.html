@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Rites test scripts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;600&family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* The game's own palette and faces (index.html), one column of steps a tester reads with the game in the next tab. */
+:root{color-scheme:dark;--bg:#0a0b10;--ink:#ece7db;--dim:#9d99a8;--gold:#f2b347;--blue:#8fd0ff;--red:#ff5d70;--green:#8be29a;--card:#101118;--well:#161722;--line:#2a2c39;
+  --display:'IM Fell English SC',Georgia,serif;--body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+a{color:var(--gold)}
+kbd{font:600 12.5px/1 var(--body);background:#23253a;border:1px solid #3a3d55;border-bottom-width:2px;border-radius:5px;padding:2px 6px;color:var(--ink);white-space:nowrap}
+#wrap{max-width:900px;margin:0 auto;padding:22px 16px 90px;display:flex;flex-direction:column;gap:16px}
+h1{font:400 40px/1.05 var(--display);color:var(--gold);margin:0;text-wrap:balance}
+h2{font:400 30px/1.1 var(--display);color:var(--gold);margin:0;text-wrap:balance}
+h3{font:600 13px/1.2 var(--body);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:6px 0 0}
+p{margin:0}
+.lede{color:var(--dim);max-width:65ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 22px}
+.how p{color:var(--ink);font-size:15px}
+.how b{color:var(--gold);font-weight:600}
+#tabs{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,transparent);padding:8px 0 12px;display:flex;flex-wrap:wrap;gap:8px}
+#tabs button{font:600 14px/1 var(--body);color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+#tabs button[aria-selected="true"]{background:var(--gold);color:#15110a;border-color:var(--gold)}
+#tabs button small{font:600 12px/1 var(--body);opacity:.75;font-variant-numeric:tabular-nums}
+#tabs button:focus-visible,.st button:focus-visible,.open:focus-visible,.plain:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.script{display:none;flex-direction:column;gap:14px}
+.script.on{display:flex}
+.top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.open{font:600 16px/1 var(--body);background:var(--gold);color:#15110a;border-radius:10px;padding:12px 18px;text-decoration:none;white-space:nowrap}
+.meta{color:var(--dim);font-size:14.5px;max-width:65ch}
+.meta b{color:var(--ink);font-weight:600}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+li.step{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px}
+li.step[data-s="ok"]{border-left-color:var(--green)}
+li.step[data-s="bad"]{border-left-color:var(--red)}
+li.step[data-s="skip"]{border-left-color:var(--dim)}
+.num{font:400 24px/1.1 var(--display);color:var(--dim);font-variant-numeric:tabular-nums}
+.do{font-weight:600;max-width:65ch}
+.see{color:#cfcabc;max-width:65ch}
+.see::before{content:"You should see  ";color:var(--blue);font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.05em}
+.known{color:var(--dim);font-size:14px;max-width:65ch}
+.known::before{content:"Known  ";color:var(--gold);font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.05em}
+.q{color:var(--gold);font-style:italic}
+.body{display:flex;flex-direction:column;gap:6px}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.st button{font:600 13px/1 var(--body);color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.st button[aria-pressed="true"].ok{background:#1d3a25;border-color:var(--green);color:var(--green)}
+.st button[aria-pressed="true"].bad{background:#40161d;border-color:var(--red);color:var(--red)}
+.st button[aria-pressed="true"].skip{background:#23242e;border-color:var(--dim);color:var(--dim)}
+textarea{width:100%;font:15px/1.45 var(--body);color:var(--ink);background:#0c0d13;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:40px}
+textarea::placeholder{color:#6d6a78}
+.plain{font:600 14px/1 var(--body);color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#0c0d13ee;border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;font-size:14px;color:var(--dim)}
+#bar b{color:var(--ink);font-weight:600}
+#saved.err{color:var(--red)}
+table.pairs{border-collapse:collapse;font-size:15px}
+table.pairs td,table.pairs th{padding:5px 14px 5px 0;text-align:left;vertical-align:top}
+table.pairs th{color:var(--dim);font-weight:600}
+@media(max-width:520px){h1{font-size:32px}li.step{grid-template-columns:minmax(0,1fr)}.num{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){li.step{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header class="card">
+    <h1>Test scripts</h1>
+    <p class="lede">Four runs through Last Rites, one for each kind of spirit. Each is a list of things to do and what should happen. Keep this page in one tab and the game in another.</p>
+    <div class="how">
+      <p><b>Start each script from its own button.</b> It opens the game with that spirit already in the house, and deals the same case again each time you choose "Back to the truck".</p>
+      <p><b>Mark each step</b> Worked, Problem or Skipped, and write what you saw. A line or two is plenty. Anything that felt wrong counts, even if the step "worked".</p>
+      <p><b>The tester's key.</b> In a game opened from here, <kbd>H</kbd> starts a hunt at once, so you do not have to wait for one. It does nothing in an ordinary game.</p>
+      <p><b>Stuck?</b> <a href="notes.html" target="_blank" rel="noopener">The notes page</a> shows the answer to the house you are in. <kbd>F3</kbd> shows or hides the speed readout. <kbd>Esc</kbd> pauses.</p>
+    </div>
+  </header>
+  <nav id="tabs" role="tablist" aria-label="Scripts"></nav>
+  <main id="scripts"></main>
+  <section class="card">
+    <h2>Other pairings</h2>
+    <p class="lede">The four scripts cover four of the twelve cases. These open the others, without a script: play them as you like and write what you find in the box under any script.</p>
+    <table class="pairs" id="pairs"></table>
+    <p class="lede"><a href="./?tester" target="lastrites">Any case, as the game deals it</a> (with the tester's key).</p>
+  </section>
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="overall" rows="4" placeholder="Whatever does not belong to a step: what you would change, what was fun, what dragged."></textarea>
+  </section>
+</div>
+<div id="bar"><span id="count"></span><span id="saved">Nothing written yet.</span><button class="plain" id="copy" type="button">Copy all my notes</button></div>
+<script>
+// Every step: [id, what to do, what should happen, a known rough edge (optional)]. An id never changes once notes may hang on it.
+const SCRIPTS=[
+{id:'widow',tab:'The Widow',title:'The Widow: the written case',link:'./?case=agnes',time:'about 15 minutes',
+ about:'Agnes Marrow, the one case with a story. It is also the full tour: the truck, the boards, the journal, part one and part two, and the farewell. Her own rules: she is slow, a closet does not fool her, holy water ends her hunt, and she sings while you speak.',
+ parts:[
+ ['The start',[
+  ['w-open','Open the game from the button above.','You are inside the shut truck, facing a panel on the wall by the cab. A gold line: "The panel by the cab takes a case." Walk at the back doors: they are shut and you cannot leave.'],
+  ['w-panel','Put the dot in the middle of the view on the panel and press <kbd>E</kbd>. Step back with <kbd>E</kbd>, open it again.','The prompt reads "Take a case at the panel". The page shows Take the case, Host online and Join a friend.','The E prompt sits on top of the panel\'s own button before you press.'],
+  ['w-take','Click <b>Take the case</b>.','The page closes, the back doors swing open, and a gold line says "The house on Harbour Row. The plan is on the whiteboard."'],
+ ]],
+ ['The truck',[
+  ['w-plan','Point at the whiteboard and press <kbd>E</kbd>. Read it. <kbd>E</kbd> again to step back.','"Part one: what is it?": the steps in order, and a chart of six habits against four spirits. <span class="q">Is it clear what to do first?</span>'],
+  ['w-map','Point at the map on the wall, <kbd>E</kbd>.','A plan of the house with the rooms blank: a room fills in once you have stood in it.'],
+  ['w-set','Point at the settings board, <kbd>E</kbd>. Change the look speed with its buttons, then with <kbd>[</kbd> and <kbd>]</kbd>.','Gentle pace, Flicker, Sound, Look speed and how wide the house is drawn. Buttons and keys move the look speed by the same step, and the keys work while the board is open.'],
+  ['w-rack','At the rack: point at the candles and press <kbd>E</kbd>. Press <kbd>2</kbd> and take the holy water. Point at the recorder.','Each tool answers only when the dot is on it. Hand 1 holds Candles, hand 2 Holy water. The recorder says it stays until the spirit has a name, with no key to press.'],
+  ['w-back','Put the candles back: press <kbd>1</kbd>, point at the candles, <kbd>E</kbd>. Then take them again.','"Put the candles back" while the hand holding them is the one in use.','With another hand in use, the same place offers to take a second lot. Say if that trips you.'],
+ ]],
+ ['Into the house',[
+  ['w-walk','Walk out of the truck, through the gate and up the path to the front door.','The street, the fence, the garden and the house. Your footsteps are soft. <span class="q">How does it run? Read the top line of the F3 readout if it feels slow.</span>'],
+  ['w-fog','Go in and find her room: through the living room, out by the door in its far wall, and right along the hallway to the last door on the far side.','On stepping into the study: "Your breath fogs. It lingers in the study. (in your journal)".'],
+  ['w-journal','Press <kbd>J</kbd>. Flip the tabs with the arrow keys. <kbd>J</kbd> closes it.','Findings, What it is, Report. Findings has "Where it lingers".'],
+  ['w-cold','Look for the cold spot on the study floor, near the desk.','A patch of frost on the floor.','The frost is very faint. Say how long it took you to see it, or whether you never did.'],
+ ]],
+ ['Part one: what is it?',[
+  ['w-light','Switch the study light on (<kbd>E</kbd> at the switch by the door) and stay in or near the study. Watch and listen until she is named.','Gold lines as she shows her habits: humming, a dark figure standing in plain sight, slow footsteps. Two of them name her: "Now you know what it is: the Widow. In life it was AGNES MARROW. Go back to the truck." <span class="q">Write the clock when it happened. It should usually be between one and three minutes, and only rarely under thirty seconds.</span>'],
+  ['w-wait','Think back over that wait.','<span class="q">Did you see her? Hear her? Was there a stretch with nothing to do? Did you feel you worked it out, or were you told?</span>'],
+ ]],
+ ['Part two: what does she want?',[
+  ['w-file','Walk back to the truck and step in.','A gold line announces part two and the whiteboard is put in front of you: "The file on the Widow", her four rules, and three questions (See, Hear, Ask).'],
+  ['w-tools','Put the candles back. Take the recorder and the spirit board. Keep the holy water.','They come off the rack now.'],
+  ['w-ask','At the cold spot in the study: choose the recorder\'s hand and press <kbd>G</kbd> to set it down. Do the same with the board.','Within a few seconds each: "The recorder caught her voice: ...I never said it..." and "The pointer moves by itself: READ", then "She wants her letter read aloud."'],
+  ['w-lantern','If you like: fetch the lantern and stand near the desk with it as the hand in use.','"Through the lantern: she sits at the desk, writing..." and a pale figure at the desk. <span class="q">Could you see her?</span>'],
+  ['w-pages','Find the three letter pages. <kbd>E</kbd> picks one up and shows it.','They go in the satchel, not in a hand. The whiteboard in the truck says which rooms the rest are in.','The journal does not say where they are, only the whiteboard.'],
+ ]],
+ ['A hunt',[
+  ['w-hunt','Somewhere in the house, with holy water in a hand, press <kbd>H</kbd>.','Red line: "It is hunting. The front door slams shut. Hide, or stay out of its sight!" Red edges and a heartbeat. She stands still for about three and a half seconds, then comes looking, first where she last noticed you.'],
+  ['w-closet','Hide in a closet: stand beside one and press <kbd>E</kbd>. (There is one in the nursery, the big bedroom, the far end of the hallway, the kitchen and the parlor.) Watch through the slats.','One press puts you inside with the door shut. You can make out the room between the slats. A closet does not fool the Widow: once she is in sight of it she walks to it, there is a knock, and a moment later the door opens.'],
+  ['w-out','Before the door opens, press <kbd>E</kbd> to step out and walk away from her. Do not run yourself out of breath.','She is slower than your walk. Now and then she vanishes with a rush of air and steps out of the dark closer to you.'],
+  ['w-water','Let her come within a few steps, face her, and throw the holy water (<kbd>Space</kbd>, or click).','"It shrieks and is gone. The hunt ends."'],
+ ]],
+ ['The farewell',[
+  ['w-read','With all three pages, stand on the cold spot.','The prompt reads "Read the letter aloud". <kbd>E</kbd> begins it: "Speak the farewell. Type the words."'],
+  ['w-type','Type the first line. Spaces type themselves.','When a line is done: "It shudders. Keep going."'],
+  ['w-sing','Keep typing until the hum rises, then try typing through it once.','"A hum rises. Stop typing." then "It is singing. Be silent." Typing while she sings: "It heard you. The word slips away." It clears after a few seconds.'],
+  ['w-peace','Finish the third line.','"She looks up from the desk, and at you, for the first time." Then her last words, and "AGNES MARROW is at peace. Go back to the truck." Every light in the house comes on. <span class="q">Did you see her at the desk?</span>'],
+  ['w-end','Walk back to the truck.','"The house is quiet", with your times. "Back to the truck" deals this same case; "Take another case" deals any.','The page opens as you reach the pavement, a little short of the truck.'],
+ ]]]},
+{id:'rattler',tab:'The Rattler',title:'The Rattler, wanting a burial',link:'./?type=rattler&want=burial',time:'about 15 minutes',
+ about:'The one that throws things. Its own rules: one steady pace a little under your walk, salt catches what it throws, and it does look in a closet it saw you get into. The burial is the longest errand in the game: a crowbar, a loose board, remains to carry, and a grave in the garden.',
+ parts:[
+ ['Set out',[
+  ['r-kit','Take the case. From the rack take salt, holy water and the crowbar.','Three hands, three things.'],
+  ['r-room','Find the room it keeps to. Switch the light on there, and leave the room\'s door open.','"Your breath fogs. It lingers in the ..." <span class="q">Write which room, and how long it took to find.</span>'],
+ ]],
+ ['Part one',[
+  ['r-habits','Stay near its room and watch. Its habits are throwing things, humming, and shutting doors.','Gold lines such as "It throws something at you!", "Something smashes on the floor nearby.", "Somebody is humming, close by.", "A door swings shut by itself." With the light left on, after most of a minute near it: "The light near it stays on. It does not mind the light." Two facts name it. <span class="q">Write the clock, and what named it.</span>'],
+  ['r-salt','Choose the salt and press <kbd>Space</kbd>. Stand inside the ring while it throws.','A moment of pouring, then a ring on the floor. A thrown thing that reaches the ring: "The salt catches it." After three: "The salt ring breaks!" Outside a ring a hit is "Something strikes you!" and your resolve drops.'],
+ ]],
+ ['Part two',[
+  ['r-file','Back to the truck for its file. Put the salt and the holy water back; take the recorder and the lantern. Keep the crowbar.','The file gives the Rattler\'s rules and the three things it can want.'],
+  ['r-signs','In its room: set the recorder down (<kbd>G</kbd>) near the cold spot, and stand there with the lantern as the hand in use.','When the spirit is close and calm, after a few seconds: "The recorder caught a whisper: ..." (so cold down here, under the boards, or let me out). Through the lantern: "a figure kneeling, clawing at the floorboards". You may also hear scratching from under a floor. The journal\'s second tab narrows to a burial. <span class="q">Did you conclude it, or did the journal?</span>'],
+ ]],
+ ['The burial',[
+  ['r-board','Find the loose floorboard (the whiteboard says which room). Stand on it and press <kbd>E</kbd>.','"Pry up the loose board", a second or two of work, then "Under the board, wrapped in old cloth: human remains."'],
+  ['r-carry','<kbd>E</kbd> lifts the remains. Carry them out of the front door.','They are in your arms, not a hand. You cannot run. <kbd>G</kbd> sets them down.'],
+  ['r-grave','Take them to the headstone in the front garden: on your right as you come out of the door.','"Lay the remains in the grave". Three lines to type: REST NOW IN QUIET GROUND, NOTHING KEEPS YOU HERE, GO IN PEACE and its name. Then it is at peace; walk to the truck.'],
+ ]],
+ ['Hunts (do these before the burial, in any order)',[
+  ['r-unseen','With the spirit out of sight, press <kbd>H</kbd> and get into a closet during its standstill.','It comes to where it last noticed you, then its own room, then room by room. It does not open the closet. You can watch it through the slats if it comes into the room.'],
+  ['r-seen','Press <kbd>H</kbd> again later. This time wait until it is coming at you, and get into a closet in front of its eyes.','It walks to the closet. A knock. About a second and a half later the door opens and it takes you: "You were taken... It found you in the ..." Choose "Back to the truck" to play this case again.'],
+  ['r-escape','Same again, but press <kbd>E</kbd> to step out before it reaches the door, and get away.','<span class="q">Is there time? Does it feel fair?</span>'],
+  ['r-door','In another hunt, walk through a doorway with it behind you and shut the door (<kbd>E</kbd>).','A bang on the door. It is held up for about a second and a half, then the door opens.'],
+  ['r-pace','Walk away from it down the hallway, without running.','It keeps one pace, a little slower than your walk, however angry it is. A hunt lasts about twenty seconds. The front door will not open while it lasts.'],
+ ]]]},
+{id:'umbral',tab:'The Umbral',title:'The Umbral, wanting a vigil',link:'./?type=umbral&want=vigil',time:'about 12 minutes',
+ about:'The one that eats the light. Its own rules: it puts out lights and candles, it cannot take you under a lit lamp, and you need light to read the farewell by. The vigil is four candles kept lit while it tries to snuff them.',
+ parts:[
+ ['Set out',[
+  ['u-kit','Take the case. Take candles, holy water and a crucifix.','Candles come four to a hand.'],
+  ['u-room','Find its room and switch the light on. Set one candle down near the middle (<kbd>Space</kbd> with the candles in hand).','A lit candle on the floor.'],
+ ]],
+ ['Part one',[
+  ['u-habits','Stay near. Its habits are putting out lights, showing itself, and shutting doors.','"A light went out, and nobody touched the switch.", "A candle is snuffed out by nothing at all.", "It shows itself: a dark figure, standing there.", "A door swings shut by itself." Two name it. <span class="q">Write the clock, and what named it.</span>'],
+ ]],
+ ['The lamp',[
+  ['u-start','In a room with the light on, press <kbd>H</kbd>.','No hunt: "The lights die. It wants the dark." It will not start a hunt on someone standing in a lit room. It puts the light out first.'],
+  ['u-hold','In the dark, press <kbd>H</kbd> again. During its standstill switch the light back on and stay at the switch, facing it.','When it sees you: "The light gutters: it is putting it out. Hold it on at the switch, or run." The prompt reads "Hold the light on". Press <kbd>E</kbd> each time it gutters, about every four seconds. It comes to arm\'s length and stands there looking at you until the hunt ends. <span class="q">How did that feel?</span>'],
+  ['u-wrong','Do it wrong once: in a hunt, stand in the lit room well away from the switch.','The light gutters, goes out, and it takes you. "Back to the truck" deals this case again.'],
+  ['u-torch','In another hunt, keep your torch on it as it comes.','It is slower in a torch beam, in a lit room, and near a candle. <span class="q">Can you tell?</span>'],
+ ]],
+ ['Part two',[
+  ['u-file','Back to the truck once it is named. Read its file. Take the lantern, the recorder and the spirit board.','Its four rules, and the three things it can want: a vigil, a burial, the truth.'],
+  ['u-signs','In its room: recorder and board set down by the cold spot, lantern in the hand in use.','For a vigil: through the lantern, "a figure waiting beside a candle". The recorder catches "nothing but static" and "The spirit board stays still", each after about twenty seconds with the spirit near. The parlor piano may play by itself. <span class="q">How long did this take? Was any of it just waiting?</span>'],
+ ]],
+ ['The vigil',[
+  ['u-four','Fetch candles. Set four down around the cold spot.','Four lit candles within a couple of steps of the frost.'],
+  ['u-keep','Stand on the cold spot.','"Keep the vigil". <kbd>E</kbd> begins: THIS LIGHT IS KEPT FOR YOU, YOU ARE REMEMBERED, GO IN PEACE and its name.'],
+  ['u-snuff','Type on. It will snuff a candle or put the room light out.','"You cannot go on: keep four candles lit (3 of 4)." <kbd>Enter</kbd> relights the nearest. Typing carries on from the same letter.'],
+  ['u-end','Finish, and walk back to the truck.','It is at peace; every light comes on; "The house is quiet".'],
+ ]]]},
+{id:'keeper',tab:'The Keeper',title:'The Keeper, wanting the truth',link:'./?type=keeper&want=truth',time:'about 12 minutes',
+ about:'The one that hunts early and often. Its own rules: its hunts start slow and speed up, a crucifix stops one hunt, and it hunts after every line of the farewell unless a crucifix holds it back. This script also covers a wrong guess and the two ways of leaving a case.',
+ parts:[
+ ['Set out',[
+  ['k-kit','Take the case. Take two crucifixes (one to a hand) and holy water.','Each crucifix takes a hand.'],
+  ['k-early','Go in and find its room. Stay close to it.','It may hunt in the first minute or two, with the mood still reading Calm. The whiteboard warns that one kind hunts early.','The mood can read "Calm" under the red hunting line.'],
+ ]],
+ ['The crucifix',[
+  ['k-hand','With a crucifix in a hand and the spirit near (in its room is the surest place), press <kbd>H</kbd>.','"The crucifix burns in your hand and you let it fall. The hunt is turned aside." A burnt crucifix lies at your feet and that hand is empty.'],
+  ['k-floor','Set the other crucifix down (<kbd>Space</kbd>) in its room. With the spirit close by, press <kbd>H</kbd>.','"A crucifix is set down. It stops one hunt starting near it." Then: "The crucifix burns black. The hunt is turned aside."'],
+  ['k-far','With no crucifix left, press <kbd>H</kbd>.','A hunt. It starts slow and gets faster the longer it lasts: break its line of sight early with a door, then a closet it did not see you enter.'],
+ ]],
+ ['Part one',[
+  ['k-habits','Watch for its habits: throwing things, putting out lights, pacing.','Two name it. A door left open near it for a minute also rules out "shuts doors". <span class="q">Write the clock, and what named it.</span>'],
+ ]],
+ ['Part two',[
+  ['k-file','Back to the truck. Read its file. Take the lantern, the recorder and the spirit board; fetch two more crucifixes later.','It can want the truth, its keepsake, or its letter.'],
+  ['k-signs','Set the recorder and the board down by the cold spot and hold the lantern there.','For the truth: the board answers (WHO, KILLED or LIES), the recorder catches only static, and the lantern "shows no echoes, even here" after a few seconds. You may find a framed photo face down, or hear scratching.','For a Keeper the spirit board answers whatever it wants, so the board alone tells you nothing. <span class="q">What settled it for you?</span>'],
+  ['k-wrong','Only if you are willing to pay for it: before you are sure, pick up the locket (the whiteboard says where) and stand on the cold spot.','If the prompt offers "Give back the locket" and you press <kbd>E</kbd>: "That is not what it wants, and now it is furious." Its mood jumps and it hunts.'],
+ ]],
+ ['The truth',[
+  ['k-conf','Find the confession (the whiteboard says which room). Set two crucifixes down beside the cold spot.','The confession goes in the satchel.'],
+  ['k-name','Stand on the cold spot.','"Name the killer". Three lines: IT WAS and a name, WE KNOW WHAT WAS DONE TO YOU, GO IN PEACE and its name.'],
+  ['k-lines','Type the lines.','After each line it tries to hunt. A crucifix near you burns black and holds it back, one hunt each. With none left a hunt begins: <kbd>Esc</kbd> steps away, hide, then come back to "Resume the farewell" on the same line.'],
+ ]],
+ ['Leaving',[
+  ['k-pause','In a later run of this case: press <kbd>Esc</kbd> and click "Drop the case" once. Wait six seconds. Click it twice.','It asks twice: "Click again: drop the case and drive away". Left alone it goes back to "Drop the case". Two clicks: "Case dropped", with the answer to the house.'],
+  ['k-red','In another run: the red button on the truck\'s wall, the same way.','One press arms it for a few seconds; a second ends the case.'],
+  ['k-again','From an ending page, try both buttons.','"Back to the truck": the shut truck, clock at nothing, empty hands, this same case. "Take another case": the same, with any spirit.'],
+ ]]]},
+];
+const PAIRS=[['widow','The Widow',['song','vigil']],['rattler','The Rattler',['song','keepsake']],['umbral','The Umbral',['burial','truth']],['keeper','The Keeper',['keepsake','letter']]];
+const WANT={song:'its song',vigil:'a vigil',keepsake:'its keepsake',burial:'a burial',truth:'the truth',letter:'its letter'};
+
+/* ---- what the tester has written: kept in this browser, and on this computer when the page is served from it ---- */
+const KEY='lastrites-tester-notes',LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+let S={v:1,steps:{},general:{},overall:'',at:0};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S=Object.assign(S,j);}catch(e){}
+const $=id=>document.getElementById(id);
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim();};
+const MARK={ok:'WORKED',bad:'PROBLEM',skip:'skipped'};
+function markdown(){
+  const L=['# Tester\'s notes','',`Saved ${new Date(S.at||Date.now()).toLocaleString()}`,''];
+  for(const sc of SCRIPTS){
+    const rows=[];let n=0;
+    for(const [part,steps] of sc.parts)for(const st of steps){n++;const v=S.steps[st[0]]||{};if(v.s||v.n)rows.push(`- ${n}. [${MARK[v.s]||'no mark'}] ${plain(st[1])}${v.n?'\n  NOTE: '+v.n.replace(/\n/g,'\n  '):''}`);}
+    const g=(S.general[sc.id]||'').trim();
+    if(rows.length||g){L.push('## '+sc.title,'',...rows);if(g)L.push('','General: '+g.replace(/\n/g,'\n  '));L.push('');}
+  }
+  if(S.overall.trim())L.push('## Anything else','',S.overall.trim(),'');
+  return L.join('\n');
+}
+let timer=0;
+function save(){
+  S.at=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));$('saved').className='';$('saved').textContent='Saved in this browser.';}catch(e){$('saved').className='err';$('saved').textContent='Could not save in this browser: use Copy all my notes.';}
+  counts();
+  if(!LOCAL)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{fetch('/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({json:S,md:markdown()})})
+    .then(r=>{if(!r.ok)throw 0;$('saved').className='';$('saved').textContent='Saved on this computer (logs/tester-notes.md), where Claude can read it.';})
+    .catch(()=>{$('saved').className='err';$('saved').textContent='Saved in this browser only: the local server did not answer.';});},700);
+}
+function counts(){
+  let ok=0,bad=0,all=0;
+  for(const sc of SCRIPTS){let a=0,d=0;for(const [,steps] of sc.parts)for(const st of steps){a++;const s=(S.steps[st[0]]||{}).s;if(s){d++;if(s==='ok')ok++;if(s==='bad')bad++;}}
+    all+=a;const t=document.querySelector(`#tabs button[data-id="${sc.id}"] small`);if(t)t.textContent=d+'/'+a;}
+  $('count').innerHTML=`<b>${ok}</b> worked, <b>${bad}</b> problem${bad===1?'':'s'}, of ${all} steps.`;
+}
+function show(id){
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.id===id?'true':'false');
+  for(const s of document.querySelectorAll('.script'))s.classList.toggle('on',s.id==='s-'+id);
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+}
+function build(){
+  const tabs=$('tabs'),main=$('scripts');
+  for(const sc of SCRIPTS){
+    const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.id=sc.id;b.innerHTML=`${sc.tab} <small></small>`;b.onclick=()=>{show(sc.id);scrollTo({top:tabs.offsetTop-4});};tabs.append(b);
+    const sec=document.createElement('section');sec.className='script';sec.id='s-'+sc.id;
+    let n=0,h=`<div class="card"><div class="top"><h2>${sc.title}</h2><a class="open" href="${sc.link}" target="lastrites">Open the game for this script</a></div><p class="meta">${sc.about} <b>Allow ${sc.time}.</b></p></div>`;
+    for(const [part,steps] of sc.parts){
+      h+=`<h3>${part}</h3><ol class="steps">`;
+      for(const [id,todo,see,known] of steps){n++;
+        h+=`<li class="step" data-id="${id}"><div class="num">${n}</div><div class="body"><p class="do">${todo}</p><p class="see">${see}</p>${known?`<p class="known">${known}</p>`:''}
+          <div class="st"><button type="button" class="ok" data-s="ok" aria-pressed="false">Worked</button><button type="button" class="bad" data-s="bad" aria-pressed="false">Problem</button><button type="button" class="skip" data-s="skip" aria-pressed="false">Skipped</button></div>
+          <textarea id="n-${id}" rows="1" aria-label="Your note on step ${n}" placeholder="What you saw, or what felt wrong"></textarea></div></li>`;}
+      h+='</ol>';
+    }
+    h+=`<div class="card"><h3>This script as a whole</h3><textarea id="g-${sc.id}" rows="3" placeholder="How this spirit played: fair, frightening, dull, confusing?"></textarea></div>`;
+    sec.innerHTML=h;main.append(sec);
+    $('g-'+sc.id).value=S.general[sc.id]||'';$('g-'+sc.id).oninput=e=>{S.general[sc.id]=e.target.value;save();};
+  }
+  for(const li of document.querySelectorAll('li.step')){
+    const id=li.dataset.id,v=S.steps[id]||{},ta=li.querySelector('textarea');
+    const paint=()=>{const s=(S.steps[id]||{}).s||'';li.dataset.s=s;for(const b of li.querySelectorAll('.st button'))b.setAttribute('aria-pressed',b.dataset.s===s?'true':'false');};
+    ta.value=v.n||'';ta.oninput=()=>{(S.steps[id]=S.steps[id]||{}).n=ta.value;ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px';save();};
+    if(ta.value){ta.style.height=ta.scrollHeight+2+'px';}
+    for(const b of li.querySelectorAll('.st button'))b.onclick=()=>{const o=S.steps[id]=S.steps[id]||{};o.s=o.s===b.dataset.s?'':b.dataset.s;paint();save();};
+    paint();
+  }
+  $('pairs').innerHTML='<tr><th>Spirit</th><th>Wanting</th></tr>'+PAIRS.map(([t,name,ws])=>`<tr><td>${name}</td><td>${ws.map(w=>`<a href="./?type=${t}&want=${w}" target="lastrites">${WANT[w]}</a>`).join(' &nbsp; ')}</td></tr>`).join('');
+  $('overall').value=S.overall||'';$('overall').oninput=e=>{S.overall=e.target.value;save();};
+  $('copy').onclick=()=>{const t=markdown();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('saved').className='';$('saved').textContent='Copied. Paste it to Claude.';}).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();$('saved').textContent='Copied. Paste it to Claude.';});};
+  const want=location.hash.slice(1);show(SCRIPTS.some(s=>s.id===want)?want:SCRIPTS[0].id);counts();
+  if(S.at)$('saved').textContent='Your notes from last time are here.';
+}
+// Served from this computer, the copy on disk wins if it is newer (the same notes from another browser).
+if(LOCAL)fetch('/feedback').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v===1&&(j.at||0)>(S.at||0))S=Object.assign(S,j);}).catch(()=>{}).finally(build);else build();
+</script>
+</body>
+</html>
