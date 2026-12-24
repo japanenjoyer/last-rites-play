@@ -631,6 +631,7 @@ function truckStation(p){ // inside the truck each thing is its own: a tool on t
   let t=AIM3?AIM3(p):undefined;if(t===undefined)t=aim2(p);
   if(!t)return null;
   if(t==='drop')return G.lobby?{k:'none',label:'No case is open yet'}:{k:'drop',label:guest()?'Drop the case (only the host can)':performance.now()<dropArm?'Press again: drop the case and drive away':'Drop the case'};
+  if(t==='go')return G.lobby?{k:'go',label:guest()?'Your friend opens the doors':'Take the case'}:null; // the button by the back doors (the designer, 2026-12-24: "a button by the door like phasma where if i press the button it means i accept the quest, the door is the gate")
   if(t==='case')return {k:'truck',label:G.lobby&&!guest()?'Take a case at the panel':'Look at the case panel',o:4};
   if(t==='set')return {k:'truck',label:'Change the settings',o:5};
   if(t==='plan')return {k:'truck',label:G.briefed?`Read the file on ${the(G.type)}`:'Read the plan on the whiteboard',o:1};
@@ -769,6 +770,71 @@ function wallPos(x,y,s,off){let px=(x+.5)*T,py=(y+.5)*T;if(s==='u')py=y*T+off;el
 
 /* ---------- a new case ---------- */
 function mkPlayer(i,x,y){return {i,x,y,a:-Math.PI/2,hidden:false,hx:0,hy:0,st:100,tired:false,light:true,res:100,down:false,sel:0,slots:[null,null,null],carry:null,chan:null,step:0,breath:0,lq:0};}
+/* ---------- what the truck's map knows ----------
+   The designer, 2026-12-24: "the map in the truck is pretty useless, can we brainstrom some ideas that dont involve showing furniture so its a useful
+   data point", then: "lets do that and maybe even show ghost activity where it is concentrated". So the sheet is the bare plan, and over it, live:
+   which rooms are lit, every door (open, shut, locked), a ring wherever something in the house has just made itself known (not where the spirit is:
+   where it did something), a hatching that thickens in the rooms where it has been busiest, and a mark for each thing one of you witnessed. */
+const WITN={throw:'something thrown',dark:'a light put out',hum:'humming',show:'it showed itself',steps:'footsteps',doors:'a door shut by itself',taken:'someone was taken'};
+function stir(x,y,w=1){ // the house did something here: a ring on the map, and a little more activity in that room
+  if(!G||G.lobby||!G.rip)return;G.at={x,y};
+  G.rip.push({x,y,t:G.stats.time});if(G.rip.length>24)G.rip.shift();
+  const r=roomAt(x,y);if(r)G.heat[r.id]=(G.heat[r.id]||0)+w;
+}
+function witness(k,x,y){ // something one of you saw or heard, pencilled on the map where it happened
+  if(!G||!G.marks)return;if(x==null){if(!G.at)return;x=G.at.x;y=G.at.y;}
+  G.marks.push({k,x,y,t:G.stats.time});if(G.marks.length>60)G.marks.shift();
+}
+const liveKey=()=>!G||atTitle()||!G.marks?'':G.doors.join('')+(G.puz&&G.puz.open?'o':'')+ROOMS.map(r=>(G.lights[r.id]?'L':'d')+Math.round((G.heat[r.id]||0)/Math.max(3,...ROOMS.map(q=>G.heat[q.id]||0))*4)).join('')+G.marks.length+(G.seen['scratch+']?'s':'')+(G.seen['music+']?'m':'')+G.photos.filter(f=>f.seen).length;
+function paintLive(m,k,wall,own){ // own: the copy in the journal, which you carry: only what you yourselves have seen (your marks, a door you found locked), none of the truck's instruments. // k: dots to a tile. wall: painting straight onto the sheet in the truck (nothing is wiped first, and no rings: they would be stale by the next painting)
+  const Wp=PLW*k,Hp=PLH*k;m.setTransform(1,0,0,1,0,0);m.globalAlpha=1;m.setLineDash([]);if(!wall)m.clearRect(0,0,Wp,Hp);
+  if(!G||atTitle()||!G.marks)return;
+  m.save();m.translate(PM*k,PM*k);m.scale(k,k);m.lineCap='round';m.lineJoin='round';
+  const now=G.stats.time,INK='#3a2a1f',RED='#a3263a',hmax=Math.max(3,...ROOMS.map(r=>G.heat[r.id]||0));
+  if(!own)for(const r of ROOMS){
+    if(G.lights[r.id]&&!(G.flick[r.id]>0)){m.fillStyle='rgba(255,204,92,.34)';m.fillRect(r.x+.05,r.y+.05,r.w-.1,r.h-.1);} // lit
+    const h=(G.heat[r.id]||0)/hmax;
+    if(h>.14){ // where it has been busy: red hatching, closer and heavier the busier
+      m.save();m.beginPath();m.rect(r.x+.05,r.y+.05,r.w-.1,r.h-.1);m.clip();
+      m.strokeStyle=`rgba(163,38,58,${(.1+.46*h).toFixed(2)})`;m.lineWidth=.04+.07*h;m.beginPath();
+      for(let d=-r.h,st=1-.55*h;d<r.w;d+=st){m.moveTo(r.x+d,r.y+r.h);m.lineTo(r.x+d+r.h,r.y);}
+      m.stroke();m.restore();
+    }
+  }
+  DOORS.forEach((d,i)=>{ // every door as it stands now: a heavy bar across the doorway when shut (red, with a padlock, when locked), a thin leaf standing open
+    if(d.k==='closet'||(own&&!(lockedDoor(i)&&G.seen.lock)))return;
+    const shut=!!G.doors[i],lk=lockedDoor(i),ew=d.ns||d.k==='front',cx=d.x+.5,cy=d.y+.5;
+    m.strokeStyle=lk?RED:INK;m.beginPath();
+    if(shut){m.lineWidth=.22;if(ew){m.moveTo(d.x+.1,cy);m.lineTo(d.x+.9,cy);}else{m.moveTo(cx,d.y+.1);m.lineTo(cx,d.y+.9);}}
+    else{m.lineWidth=.07;if(ew){m.moveTo(d.x+.07,cy);m.lineTo(d.x+.07,cy+.85);}else{m.moveTo(cx,d.y+.07);m.lineTo(cx+.85,d.y+.07);}}
+    m.stroke();
+    if(lk){const px=ew?cx:cx+.75,py=ew?cy+.8:cy;m.fillStyle=RED;m.fillRect(px-.24,py-.1,.48,.36);m.lineWidth=.08;m.beginPath();m.arc(px,py-.1,.15,Math.PI,0);m.stroke();m.fillStyle='#f2e6c8';m.beginPath();m.arc(px,py+.07,.06,0,6.3);m.fill();}
+  });
+  // what you have witnessed, in red pencil where it happened; older marks fade toward the paper
+  const G1=(k,x,y,a)=>{
+    m.save();m.translate(x,y);m.globalAlpha=a;m.strokeStyle=RED;m.fillStyle=RED;m.lineWidth=.07;m.beginPath();
+    if(k==='throw'){for(let i=0;i<3;i++){const t=i*1.047;m.moveTo(Math.cos(t)*.3,Math.sin(t)*.3);m.lineTo(-Math.cos(t)*.3,-Math.sin(t)*.3);}m.stroke();}
+    else if(k==='dark'){m.arc(0,0,.24,0,6.3);m.moveTo(-.3,.3);m.lineTo(.3,-.3);m.stroke();}
+    else if(k==='hum'||k==='music'){m.ellipse(-.1,.2,.13,.1,-.4,0,6.3);m.fill();m.beginPath();m.moveTo(.02,.18);m.lineTo(.02,-.3);m.lineTo(.26,-.18);m.stroke();}
+    else if(k==='show'){m.arc(0,-.2,.12,0,6.3);m.fill();m.beginPath();m.moveTo(0,-.08);m.lineTo(.2,.32);m.lineTo(-.2,.32);m.closePath();m.fill();}
+    else if(k==='steps'){m.ellipse(-.13,.12,.08,.15,.2,0,6.3);m.fill();m.beginPath();m.ellipse(.13,-.12,.08,.15,.2,0,6.3);m.fill();}
+    else if(k==='doors'){m.moveTo(-.22,.26);m.lineTo(-.22,-.26);m.moveTo(-.22,.26);m.lineTo(.22,.02);m.stroke();m.lineWidth=.035;m.beginPath();m.arc(-.22,.26,.5,-Math.PI/2,-.5);m.stroke();} // a door caught swinging
+    else if(k==='scratch'){for(const o of [-.16,0,.16]){m.moveTo(o-.08,.28);m.lineTo(o+.08,-.28);}m.stroke();}
+    else if(k==='photo'){m.rect(-.24,-.18,.48,.36);m.rect(-.13,-.08,.26,.16);m.stroke();}
+    else{m.lineWidth=.12;m.moveTo(-.28,-.28);m.lineTo(.28,.28);m.moveTo(.28,-.28);m.lineTo(-.28,.28);m.stroke();} // taken
+    m.restore();
+  };
+  for(const q of G.marks)G1(q.k,q.x,q.y,Math.max(.4,.95-(now-q.t)/500));
+  if(G.seen['scratch+'])G1('scratch',G.scratch.x,G.scratch.y,.9);
+  if(G.seen['music+'])G1('music',PIANO.x,PIANO.y-.3,.9);
+  for(const f of G.photos)if(f.seen)G1('photo',f.x+.5,f.y+.5,.9);
+  if(!wall&&!own)for(const q of G.rip){ // a sound just now: two rings spreading and fading over five seconds
+    const a=now-q.t;if(a<0||a>5)continue;
+    for(const [r0,al] of [[.3,.8],[.05,.45]]){m.strokeStyle=`rgba(38,61,94,${(al*(1-a/5)).toFixed(2)})`;m.lineWidth=.08;m.beginPath();m.arc(q.x,q.y,Math.max(.05,r0+a*.42),0,6.3);m.stroke();}
+  }
+  m.restore();
+}
+
 /* ---------- the house's own puzzle ----------
    The designer, 2026-12-24: "in order for this game to really stand out, the house needs to have its own puzzles... like finding a key to unlock a
    door to a room that has items that tell you about the ghost you are trying to exorcise.. i need more of these kind of random puzzles", and
@@ -838,7 +904,7 @@ function newGame(type,mode='play',sk=''){
   const e2=freeSpot(lair,0)||hs;
   const echoes=st?[{x:st.seat.x,y:st.seat.y,vis:0}]:[{x:heart.x+rand(-.6,.6),y:heart.y+rand(-.6,.6),vis:0},need==='burial'?{x:fb.x+.5,y:fb.y+.5,vis:0}:need==='keepsake'?{x:items[3].x,y:items[3].y,vis:0}:{x:e2.x+.5,y:e2.y+.5,vis:0}];
   const notes=[5,5,6].map(n=>Array.from({length:n},()=>pick('CDEFGAB'.split(''))).join(' '));
-  const g={v:10,puz,story:sk,beats:{see:0,hear:0,ask:0},bye:null,byeSay:0,hab:Object.fromEntries(HABIT_KEYS.map(k=>[k,0])),hseen:{},known:false,briefed:false,test:{dark:0,doors:0},doors:DOORS.map((d,i)=>d.k==='closet'||i===puz.door?1:0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0,key:0},gentle:OPT.gentle,flicker:OPT.flicker,
+  const g={v:11,puz,rip:[],marks:[],heat:{},at:null,story:sk,beats:{see:0,hear:0,ask:0},bye:null,byeSay:0,hab:Object.fromEntries(HABIT_KEYS.map(k=>[k,0])),hseen:{},known:false,briefed:false,test:{dark:0,doors:0},doors:DOORS.map((d,i)=>d.k==='closet'||i===puz.door?1:0),been:{},hist:[],tune:'',tuneAns:0,cid:Math.random().toString(36).slice(2,8),online:NET.on&&mode!=='title',piano:-1,jtab:0,jlast:0,jsince:0,mode,type,coop,need,bag:{page:[],locket:0,music:0,confession:0,key:0},gentle:OPT.gentle,flicker:OPT.flicker,
     name:st?st.name:pick(NAMES.filter(n=>!Object.values(STORIES).some(s=>s.name===n))),killer:pick(KILLERS), // a name that belongs to a written case is kept for that case
     letter:Math.floor(Math.random()*LETTERS.length),notes,
     unrest:0,stage:0,peace:false,tellT:tellGap(TELL[0],TELL[1]),lair:lair.id,lairKnown:false,heart,scratch,echoes,
@@ -1074,14 +1140,15 @@ function nearby(p){
   const it=G.items.filter(x=>dist(x,p)<1.15).sort((a,b)=>dist(a,p)-dist(b,p))[0];
   const sw=swNear(p),di=doorNear(p),dO=di>=0?offD(di):9,sO=sw?offS(sw):9; // a door and a light switch are often side by side
   const faced=Math.min(di>=0?off(DOORS[di].x+.5,DOORS[di].y+.5):9,sw?off(swPos(sw)[0]/T,swPos(sw)[1]/T):9);
-  if(it&&!(faced<.35&&off(it.x,it.y)>faced+.35))return {k:'pick',label:`Pick up the ${it.k==='page'?'letter page':IT[it.k].n.toLowerCase()}`,o:it}; // a thing on the floor comes first, unless you have turned squarely to the door or the switch and the thing lies off to one side
+  const aside=(x,y)=>faced<.35&&off(x,y)>faced+.35; // you have turned squarely to a door or a switch, and this other thing lies off to one side (or under your feet): the door or the switch answers
+  if(it&&!aside(it.x,it.y))return {k:'pick',label:`Pick up the ${it.k==='page'?'letter page':IT[it.k].n.toLowerCase()}`,o:it}; // a thing on the floor comes first, unless you have turned squarely to the door or the switch and the thing lies off to one side
   const pz=G.puz;
-  if(pz&&pz.box&&!pz.box.open&&Math.hypot(pz.box.x+.5-p.x,pz.box.y+.5-p.y)<1.5)return {k:'box',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry the box open':'A box, nailed shut. It needs a crowbar'};
+  if(pz&&pz.box&&!pz.box.open&&Math.hypot(pz.box.x+.5-p.x,pz.box.y+.5-p.y)<1.5&&!aside(pz.box.x+.5,pz.box.y+.5))return {k:'box',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry the box open':'A box, nailed shut. It needs a crowbar'};
   const ca=pz&&!G.lobby?CACHES.find(c=>!pz.tried[c.id]&&Math.hypot(c.x-p.x,c.y-p.y)<1.75&&off(c.x,c.y)<.8):null; // a piece of furniture you have turned to, and not yet looked in
-  if(ca)return {k:'search',label:ca.look,o:ca.id};
+  if(ca&&!aside(ca.x,ca.y))return {k:'search',label:ca.look,o:ca.id};
   const fb=G.floorboard;
-  if(!fb.open&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.3)return {k:'floor',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry up the loose board':'A loose board. It needs a crowbar'};
-  const c=G.candles.find(c=>!c.lit&&dist(c,p)<1.2);if(c)return {k:'candle',label:'Relight the candle',o:c};
+  if(!fb.open&&Math.hypot(fb.x+.5-p.x,fb.y+.5-p.y)<1.3&&!aside(fb.x+.5,fb.y+.5))return {k:'floor',label:p.slots.some(s=>s&&s.k==='crowbar')?'Pry up the loose board':'A loose board. It needs a crowbar'};
+  const c=G.candles.find(c=>!c.lit&&dist(c,p)<1.2&&!aside(c.x,c.y));if(c)return {k:'candle',label:'Relight the candle',o:c};
   if(di>=0&&!(sw&&sO<dO))return doorAsk(p,di);
   if(sw)return swAsk(sw);
   if(!G.rite.on&&G.piano<0&&dist(p,PIANO)<1.6)return {k:'piano',label:'Play the piano'};
@@ -1101,7 +1168,7 @@ function canOffer(need){
 function interact(i){
   if(guest()){ // the truck opens on your own screen; everything else is asked of the host's game
     const nb=i===ME?nearby(G.ps[ME]):null;
-    if(nb&&nb.k==='truck'){G.mode='truck';G.ttab=nb.o;screen('truck');}else if(nb&&nb.k==='drop')say('Only the host can drop the case.');else if(nb&&nb.k==='take')takeGear(nb.o,ME);else if(nb&&nb.k==='stow')stow(ME,nb.o);else if(nb&&nb.k!=='none')NET.acts.push(['interact']);
+    if(nb&&nb.k==='truck'){G.mode='truck';G.ttab=nb.o;screen('truck');}else if(nb&&nb.k==='drop')say('Only the host can drop the case.');else if(nb&&nb.k==='go')say('Your friend opens the doors.');else if(nb&&nb.k==='take')takeGear(nb.o,ME);else if(nb&&nb.k==='stow')stow(ME,nb.o);else if(nb&&nb.k!=='none')NET.acts.push(['interact']);
     return;
   }
   const p=G.ps[i];if(!p||p.down||p.chan||G.piano===i)return;
@@ -1117,6 +1184,7 @@ function interact(i){
   else if(n.k==='riteNo')say('Player 1 speaks the farewell. Player 2, keep them safe.','',5);
   else if(n.k==='finale')beginFinale(i,n.need);
   else if(n.k==='pick')pickUp(i,n.o);
+  else if(n.k==='go'){if(i===0||!G.online)takeCase();}
   else if(n.k==='search'){p.chan={k:'search',t:0,dur:1.8,o:n.o};sfx.creak(p.x,p.y);}
   else if(n.k==='box'){if(p.slots.some(s=>s&&s.k==='crowbar')){p.chan={k:'box',t:0,dur:1.6};sfx.creak(p.x,p.y);}else say('It will not open. There is a crowbar in the truck.');}
   else if(n.k==='locked'){const d=DOORS[n.o];sfx.shut(d.x+.5,d.y+.5);if(!G.seen.lock){G.seen.lock=1;jlog('clue:lock');}}
@@ -1218,6 +1286,7 @@ function nameIt(){ // once only one kind of spirit fits what you have witnessed,
   say(`Now you know what it is: ${the(G.type)}.${G.story?` In life it was ${G.name}.`:''} Go back to the truck. Its file is on the whiteboard.`,'gold',12);
 }
 function habit(k,msg,detail){ // something only two kinds of spirit do, and somebody was there to notice it
+  witness(k); // on the map where it happened (G.at), every time, named or not
   if(G.known||G.peace||G.hab[k]===1)return false;
   G.hab[k]=1;G.hseen[k]=detail||msg;G.tellT=tellGap(TELL[2],TELL[3]);jlog('habit:'+k);say(msg+' (in your journal)','gold',6);sfx.chime();nameIt();return true;
 }
@@ -1231,7 +1300,7 @@ const inView=(p,x,y)=>{const a=Math.atan2(y-p.y,x-p.x)-p.a;return Math.abs(Math.
 function updHabits(dt){ // two habits you can test for: leave a light on near it, and leave a door open near it
   if(G.known||G.peace)return;
   const e=G.ent,H=TYPES[G.type].habits;
-  if(e.showT>0){e.showT-=dt;if(live().some(q=>!q.hidden&&dist(q,e)<9&&inView(q,e.x,e.y))){e.showT=0;habit('show','It shows itself: a dark figure, standing there.',`It showed itself in ${where(e.x,e.y)}: a dark figure standing still, watching us.`);}}
+  if(e.showT>0){e.showT-=dt;if(live().some(q=>!q.hidden&&dist(q,e)<9&&inView(q,e.x,e.y))){e.showT=0;G.at={x:e.x,y:e.y};habit('show','It shows itself: a dark figure, standing there.',`It showed itself in ${where(e.x,e.y)}: a dark figure standing still, watching us.`);}}
   if(e.state!=='roam'||!hears(e.x,e.y,10))return;
   const er=roomAt(e.x,e.y);
   if(!H.includes('dark')&&!G.hab.dark&&((er&&G.lights[er.id]&&!(G.flick[er.id]>0))||G.candles.some(c=>c.lit&&dist(c,e)<4))){
@@ -1273,18 +1342,19 @@ function doEvent(){
   add(3,()=>sfx.knock(e.x,e.y));
   add(1.5,()=>{sfx.whisper(e.x,e.y);if(d<6)p.res-=2;});
   if(er&&G.lights[er.id])add(2,()=>{G.flick[er.id]=1.4;G.fOff[er.id]=false;}); // any of them can make a light flicker; only two put lights out
-  const out=id=>{const r=roomById(id),[sx,sy]=swPos(r);setLight(id,false);if(hears(sx/T,sy/T,11)&&!habit('dark','A light went out, and nobody touched the switch.',`The light in the ${r.name} switched itself off. Nobody was near the switch.`))say('The light goes out.');};
+  const out=id=>{const r=roomById(id),[sx,sy]=swPos(r);G.at={x:r.x+r.w/2,y:r.y+r.h/2};setLight(id,false);if(hears(sx/T,sy/T,11)&&!habit('dark','A light went out, and nobody touched the switch.',`The light in the ${r.name} switched itself off. Nobody was near the switch.`))say('The light goes out.');};
   if(er&&G.lights[er.id])add(hw('dark',t==='umbral'?6:3),()=>out(er.id));
   else if(pr&&G.lights[pr.id]&&d<10)add(hw('dark',t==='umbral'?5:2),()=>out(pr.id));
   const lc=G.candles.filter(c=>c.lit&&dist(c,e)<6);
-  if(lc.length)add(hw('dark',t==='umbral'?7:3),()=>{const c=pick(lc);snuff(c);if(hears(c.x,c.y,9))habit('dark','A candle is snuffed out by nothing at all.',`A candle in ${where(c.x,c.y)} was snuffed out with nobody near it.`);});
+  if(lc.length)add(hw('dark',t==='umbral'?7:3),()=>{const c=pick(lc);snuff(c);G.at={x:c.x,y:c.y};if(hears(c.x,c.y,9))habit('dark','A candle is snuffed out by nothing at all.',`A candle in ${where(c.x,c.y)} was snuffed out with nobody near it.`);});
   if(see)add(hw('throw',t==='rattler'?7:3),()=>{throwAt(e.x,e.y,p);habit('throw','It throws something at you!',`Something was thrown at us in ${where(p.x,p.y)}, hard, from across the room.`);});
   else add(hw('throw',t==='rattler'?3:2),()=>{sfx.crash(e.x,e.y);G.shards.push({x:e.x,y:e.y,o:pick(['cup','plate','book']),r:rand(0,6)});if(G.shards.length>40)G.shards.shift();if(hears(e.x,e.y,9))habit('throw','Something smashes on the floor nearby.',`Something was thrown down and smashed in ${where(e.x,e.y)}.`);});
   if(!G.rite.on)add(hw('hum',t==='widow'?3:2),()=>{sfx.croon(e.x,e.y);G.fx.push({k:'hum',x:e.x,y:e.y,t:2.8,m:2.8});if(hears(e.x,e.y,8))habit('hum','Somebody is humming, close by.',`A voice hummed a slow tune in ${where(e.x,e.y)}. Nobody was there.`);});
   if(see&&d<8)add(hw('show',2+G.stage),()=>{e.vis=1.8;e.showT=1.8;for(const q of live())if(!q.hidden&&dist(q,e)<8&&los(q.x,q.y,e.x,e.y))q.res-=6;sfx.breathe(e.x,e.y);}); // (written down in updHabits, once somebody is looking its way)
   add(hw('steps',2),()=>{pace();if(hears(e.x,e.y,8))habit('steps','Slow footsteps pace the floor nearby.',`Slow footsteps paced up and down in ${where(e.x,e.y)}. Nobody was walking there.`);});
   const od=DOORS.map((dr,i)=>i).filter(i=>DOORS[i].k==='room'&&!G.doors[i]&&Math.hypot(DOORS[i].x+.5-e.x,DOORS[i].y+.5-e.y)<7);
-  if(od.length)add(hw('doors',2.5),()=>{const i=pick(od),dr=DOORS[i];if(!closeDoor(i))return;sfx.slam(dr.x+.5,dr.y+.5);if(hears(dr.x+.5,dr.y+.5,10))habit('doors','A door swings shut by itself.',`A door by ${where(e.x,e.y)} swung shut by itself.`);});
+  if(od.length)add(hw('doors',2.5),()=>{const i=pick(od),dr=DOORS[i];if(!closeDoor(i))return;sfx.slam(dr.x+.5,dr.y+.5);G.at={x:dr.x+.5,y:dr.y+.5};if(hears(dr.x+.5,dr.y+.5,10))habit('doors','A door swings shut by itself.',`A door by ${where(e.x,e.y)} swung shut by itself.`);});
+  stir(e.x,e.y); // the truck's map registers that something happened here, whatever it was and whether or not anyone was near
   let q=Math.random()*o.reduce((s,x)=>s+x[0],0);
   for(const [w,f] of o){if((q-=w)<=0){f();break;}}
   for(const x of G.ps)x.res=Math.max(0,x.res);
@@ -1297,7 +1367,7 @@ function throwAt(ox,oy,p){
 }
 function tryHunt(forced){
   const e=G.ent;
-  if(G.type==='umbral'){const lit=live().map(p=>roomAt(p.x,p.y)).find(r=>r&&G.lights[r.id]);if(lit){setLight(lit.id,false);say('The lights die. It wants the dark.');habit('dark','The lights died by themselves.',`The light in the ${lit.name} died by itself, just as it stirred.`);e.cd=6;return;}}
+  if(G.type==='umbral'){const lit=live().map(p=>roomAt(p.x,p.y)).find(r=>r&&G.lights[r.id]);if(lit){G.at={x:lit.x+lit.w/2,y:lit.y+lit.h/2};setLight(lit.id,false);say('The lights die. It wants the dark.');habit('dark','The lights died by themselves.',`The light in the ${lit.name} died by itself, just as it stirred.`);e.cd=6;return;}}
   const near=forced&&G.rite.on?reader():null;
   const cr=G.crosses.find(c=>c.ch>0&&(dist(c,e)<5||(near&&dist(c,near)<5)));
   if(cr){cr.ch=0;e.cd=20;sfx.sizzle(cr.x,cr.y);G.fx.push({k:'flare',x:cr.x,y:cr.y,t:1,m:1});say('The crucifix burns black. The hunt is turned aside.','gold');return;}
@@ -1309,7 +1379,7 @@ function tryHunt(forced){
     e.cd=20;sfx.sizzle(hold.x,hold.y);G.fx.push({k:'flare',x:hold.x,y:hold.y,t:1,m:1});say('The crucifix burns in your hand and you let it fall. The hunt is turned aside.','gold');return;
   }
   if(live().some(p=>dist(e,p)<6)){const s=farSpot(7);if(s){e.x=s.x+.5;e.y=s.y+.5;}} // never start a hunt on top of anyone
-  e.state='warn';e.t=3.5;e.path=[];G.stats.hunts++;G.piano=-1;
+  e.state='warn';e.t=3.5;e.path=[];G.stats.hunts++;G.piano=-1;stir(e.x,e.y,2);
   G.rite.on=false;
   for(const p of G.ps)p.chan=null;
   if(FRONT>=0&&!G.doors[FRONT]){closeDoor(FRONT,true);sfx.knock(DOORS[FRONT].x+.5,DOORS[FRONT].y+.5);} // it shuts you in
@@ -1342,7 +1412,7 @@ function hunt(dt){
   if(cl){
     e.lx=cl.x;e.ly=cl.y;
     if(Math.hypot(cl.x-e.x,cl.y-e.y)<.6||(Math.floor(e.x)===Math.floor(cl.x)&&Math.floor(e.y)===Math.floor(cl.y))){ // at the closet (on the tile in front of it: coming in at a corner of that tile it used to stop a hair short and stand there until the hunt ran out): a hand on the door, a moment, and it opens
-      if(!(e.cw>0)){e.cw=1.5;sfx.knock(cl.x+.5,cl.y);}
+      if(!(e.cw>0)){e.cw=1.5;stir(cl.x,cl.y);sfx.knock(cl.x+.5,cl.y);}
       e.cw-=dt;
       if(e.cw<=0){e.cw=0;G.doors[cl.i]=0;syncDoors();sfx.creak(cl.x+.5,cl.y);}
       return;
@@ -1360,7 +1430,7 @@ function hunt(dt){
   // "Shut doors behind you", kept: a shut door on its way stops it for a moment (a bang on the door, then the handle) before it comes through
   const nt=e.path[0],nd=nt?DOORI[nt[0]+nt[1]*MW]:-1;
   if(nd>=0&&DOORS[nd].k==='room'&&G.doors[nd]&&!lockedDoor(nd)){
-    if(!(e.dw>0)){e.dk=e.dk||{};e.dw=e.dk[nd]?.3:1.5;e.dk[nd]=1;sfx.knock(nt[0]+.5,nt[1]+.5);} // (the same door shut on it again in the same hunt barely slows it)
+    if(!(e.dw>0)){e.dk=e.dk||{};e.dw=e.dk[nd]?.3:1.5;e.dk[nd]=1;stir(nt[0]+.5,nt[1]+.5);sfx.knock(nt[0]+.5,nt[1]+.5);} // (the same door shut on it again in the same hunt barely slows it)
     e.dw-=dt;if(e.dw>0)return;
     G.doors[nd]=0;syncDoors();sfx.creak(nt[0]+.5,nt[1]+.5);
   }else e.dw=0;
@@ -1407,7 +1477,7 @@ function take(p){
   if(p.carry){G.items.push({id:G.nid++,k:p.carry,x:p.x,y:p.y});p.carry=null;}
   p.down=true;p.chan=null;p.hidden=false;
   if(G.rite.on&&G.rite.reader===p.i)G.rite.on=false;
-  G.tookAt=where(p.x,p.y);
+  G.tookAt=where(p.x,p.y);witness('taken',p.x,p.y);
   if(!live().length)return lose();
   sfx.shriek(G.ent.x,G.ent.y);G.hurt=.8;
   say(`${pname(p)} was taken! Pray over them to bring them back.`,'danger',6);
@@ -1452,9 +1522,9 @@ function updEvidence(dt){
   }
   for(const s of G.echoes)s.vis=Math.max(0,s.vis-dt*1.5);
   const sp=1+G.stage*.2;
-  if(has('music')){G.sched.music-=dt*sp;if(G.sched.music<=0){G.sched.music=rand(26,40);sfx.piano(PIANO.x,PIANO.y-.6);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});if(live().some(p=>dist(p,PIANO)<15))found('music','The parlor piano plays a few notes by itself.',`The parlor piano played by itself: ${G.notes[0]}. The lid was open and nobody was there. Play those notes back at the piano to see whether it answers.`);}}
-  if(has('scratch')){G.sched.scratch-=dt*sp;if(G.sched.scratch<=0){const s=G.scratch;G.sched.scratch=rand(22,36);sfx.scratch(s.x,s.y);G.fx.push({k:'scratch',x:s.x,y:s.y,t:1.6,m:1.6});if(live().some(p=>dist(p,s)<8))found('scratch',s.floor?'Scratching, from under the floorboards.':'Scratching, from inside the walls.',`Scratching ${s.floor?'from under the floorboards':'from inside the walls'} in ${where(s.x,s.y)}, slow and patient, like fingernails.`);}}
-  if(has('photo')){G.sched.photo-=dt*sp;if(G.sched.photo<=0){G.sched.photo=rand(28,44);const up=G.photos.filter(f=>!f.fallen);if(up.length){const f=pick(up);f.fallen=true;const [x,y]=wallPos(f.x,f.y,f.s,5);sfx.crash(x/T,y/T);}}}
+  if(has('music')){G.sched.music-=dt*sp;if(G.sched.music<=0){G.sched.music=rand(26,40);stir(PIANO.x,PIANO.y);sfx.piano(PIANO.x,PIANO.y-.6);G.fx.push({k:'notes',x:PIANO.x,y:PIANO.y-1,t:2.5,m:2.5});if(live().some(p=>dist(p,PIANO)<15))found('music','The parlor piano plays a few notes by itself.',`The parlor piano played by itself: ${G.notes[0]}. The lid was open and nobody was there. Play those notes back at the piano to see whether it answers.`);}}
+  if(has('scratch')){G.sched.scratch-=dt*sp;if(G.sched.scratch<=0){const s=G.scratch;G.sched.scratch=rand(22,36);stir(s.x,s.y);sfx.scratch(s.x,s.y);G.fx.push({k:'scratch',x:s.x,y:s.y,t:1.6,m:1.6});if(live().some(p=>dist(p,s)<8))found('scratch',s.floor?'Scratching, from under the floorboards.':'Scratching, from inside the walls.',`Scratching ${s.floor?'from under the floorboards':'from inside the walls'} in ${where(s.x,s.y)}, slow and patient, like fingernails.`);}}
+  if(has('photo')){G.sched.photo-=dt*sp;if(G.sched.photo<=0){G.sched.photo=rand(28,44);const up=G.photos.filter(f=>!f.fallen);if(up.length){const f=pick(up);f.fallen=true;const [x,y]=wallPos(f.x,f.y,f.s,5);stir(f.x+.5,f.y+.5);sfx.crash(x/T,y/T);}}}
   for(const f of G.photos)if(f.fallen&&!f.seen&&anySees(f.x+.5,f.y+.5,3.5)){f.seen=true;found('photo','A framed photo lies face down on the floor.',`A framed photo of ${G.name} lay face down in ${where(f.x+.5,f.y+.5)}. The glass was cracked from the inside out.`);}
   for(const it of G.items)if(it.show>0)it.show-=dt;
 }
@@ -1661,6 +1731,7 @@ function update(dt){
   for(const p of G.ps)updChan(p,dt);
   if(!simOn())return;
   updUnrest(dt);updEntity(dt);if(!simOn())return;
+  for(const id in G.heat)G.heat[id]*=Math.pow(.5,dt/100); // activity fades: half of it is gone in a hundred seconds
   updHabits(dt);updPuz();if(G.known&&!G.briefed&&live().some(p=>tile(Math.floor(p.x),Math.floor(p.y))==='T'))brief();
   if(G.bye&&G.bye.t>0){G.bye.t-=dt;if(G.byeSay>0){G.byeSay-=dt;if(G.byeSay<=0)say(story().bye[1],'gold',7);}if(G.bye.t<=0)say(`${G.name} is at peace. Go back to the truck.`,'gold',10);}
   updEvidence(dt);updProj(dt);updRite(dt);updFx(dt);
@@ -2049,7 +2120,7 @@ function satchel(){ // clues never take a hand: they go in one bag the whole tea
 }
 function hud(){
   const play=!atTitle();
-  if(G&&((G.mode==='truck'&&G.ttab===2)||G.mode==='journal'))planBg(); // a page that shows the plan is open (the map, the journal): keep its picture current
+  if(G&&((G.mode==='truck'&&G.ttab===2)||G.mode==='journal')){planBg();const lc=$('mapLive');if(lc)paintLive(lc.getContext('2d'),24,false,G.mode==='journal');} // a page that shows the plan is open (the map, the journal): keep its picture current, and paint what is live over it
   riteUI();
   $('meters').hidden=$('journal').hidden=!play;
   $('toasts').classList.toggle('low',!!G&&G.rite.on&&reader().y>11);
@@ -2058,7 +2129,7 @@ function hud(){
     set('toasts','');return;
   }
   const ty=TYPES[G.type],u=G.unrest,col=u>=75?'var(--red)':u>=50?'#ff9a4a':u>=25?'var(--gold)':'var(--blue)';
-  if(G.lobby)set('case',`<h4>In the truck</h4><p class="part">No case open</p><p>${guest()?'Your friend takes the case at the panel by the cab.':'The panel on the wall by the cab takes a case. The back doors stay shut until then.'}</p>`);
+  if(G.lobby)set('case',`<h4>In the truck</h4><p class="part">No case open</p><p>${guest()?'Your friend takes the case at the button by the doors.':'The button by the back doors takes the case. They stay shut until then.'}</p>`);
   else set('case',`<h4>${G.known?ty.name:'Unknown spirit'}</h4><p class="part">${G.peace?'At peace':G.briefed?'Part two: what does it want?':G.known?'Go back to the truck for its file':'Part one: what is it?'}</p><p>${houseOf()}${G.lairKnown?`. It lingers in the ${lairRoom().name}`:''}.</p><div class="m"><span>Unrest</span><div class="bar"><i style="width:${Math.round(u)}%;background:${G.peace?'var(--blue)':col}"></i></div><small>${G.peace?'At peace':STAGES[G.stage]}</small></div>${satchel()}`);
   set('meters',G.ps.map(p=>{
     const c=p.res<35?'var(--red)':p.res<60?'var(--gold)':'var(--blue)';
@@ -2150,7 +2221,7 @@ function paintPlan(m,k){
   }
   m.strokeStyle='rgba(58,42,31,.6)';m.lineWidth=.04;m.setLineDash([.34,.14,.05,.14]);m.beginPath();m.moveTo(.12,22.1);m.lineTo(.12,FY-.06);m.lineTo(17.8,FY-.06);m.moveTo(19.2,FY-.06);m.lineTo(MW-.12,FY-.06);m.lineTo(MW-.12,22.1);m.stroke();m.setLineDash([]);
   // rooms somebody has stood in: a wash of the floor's colour, boards or tiles lightly ruled, the rug
-  for(const r of ROOMS){
+  for(const r of []){ // (no longer drawn: the designer, 2026-12-24, wanted the map to be "a useful data point", without furniture)
     if(!seen(r.id))continue;
     m.fillStyle=`rgba(${PLAN_WASH[r.id]},.18)`;m.fillRect(r.x+.06,r.y+.06,r.w-.12,r.h-.12);
     m.strokeStyle=r.fl==='tile'?'rgba(70,88,96,.2)':'rgba(110,78,44,.17)';m.lineWidth=.02;m.beginPath();
@@ -2158,7 +2229,7 @@ function paintPlan(m,k){
     else if(r.fl==='tile'){for(let y=r.y+1;y<r.y+r.h;y++){m.moveTo(r.x+.1,y);m.lineTo(r.x+r.w-.1,y);}for(let x=r.x+1;x<r.x+r.w;x++){m.moveTo(x,r.y+.1);m.lineTo(x,r.y+r.h-.1);}}
     m.stroke();
   }
-  for(const [x,y,w,h,c] of RUGS){
+  for(const [x,y,w,h,c] of []){
     const r=roomAt(x+w/2,y+h/2);if(!r||!seen(r.id))continue;
     m.globalAlpha=.22;m.fillStyle=c;rrp(x,y,w,h,.12);m.fill();m.globalAlpha=1;
     rrp(x,y,w,h,.12);m.strokeStyle='rgba(58,52,46,.6)';m.lineWidth=.035;m.stroke();rrp(x+.2,y+.2,w-.4,h-.4,.08);m.lineWidth=.02;m.stroke();
@@ -2182,7 +2253,7 @@ function paintPlan(m,k){
   m.strokeStyle=INK;
   const leaf=(hx,hy,ex,ey,a0,a1,acw,lw=.055)=>{m.lineWidth=lw;m.beginPath();m.moveTo(hx,hy);m.lineTo(ex,ey);m.stroke();m.lineWidth=.022;m.beginPath();m.arc(hx,hy,.88,a0,a1,acw);m.stroke();};
   for(const d of DOORS){
-    const {x,y}=d;
+    const {x,y}=d;if(d.k!=='closet')continue; // (room doors and the front door are drawn live, as they stand: paintLive)
     if(d.k==='closet'){const s=d.hs>0,hy=s?y+.94:y+.06;m.lineWidth=.06;m.beginPath();m.moveTo(x,y+.06);m.lineTo(x,y+.94);m.stroke();m.lineWidth=.022;m.beginPath();m.arc(x,hy,.88,s?-Math.PI/2:Math.PI/2,Math.PI,s);m.stroke();}
     else if(d.ns){const into=d.k!=='front'&&(roomAt(x+.5,y+1.5)||{id:'hall'}).id!=='hall'?1:-1;leaf(x+.06,y+.5,x+.06,y+.5+into*.88,0,into*Math.PI/2,into<0,d.k==='front'?.075:.055);}
     else leaf(x+.5,y+.06,x+1.38,y+.06,Math.PI/2,0,true);
@@ -2201,7 +2272,7 @@ function paintPlan(m,k){
       PLANF.push({c,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,tiles,room:(roomAt(x0+.5,y0+.5)||{}).id});
     }
   }
-  for(const f of PLANF){
+  for(const f of []){ // (furniture is no longer drawn)
     const {c,x,y,w,h}=f;
     if(!f.room||!seen(f.room))continue;
     switch(c){
@@ -2254,7 +2325,7 @@ function paintPlan(m,k){
   {
     const s=play?(G.story&&!G.known?'THE HOUSE ON '+STORIES[G.story].place.toUpperCase():'THE HOUSE OF '+G.name):'THE HOUSE';
     const by=MH-2.45;m.fillStyle='rgba(234,222,192,.92)';m.fillRect(.5,by,10.6,2.1);m.strokeStyle=INK;m.lineWidth=.05;m.strokeRect(.5,by,10.6,2.1);m.lineWidth=.02;m.strokeRect(.6,by+.1,10.4,1.9);
-    txt(s,.9,by+.62,.5,INK,{f:type,w:400,al:'left'});txt('Ground floor. Filled in as the team finds it.',.9,by+1.22,.33,INK,{f:type,w:400,al:'left'});txt('From the deeds. Not to scale.',.9,by+1.7,.27,'rgba(58,42,31,.65)',{f:type,w:400,al:'left'});
+    txt(s,.9,by+.62,.5,INK,{f:type,w:400,al:'left'});txt('Ground floor. Kept up to the minute.',.9,by+1.22,.33,INK,{f:type,w:400,al:'left'});txt('From the deeds. Not to scale.',.9,by+1.7,.27,'rgba(58,42,31,.65)',{f:type,w:400,al:'left'});
     const cx=32.6,cy=MH-1.15;m.strokeStyle=INK;m.lineWidth=.03;m.beginPath();m.arc(cx,cy,.6,0,6.3);m.moveTo(cx,cy+.6);m.lineTo(cx,cy);m.moveTo(cx-.6,cy);m.lineTo(cx+.6,cy);m.stroke();
     m.beginPath();m.moveTo(cx,cy-.84);m.lineTo(cx+.16,cy);m.lineTo(cx,cy-.14);m.lineTo(cx-.16,cy);m.closePath();m.fillStyle=INK;m.fill();txt('N',cx,cy-1.12,.42,INK,{f:type,w:400});
   }
@@ -2358,7 +2429,7 @@ function journalHTML(){
     const r=G.lairKnown?lairRoom():null;planBg();
     if(two)L=`<div class="memo">${CLIP}<h4>FILE: ${t.name.toUpperCase()}</h4>${G.story?story().file.map(x=>`<p><b>${x}</b></p>`).join(''):''}<p>${t.kind}. ${t.story}</p><ul>${t.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p>It only ever wants one of three things: ${listOr(t.wants.map(x=>NEEDS[x].n.toLowerCase()))}. Which one is your job.</p></div>`;
     else L=`<div class="memo">${CLIP}<h4>FIELD NOTES: ${G.known?t.name.toUpperCase():'UNKNOWN'}</h4>${G.known?`<p>It is ${the(G.type)}. The full file is on the whiteboard in the truck, with the tools for part two.</p>`:`<p>Nobody knows what haunts this house. Four kinds of spirit linger in places like it, and each has habits it cannot help.</p><ul>${TYPE_KEYS.map(x=>`<li>${TYPES[x].name}: ${TYPES[x].habits.map(h=>HABITS[h].n.toLowerCase()).join(', ')}.</li>`).join('')}</ul><p>Two habits witnessed will name it. Then come back to the truck.</p>`}</div>`;
-    R=`<h3>The house</h3><div class="plan"><div class="planbg" role="img" aria-label="Floor plan of the house"></div></div><div class="ob">${houseOf()}.</div><div class="ob">${r?`It lingers in the ${r.name}: the cold spot is ringed in red.`:'We still do not know which room it keeps to.'}</div><div class="mn">Its mood: ${G.peace?'at peace':STAGES[G.stage].toLowerCase()}. ${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far.</div>`;
+    R=`<h3>The house</h3><div class="plan"><div class="planbg" role="img" aria-label="Floor plan of the house" style="position:relative"><canvas id="mapLive" width="${PLW*24}" height="${PLH*24}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></div></div><div class="ob">${houseOf()}.</div><div class="ob">${r?`It lingers in the ${r.name}: the cold spot is ringed in red.`:'We still do not know which room it keeps to.'}</div><div class="mn">Its mood: ${G.peace?'at peace':STAGES[G.stage].toLowerCase()}. ${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far.</div>`;
   }
   const tabs=['Findings',two?(G.story?'Who it was':'Wants'):'What it is','Report'].map((x,i)=>`<button class="jtab t${i}${i===tab?' on':''}" data-act="jtab" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
   return `<div class="jb"><div class="jsp"><section class="jpg l">${L}</section><section class="jpg r">${R}</section></div><div class="jtabs">${tabs}<button class="jtab tc" data-act="closeJournal">Close (J)</button></div></div>`;
@@ -2521,9 +2592,10 @@ function truckMap(){ // the sheet pinned to the truck wall, with a pin for each 
   const h=G.hist,n=Math.max(h.length,24),pts=h.map((v,i)=>`${(i/(n-1)*200).toFixed(1)},${(88-v*.8).toFixed(1)}`).join(' ');
   const graph=`<svg class="ugraph" viewBox="0 -8 200 104" role="img" aria-label="Its unrest over time">${[0,25,50,75,100].map(v=>`<line x1="0" x2="200" y1="${88-v*.8}" y2="${88-v*.8}" stroke="rgba(70,110,150,.32)"/>`).join('')}${Array.from({length:10},(_,i)=>`<line y1="-8" y2="96" x1="${i*20+10}" x2="${i*20+10}" stroke="rgba(70,110,150,.16)"/>`).join('')}${STAGES.map((s,i)=>`<text x="4" y="${85-i*20}" fill="#5a4b3a" font-size="9.5" font-family="'Special Elite','Courier New',monospace">${s}</text>`).join('')}<polyline points="${pts}" fill="none" stroke="#a3263a" stroke-width="2" stroke-linejoin="round"/></svg>`;
   const who=G.ps.map(p=>`<div class="m"><span>${G.coop?pname(p):'Resolve'}</span><div class="bar"><i style="width:${Math.round(p.res)}%"></i></div><small>${p.down?'taken':p.hidden?'hiding':inZone(p.x,p.y)?'at the truck':(roomAt(p.x,p.y)||{name:p.y>=FY?'street':p.y>=21.2?'garden':'doorway'}).name}</small></div>`).join('');
-  return `<div class="tk mapk"><div><div class="tmap planbg" role="img" aria-label="Floor plan of the house">${m}</div>
-    <div class="legend"><span><i></i>${G.coop?'Player 1':'You'}</span>${G.coop?'<span><i style="background:var(--blue)"></i>Player 2</span>':''}${ROOMS.some(q=>!G.been[q.id])?'<span>A room stays blank until one of you has stood in it.</span>':''}${G.lairKnown?'<span>Ringed in red: where it lingers</span>':''}</div></div>
-    <div><div class="pinned"><h3>Its unrest so far</h3>${graph}<p>${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p></div><div class="pinned"><h3>The team</h3>${who}</div></div></div>`;
+  const seenL=G.marks.slice(-5).reverse().map(q=>`<div class="m"><small>${fmt(q.t)}</small><span>${WITN[q.k]||q.k}, ${where(q.x,q.y)}</span></div>`).join('');
+  return `<div class="tk mapk"><div><div class="tmap planbg" role="img" aria-label="Floor plan of the house"><canvas id="mapLive" width="${PLW*24}" height="${PLH*24}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>${m}</div>
+    <div class="legend"><span><i></i>${G.coop?'Player 1':'You'}</span>${G.coop?'<span><i style="background:var(--blue)"></i>Player 2</span>':''}<span><i style="background:#ffcc5c;border-radius:2px"></i>lit</span><span><i style="background:repeating-linear-gradient(135deg,#a3263a 0 2px,transparent 2px 5px);border-radius:2px"></i>where it has been busy</span><span><i style="background:#b9a98a;border-radius:1px;height:5px"></i>door shut</span><span><i style="background:#a3263a;border-radius:1px;height:5px"></i>locked</span><span><i style="background:none;border:2px solid #5f7ea6"></i>a sound, just now</span></div></div>
+    <div><div class="pinned"><h3>Its unrest so far</h3>${graph}<p>${G.stats.hunts} hunt${G.stats.hunts===1?'':'s'} so far. ${fmt(G.stats.time)} on the job.</p></div>${seenL?`<div class="pinned"><h3>Witnessed</h3>${seenL}</div>`:''}<div class="pinned"><h3>The team</h3>${who}</div></div></div>`;
 }
 const SCREENS={
   note:()=>`<div class="paper">${G.paper}<button class="btn" data-act="closeNote">Put it away</button></div>`,
@@ -2547,7 +2619,7 @@ function screen(k){
   unlockPointer();o.hidden=false;o.innerHTML=SCREENS[k]();
   const b=o.querySelector('.btn:not(.ghost):not(.sm)');if(b&&k!=='title'&&k!=='truck')b.focus({preventScroll:true});
 }
-function enterHouse(){G.mode='play';screen(null);say(G.lobby?(guest()?'You are in the truck. Your friend takes the case at the panel by the cab.':'The panel by the cab takes a case.'):`${G.story&&!G.known?'The house on '+story().place:'The house of '+G.name}. The plan is on the whiteboard.`,'gold',8);} // no page before the case: it starts in the truck, and what needs explaining is on the truck's boards
+function enterHouse(){G.mode='play';screen(null);say(G.lobby?(guest()?'You are in the truck. Your friend takes the case at the button by the doors.':'The button by the doors takes the case.'):`${G.story&&!G.known?'The house on '+story().place:'The house of '+G.name}. The plan is on the whiteboard.`,'gold',8);} // no page before the case: it starts in the truck, and what needs explaining is on the truck's boards
 // The designer, 2026-12-24, about the title page: "i wanna take all of this and build it into the truck on a panel, the truck can be closed until you
 // start off that panel. This way when i start the game i am immediately in the truck". So there is no title page. The game opens, and comes back
 // after a case, to the inside of the shut truck (G.lobby): the case is already chosen, the clock is stopped, and nobody can leave. The panel on the
@@ -3132,7 +3204,7 @@ function netApply(m){ // a fresh picture of the house has arrived from the host
   if(same)Object.assign(g,{mode:old.mode,ttab:old.ttab,jtab:old.jtab,jsince:old.jsince,jlast:old.jlast,paper:old.paper}); // my own screens and my own place in the journal
   else Object.assign(g,{mode:G.mode,ttab:1,jtab:0,jsince:0,jlast:0,paper:''});
   g.unread=g.log.filter(e=>e.t>(g.jlast||0)).length;
-  NET.loc=NET.loc.filter(x=>x.until>now&&!(!g.lobby&&/takes the case at the panel/.test(x.s)));g.msgs=Array.isArray(g.msgs)?g.msgs:[]; // (the truck's waiting line goes once the case is taken)
+  NET.loc=NET.loc.filter(x=>x.until>now&&!(!g.lobby&&/takes the case at the button/.test(x.s)));g.msgs=Array.isArray(g.msgs)?g.msgs:[]; // (the truck's waiting line goes once the case is taken)
   g.msgs=g.msgs.concat(NET.loc.filter(x=>!g.msgs.some(q=>q.s===x.s)).map(x=>({s:x.s,c:x.c,t:1}))).slice(-4); // plus anything said only on my screen
   G=g;NET.live=true;
   guestPhase(m.ph);
@@ -3903,6 +3975,9 @@ function buildTruck(S){ // the truck you walk into from the back: a rack of shel
     Q(S.plate,bx,y,bz-pw,bx,y,bz+pw,bx,y+ph,bz+pw,bx,y+ph,bz-pw,-1,0,0,WHITE,1,.3,0,vb,1,va);
     const m=mk(F,x1-.012,1.28,bz,Math.PI/2),yl=C3('#d9a81e'),bk=C3('#17181b');
     AIMS.push({id:'drop',b:[x1-.14+TDX,1.05,bz-.25/HS+TDZ,x1+TDX,1.51,bz+.25/HS+TDZ],reach:2.2});
+    // The button by the back doors (the designer, 2026-12-24: "a button by the door like phasma where if i press the button it means i accept the quest,
+    // the door is the gate so we should make the button to that gate next the door"). It is drawn each frame (scene3D), lit while the doors are shut.
+    GOBTN={x:x0+.21+TDX,z:zs-.014+TDZ};AIMS.push({id:'go',b:[x0+.21-.17/HS+TDX,1.0,zs-.16+TDZ,x0+.21+.17/HS+TDX,1.52,zs+TDZ],reach:2.6});
     m.box(-.19,-.19,0,.19,.19,.075,yl);
     for(const sy of [-.19,.155])for(let i=0;i<4;i++)m.box(-.19+i*.1,sy,.075,-.14+i*.1,sy+.035,.078,bk);   // black teeth along its top and bottom edges
     m.rod([0,0,.075],[0,0,.11],.115,.115,bk,{n:18,caps:0});
@@ -4078,10 +4153,12 @@ function paintBoard(){ // the whiteboard: the steps of the plan, ticked off, wit
   });
   m.fillStyle='#5a584f';m.font='500 26px '+hand;m.fillText('Press E to read it all',28,366);
 }
+let GOBTN=null; // where the button by the back doors is (set when the truck is built)
 let TMQ=null; // where the wall map hangs (set when the truck is built), so a pin can be stuck in it for each of you
 function paintTMap(){ // the wall map: the same sheet the map screen shows (plan, in the rules file). The pins are shapes (scene3D), not paint
   const m=TMAP.getContext('2d'),k=PLK,c=plan();
   if(c)m.drawImage(c,0,0);
+  paintLive(m,k,true); // lights, doors, where it has been busy, what has been witnessed (the rings of sound are on the map page only: this sheet is painted about once a second)
 }
 function truckTex(now){ // repaint the two boards about once a second while anyone is near enough to see them
   if(now-R3.boardAt<1000)return;R3.boardAt=now;
@@ -4090,7 +4167,7 @@ function truckTex(now){ // repaint the two boards about once a second while anyo
   const up=(t,c)=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);};
   const pk=[G&&G.lobby&&!atTitle()?1:0,guest()?1:0,NET.on?1:0,NET.code,OPT.gentle?1:0,OPT.flicker,OPT.mute?1:0,OPT.sens,HS,planFonts].join(); // the case panel and the settings board: painted when what they say changes
   if(pk!==R3.panelKey){R3.panelKey=pk;paintCase();paintSet();up(R3.TX.caseb,CASEB);up(R3.TX.setb,SETB);}
-  const st=G&&!atTitle()?coach():[],key=st.map(x=>x.t.length+(x.done?'+':'-')).join('')+(G&&G.briefed?'B':'')+(plan(),planKey);
+  const st=G&&!atTitle()?coach():[],key=st.map(x=>x.t.length+(x.done?'+':'-')).join('')+(G&&G.briefed?'B':'')+(plan(),planKey)+liveKey();
   if(key===R3.boardKey)return;R3.boardKey=key;
   paintBoard();paintTMap();up(R3.TX.board,BOARD);up(R3.TX.tmap,TMAP);
 }
@@ -4671,6 +4748,12 @@ function scene3D(now){
       m.box(L-.22,1.15,-.06,L-.14,1.45,.06,hn);
     }
   }
+  if(GOBTN&&!title&&p.y>=FY-1){ // the button by the back doors: green and lit until the case is taken, dull afterwards
+    const b=GOBTN,on=!!g.lobby,m=mk(F,b.x,1.26,b.z,Math.PI),gr=on?[.2,.86,.36]:[.12,.3,.17],bk=C3('#1b1d21'),yl=C3('#d9a81e');
+    m.box(-.17,-.22,0,.17,.22,.06,bk);m.box(-.17,.19,.06,.17,.22,.066,yl);m.box(-.17,-.22,.06,.17,-.19,.066,yl);
+    m.rod([0,0,.06],[0,0,.1],.105,.105,gr,{n:18,caps:1});
+    if(on)spr(AD,'glow',b.x,1.26,b.z-.13,.55,.55,[.3,1,.45],.5+.18*Math.sin(now*.005),1);
+  }
   if(TMQ&&!title&&p.y>=FY-1)for(const q of g.ps){ // a pin in the wall map for each of you, where you stand
     const X=TMQ.xl+(TMQ.xr-TMQ.xl)*(q.x+PM)/PLW,Y=TMQ.y1-(TMQ.y1-TMQ.y0)*(q.y+PM)/PLH,c=q.i?[.56,.82,1]:[.95,.7,.28];
     box(F,X-.012,Y-.018,TMQ.z-.022,X+.012,Y+.018,TMQ.z,c,{e:.35});box(F,X-.004,Y-.006,TMQ.z-.03,X+.004,Y+.006,TMQ.z-.022,[.16,.11,.06]);
@@ -4912,7 +4995,7 @@ function hud3D(now){ // the few things drawn over the 3D picture
       txt={salt:'Pouring salt...',pray:'Praying...',pry:'Prying up the board...',search:'Looking...',box:'Prying the box open...'}[p.chan.k];key='';
       ctx.strokeStyle='rgba(236,232,222,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(W/2,HV/2,18,-Math.PI/2,-Math.PI/2+Math.PI*2*p.chan.t/p.chan.dur);ctx.stroke();
     }else{const nb=nearby(p);if(nb){txt=nb.label;if(nb.k==='none')key='';
-      if((nb.g||nb.k==='drop')&&R3.aim&&R3.aim.n===R3.fn){ // corner marks round the one thing you are pointing at
+      if((nb.g||nb.k==='drop'||nb.k==='go')&&R3.aim&&R3.aim.n===R3.fn){ // corner marks round the one thing you are pointing at
         const [u0,v0,u1,v1]=R3.aim.r,l=Math.min(14,(u1-u0)*.25,(v1-v0)*.25);ctx.strokeStyle='rgba(242,179,71,.9)';ctx.lineWidth=2;ctx.beginPath();
         for(const [x,y,sx,sy] of [[u0,v0,1,1],[u1,v0,-1,1],[u0,v1,1,-1],[u1,v1,-1,-1]]){ctx.moveTo(x+sx*l,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*l);}
         ctx.stroke();}}}
@@ -5038,7 +5121,7 @@ function solveLines(){ // the answer to this house, for the notes page: what it 
   L.push(`Where things are: ${G.items.filter(it=>IT[it.k].found).map(it=>`${it.k==='page'?'a letter page':IT[it.k].n.toLowerCase()} in ${where(it.x,it.y)}`).join('; ')||'nothing left lying about'}; the loose floorboard in ${where(fb.x+.5,fb.y+.5)}${fb.open?' (open)':''}.`);
   L.push(`The words of the farewell: ${finaleLines(G.need).join(' / ')}.`);
   if(G.story)L.push(`This is a written case: ${STORIES[G.story].name}, ${STORIES[G.story].place}.`);
-  L.push(G.lobby?'Right now: the truck is shut. Take the case at the panel by the cab.':G.peace?'Right now: it is at peace. Walk back to the truck.':!G.known?'Right now: part one. Find its room and watch what it does.':!G.briefed?'Right now: it has a name. Go back to the truck for its file.':`Right now: ${howToGive(G.need)}`);
+  L.push(G.lobby?'Right now: the truck is shut. Take the case at the button by the back doors (or at the panel by the cab).':G.peace?'Right now: it is at peace. Walk back to the truck.':!G.known?'Right now: part one. Find its room and watch what it does.':!G.briefed?'Right now: it has a name. Go back to the truck for its file.':`Right now: ${howToGive(G.need)}`);
   return L;
 }
 function teleTick(gap,work,now){ // every frame: keep count; once a second: tell
@@ -5102,7 +5185,7 @@ function start(d){
   OPT.coop=false; // two players on one screen needed the overhead view, which is no longer offered: two players is online now
   buildMap();init3D();
   const s=d.G;
-  if(s&&s.v===10&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','truck','journal'].includes(s.mode)){G=s;G.mode='pause';screen(G.mode);}
+  if(s&&s.v===11&&TYPES[s.type]&&Array.isArray(s.ps)&&['play','pause','note','truck','journal'].includes(s.mode)){G=s;G.mode='pause';screen(G.mode);}
   else toLobby();
   window.claude?.hot?.snapshot?.(()=>({G:G&&['play','pause','note','truck','journal'].includes(G.mode)?G:null,OPT,BEST}));
   try{const q=new URLSearchParams(location.search).get('net')||'',[role,room]=q.split(':');if((role==='host'||role==='join')&&room)netLocal(role,room.replace(/[^\w-]/g,''));}catch(err){} // two windows on one computer: add ?net=host:ROOM to one address and ?net=join:ROOM to the other
