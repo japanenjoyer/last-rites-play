@@ -20,7 +20,7 @@ header p{margin:0;color:var(--dim);font-size:17px}
 button{font:inherit;cursor:pointer}
 kbd{font:600 .85em/1.4 Inter,sans-serif;background:#262834;border:1px solid #3a3d4c;border-bottom-width:2px;border-radius:4px;padding:0 .4em;color:var(--ink);white-space:nowrap}
 #game{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
-#fpsm{position:absolute;left:8px;bottom:8px;z-index:6;max-width:calc(100% - 16px);font:12px/1.35 ui-monospace,Consolas,monospace;color:#d6f5e6;background:rgba(0,0,0,.66);padding:3px 8px;border-radius:5px;pointer-events:none}
+#fpsm{position:absolute;left:8px;bottom:8px;z-index:6;max-width:calc(100% - 16px);white-space:pre-line;font:12px/1.35 ui-monospace,Consolas,monospace;color:#d6f5e6;background:rgba(0,0,0,.66);padding:3px 8px;border-radius:5px;pointer-events:none}
 #stage{position:relative;aspect-ratio:36/30;background:#000;border-radius:12px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px #000;user-select:none;-webkit-user-select:none}
 #stage.fp{aspect-ratio:36/25} /* first person keeps the wide view it had */
 #gl,#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -3521,6 +3521,8 @@ function stoneTex(g){ // letter the stone again when the case changes
   paintStone(g);gl.bindTexture(gl.TEXTURE_2D,R3.TX.stone);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,STONE);gl.generateMipmap(gl.TEXTURE_2D);
 }
+let GPUN=''; // the graphics card's name, for the readout
+let ANISO; // how sharply slanted surfaces may be drawn: asked of the graphics card ONCE. Asking makes the page wait for the card to catch up, and tex used to ask for every one of forty pictures (most of the half-second pause at the start)
 function tex(src,o={}){
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
@@ -3529,8 +3531,8 @@ function tex(src,o={}){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,o.near?gl.NEAREST:gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,o.rep?gl.REPEAT:gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,o.rep===1?gl.REPEAT:gl.CLAMP_TO_EDGE);
-  const an=gl.getExtension('EXT_texture_filter_anisotropic');
-  if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  if(ANISO===undefined){const an=gl.getExtension('EXT_texture_filter_anisotropic');ANISO=an?[an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT))]:null;}
+  if(ANISO)gl.texParameterf(gl.TEXTURE_2D,ANISO[0],ANISO[1]);
   return t;
 }
 
@@ -4275,6 +4277,7 @@ function init3D(){
   const c=$('gl');
   try{gl=c.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});}catch(err){gl=null;}
   if(!gl)return;
+  try{const di=gl.getExtension('WEBGL_debug_renderer_info');GPUN=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \(([^,]*, )?/,'').replace(/ \(0x[0-9A-Fa-f]+\).*$| Direct3D.*$|, D3D.*$/,''):'';}catch(err){} // asked first, before anything is sent to the card: asking later would wait for all of it
   try{
     c.width=Math.round(W*CAM.scale);c.height=Math.round(HV*CAM.scale);
     const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
@@ -4305,7 +4308,7 @@ function init3D(){
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);
     c.addEventListener('webglcontextlost',e=>{e.preventDefault();R3=null;});
     R3={c,U,TX,S,D,mesh,stoneKey:'',grid,gk:'',boardAt:0,boardKey:'',sw:1,lawn:1,fixKey:null,gpu:''};
-    try{const di=gl.getExtension('WEBGL_debug_renderer_info');R3.gpu=di?String(gl.getParameter(di.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \(([^,]*, )?/,'').replace(/ \(0x[0-9A-Fa-f]+\).*$| Direct3D.*$|, D3D.*$/,''):'';}catch(err){}
+    R3.gpu=GPUN;
     loadArt();
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R3){R3.stoneKey=null;R3.panelKey=null;R3.boardAt=0;}}); // cut the letters again once the proper font has arrived
     try{document.fonts.load('40px "Special Elite"').then(plateTex,()=>{});}catch(err){}
@@ -4837,20 +4840,35 @@ function frame(dt,now){ // one step of everything; the loop below calls it once 
   hudT-=dt;if(hudT<=0){hudT=.1;hud();ambience();}
 }
 const FPSM={on:true,t:0,n:0,sum:0,work:0,worst:0,el:null,hist:[]}; // a small readout of how the game is running. ON from the start for now (the designer, 2026-12-24: "can we put an fps meter into the game for a bit"); F3 hides and shows it
+// The first ten seconds, second by second, shown under the readout for now (the designer, 2026-12-24: "12 fps it says when i first loadin"): how many
+// frames came, how much of each second the game itself used, the longest wait for a frame, and the long jobs the browser reports (in the game, or
+// outside it: the page around it, or the browser). It tells apart a slow game from a game that is being kept waiting.
+const BOOT={t0:0,sec:[],long:[]};
+try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(BOOT.long.length<80)BOOT.long.push([e.name==='self'?0:1,Math.round(e.duration)]);}).observe({type:'longtask',buffered:true});}catch(err){}
+function bootNote(gap,work,now){
+  if(!BOOT.t0)BOOT.t0=now-gap;
+  const s=Math.floor((now-BOOT.t0)/1000);if(s>=10)return;
+  const b=BOOT.sec[s]||(BOOT.sec[s]={n:0,w:0,g:0,f:document.hasFocus()?1:0});b.n++;b.w+=work;if(gap>b.g)b.g=gap;
+}
+function bootText(){
+  const s=Array.from({length:Math.min(10,BOOT.sec.length)},(_,i)=>BOOT.sec[i]||{n:0,w:0,g:0,f:0}),L=BOOT.long,inG=L.filter(x=>!x[0]),out=L.filter(x=>x[0]),ms=a=>a.reduce((t,x)=>t+x[1],0);
+  return `\nfirst ${s.length} s, second by second \u00b7 frames: ${s.map(b=>b.n).join(' ')}\ngame's own work, ms: ${s.map(b=>Math.round(b.w)).join(' ')} \u00b7 longest wait, ms: ${s.map(b=>Math.round(b.g)).join(' ')}\nlong jobs: ${inG.length} in the game (${ms(inG)} ms), ${out.length} outside it (${ms(out)} ms) \u00b7 had focus: ${s.map(b=>b.f).join('')}`;
+}
 function meter(gap,work,now){
   const m=FPSM;m.n++;m.sum+=gap;m.work+=work;if(gap>m.worst)m.worst=gap;
   if(now-m.t<500)return;
   if(!m.el){m.el=document.createElement('div');m.el.id='fpsm';$('stage').appendChild(m.el);}
   m.el.hidden=false;
   m.hist.push(m.worst);if(m.hist.length>6)m.hist.shift();
-  m.el.textContent=`${Math.round(1000*m.n/m.sum)} fps \u00b7 frame ${(m.sum/m.n).toFixed(1)} ms \u00b7 slowest ${Math.round(m.worst)} (last 3 s: ${Math.round(Math.max(...m.hist))}) \u00b7 game's work ${(m.work/m.n).toFixed(1)} ms${METER3?' \u00b7 '+METER3():''}`;
+  m.el.textContent=`${Math.round(1000*m.n/m.sum)} fps \u00b7 frame ${(m.sum/m.n).toFixed(1)} ms \u00b7 slowest ${Math.round(m.worst)} (last 3 s: ${Math.round(Math.max(...m.hist))}) \u00b7 game's work ${(m.work/m.n).toFixed(1)} ms${METER3?' \u00b7 '+METER3():''}${bootText()}`;
   m.t=now;m.n=0;m.sum=0;m.work=0;m.worst=0;
 }
 function loop(now){
   const gap=now-last,dt=Math.min(.05,gap/1000);last=now;
-  const w0=FPSM.on?performance.now():0;
+  const w0=performance.now();
   try{frame(dt,now);}catch(err){if(!errShown){errShown=true;console.error(err);}}
-  if(FPSM.on)meter(gap,performance.now()-w0,now);
+  const wk=performance.now()-w0;bootNote(gap,wk,now);
+  if(FPSM.on)meter(gap,wk,now);
   requestAnimationFrame(loop);
 }
 function start(d){
