@@ -5115,7 +5115,7 @@ function frame(dt,now){ // one step of everything; the loop below calls it once 
   render(now);
   hudT-=dt;if(hudT<=0){hudT=.1;hud();ambience();}
 }
-const FPSM={on:true,t:0,n:0,sum:0,work:0,worst:0,el:null,hist:[]}; // a small readout of how the game is running. ON from the start for now (the designer, 2026-12-24: "can we put an fps meter into the game for a bit"); F3 hides and shows it
+const FPSM={on:false,t:0,n:0,sum:0,work:0,worst:0,el:null,hist:[]}; // a small readout of how the game is running. Off unless asked for with F3 (the designer, 2026-12-26: "can you take the fps window off of it, we fixed that issue"; it was on from the start for two days while the frame rate was looked into)
 /* ---------- telling the notes page, and at home the log, what is going on ---------- */
 // The designer, 2026-12-24: "we will make two pages, one for the game and one for things like debugging, explanation and how to solve the map. this
 // will let me see what should work in theory and it will help you be able to see stats without being in the game ... if we get a local version you
