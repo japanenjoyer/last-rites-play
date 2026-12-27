@@ -98,11 +98,27 @@ div.ev{cursor:default}
 #toasts p{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.3em .8em}
 #toasts .danger{color:#fff;background:rgba(122,14,30,.9);border-color:#a3263a}
 #toasts .gold{color:var(--gold)}
+#toasts .her{font:italic 1.35em/1.25 'IM Fell English',Georgia,serif;color:#f3d9d3;background:rgba(40,6,10,.86);border-color:#6e2530}
 #rite{position:absolute;left:50%;bottom:1.6cqi;transform:translateX(-50%);width:min(70cqi,94%);background:linear-gradient(#1b1610f2,#100c08f2);border:1px solid #6a5236;border-radius:10px;padding:.7em 1.2em .8em;text-align:center;font-size:clamp(12px,1.25cqi,15px);pointer-events:none;transition:border-color .3s,box-shadow .3s}
 #rite.top{top:1.6cqi;bottom:auto}
 #riteHead{color:var(--dim);font:italic 1.1em 'IM Fell English',Georgia,serif}
 #riteLine{font:400 clamp(18px,2.7cqi,34px)/1.25 'IM Fell English SC',Georgia,serif;letter-spacing:.05em;color:#6f6452;margin:.15em 0 .25em;overflow-wrap:anywhere}
 #riteLine .d{color:var(--gold)}
+#rite.her{border-color:#7a2a34;background:linear-gradient(#1d0d10f2,#0f0708f2);box-shadow:0 0 40px -8px #a3263a}
+#riteLine .ask{font:italic 1em/1.2 'IM Fell English',Georgia,serif;letter-spacing:0;color:#f6e4dd}
+#rite .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em .8em;text-align:left;margin:.3em 0 .7em;font-size:1.12em;color:var(--ink)}
+#rite .opts>span{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:.35em .6em}
+#rite .opts em{color:var(--dim)}
+#rite .wait{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#rite .wait i{display:block;height:100%;background:#d0485a}
+.paper .btn.ghost{color:#3a2a1f;border-color:rgba(90,66,40,.55);font:500 16px/1.3 Inter,system-ui,sans-serif;font-style:normal;margin:0}
+.paper .btn.ghost:hover{background:rgba(90,66,40,.14)}
+.jpg div.ev.lf{grid-template-columns:auto minmax(0,1fr);align-items:start}
+.rdy{position:relative;height:16px;border-radius:8px;background:rgba(90,70,40,.25);margin:.4em 0 .5em}
+.rdy i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#c98a2c,#f2b347)}
+.rdy u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#2f8a4a;border-radius:2px}
+.rdyt{margin-bottom:.6em}
+.bar.rd{position:relative}.bar.rd u{position:absolute;top:0;bottom:0;width:2px;background:#e9e4d6}
 #riteLine .c{color:#fff;border-bottom:2px solid var(--gold)}
 #rite.sing{border-color:var(--blue);box-shadow:0 0 34px -6px var(--blue)}
 .bad{color:var(--red);font-style:normal}
@@ -359,18 +375,13 @@ table.kv td:first-child{color:var(--dim);white-space:nowrap}
 <section class="below">
   <h2>How a job goes</h2>
   <ol class="flow">
-    <li><b>Take the case</b><span>A house and a name. Nobody knows what haunts it.</span></li>
-    <li><b>Find out what it is</b><span>Find the room where your breath fogs, then watch and listen. Each kind of spirit has three habits, and two of them name it.</span></li>
-    <li><b>Go back to the truck</b><span>Its file goes up on the whiteboard: how it hunts, and the three things that kind of spirit can want. The tools for the second part come off the shelves.</span></li>
-    <li><b>Find out what it wants</b><span>Leave a recorder and a spirit board where it lingers, hold up the lantern, and listen. Search the house for the thing it is asking for.</span></li>
-    <li><b>Give it what it wants</b><span>Bring the right thing to the right place and speak the farewell. Guess wrong and it comes for you.</span></li>
+    <li><b>Take the case</b><span>The green button by the truck's back doors. Somebody died in this house and will not leave it.</span></li>
+    <li><b>Ask on the street</b><span>Her letter box is by the gate, and a neighbor is at hers across the road. Nothing you do out here annoys her.</span></li>
+    <li><b>Learn who she was</b><span>Look at her things, find the key to the locked room, and use the board, the recorder and the lantern by the cold spot. Twelve things to learn; the journal ticks them off.</span></li>
+    <li><b>Mind her temper</b><span>Handling her things annoys her, and she tries to frighten you off, worse each time. None of that can hurt you. What she says is also a hint.</span></li>
+    <li><b>Face her</b><span>At eight of twelve you can begin the exorcism. She asks, and you can only answer with what you have learned. Get it wrong and she comes for you.</span></li>
   </ol>
-  <h3>What it might be</h3>
-  <p>Each kind of spirit has three habits, and any two kinds share only one, so two habits witnessed are enough to name it. The journal ticks them off for you. Two you can test for yourself: leave a light on near it, and leave a door open near it.</p>
-  <div class="table" id="habitTable"></div>
-  <h3>What it might want</h3>
-  <p>Each kind of spirit can only want three things, and every want shows exactly three signs. Once you know what it is, the journal crosses off wants as you find or rule out signs. Click a sign there to mark it yourself.</p>
-  <div class="table" id="needTable"></div>
+  <div id="habitTable" hidden></div><div id="needTable" hidden></div>
   <div class="cols" style="margin-top:28px">
     <div>
       <h3>Player 1</h3>
@@ -406,7 +417,7 @@ table.kv td:first-child{color:var(--dim);white-space:nowrap}
     </div>
     <div>
       <h3>Danger</h3>
-      <p>Its unrest only ever rises. Calm becomes restless, then angry, then furious, and at the top it never stops hunting. Guessing wrong makes it jump. Resolve is your nerve: darkness and the spirit wear it down, lit rooms and the truck restore it. When it is low the house looks darker and the spirit hunts more readily; it is the spirit's touch that takes you, whatever your resolve. When it hunts, the front door slams shut. It comes looking, first where it last noticed you, then in the room it keeps to; but it has to see you to catch you: stay out of its sight, shut doors behind you, hide in a closet before it sees you go in, or hit it with holy water. It cannot leave the house, so the yard and the truck are always safe.</p>
+      <p>Until you begin the exorcism, she only frightens you: lights, voices, things thrown past you, a face. The one exception is Furious, the top of her temper: then she comes for you without being asked. In the exorcism, a wrong answer brings her every time. When she comes, the front door slams shut. She has to see you to catch you: stay out of her sight, shut doors behind you, hide in a closet before she sees you go in, or hit her with holy water. She is slower than your walk. She cannot leave the house. Playing Thomas's song at the piano, or holy water, brings her temper down.</p>
       <h3 style="margin-top:22px">Easy on the stomach</h3>
       <ul class="comfort">
         <li>First person, through your own eyes. The view only turns when you turn it.</li>
@@ -417,8 +428,7 @@ table.kv td:first-child{color:var(--dim);white-space:nowrap}
       </ul>
     </div>
   </div>
-  <h3>The four kinds of spirit</h3>
-  <div class="ents" id="ents"></div>
+  <div id="ents" hidden></div>
 </section>
 
 <script>
